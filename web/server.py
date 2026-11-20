@@ -12,7 +12,7 @@ BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if BASE_DIR not in sys.path:
     sys.path.insert(0, BASE_DIR)
 
-from web.clipper_worker import create_clipping_job, get_job
+from web.clipper_worker import create_clipping_job, get_job, generate_viral_suggestions, reburn_clip_hook
 OUTPUT_DIR = os.path.join(BASE_DIR, "output")
 STATIC_DIR = os.path.join(os.path.dirname(__file__), "static")
 DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
@@ -99,6 +99,8 @@ class ClipAppHandler(BaseHTTPRequestHandler):
             self.handle_register(data)
         elif path == "/api/create_clip":
             self.handle_create_clip(data)
+        elif path == "/api/apply_hook":
+            self.handle_apply_hook(data)
         else:
             self.send_error(404, "Unknown API Endpoint")
 
@@ -246,9 +248,20 @@ class ClipAppHandler(BaseHTTPRequestHandler):
                         title = folder_name.replace("_", " ").title()
                         badge_label = "Highlights"
 
+                    suggestions_file = os.path.join(root, "suggestions.json")
+                    if os.path.exists(suggestions_file):
+                        try:
+                            with open(suggestions_file, "r") as sf:
+                                suggestions = json.load(sf)
+                        except Exception:
+                            suggestions = generate_viral_suggestions(title, badge_label)
+                    else:
+                        suggestions = generate_viral_suggestions(title, badge_label)
+
                     stat = os.stat(os.path.join(root, "final_reel.mp4"))
                     clips.append({
                         "id": folder_name,
+                        "rel_path": rel_dir,
                         "title": title,
                         "badge": badge_label,
                         "score": score,
@@ -258,7 +271,9 @@ class ClipAppHandler(BaseHTTPRequestHandler):
                         "video_url": video_url,
                         "thumb_url": thumb_url,
                         "size_mb": round(stat.st_size / (1024 * 1024), 1),
-                        "created_at": stat.st_mtime
+                        "created_at": stat.st_mtime,
+                        "has_watermark": False,
+                        "suggestions": suggestions
                     })
 
         clips.sort(key=lambda x: x["created_at"], reverse=True)
@@ -270,14 +285,59 @@ class ClipAppHandler(BaseHTTPRequestHandler):
     def handle_create_clip(self, data):
         url = data.get("url", "").strip()
         workflow = data.get("workflow", "series")
-        job_id = create_clipping_job(url, workflow)
+        user_email = data.get("email", "varnit667@gmail.com")
+
+        has_watermark = False
+        try:
+            with open(USERS_FILE, "r") as f:
+                users_data = json.load(f)
+            for u in users_data.get("users", []):
+                if u.get("email", "").lower() == user_email.lower():
+                    plan = u.get("plan", "").lower()
+                    if "pro" in plan or "lifetime" in plan or "agency" in plan:
+                        has_watermark = False
+                    else:
+                        has_watermark = True
+                    break
+        except Exception:
+            has_watermark = False
+
+        job_id = create_clipping_job(url, workflow, has_watermark=has_watermark)
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.end_headers()
         self.wfile.write(json.dumps({
             "status": "success",
             "message": "AI clipping pipeline initiated",
-            "job_id": job_id
+            "job_id": job_id,
+            "has_watermark": has_watermark
+        }).encode("utf-8"))
+
+    def handle_apply_hook(self, data):
+        rel_path = data.get("rel_path", "").strip()
+        hook_title = data.get("hook_title", "AI VIRAL CUT").strip()
+        subtitle = data.get("subtitle", "").strip()
+        badge = data.get("badge", "🔥").strip()
+        has_watermark = data.get("has_watermark", False)
+        caption = data.get("caption", "").strip()
+        hashtags = data.get("hashtags", "").strip()
+
+        clip_dir = os.path.join(OUTPUT_DIR, rel_path)
+        if not os.path.exists(clip_dir) or not os.path.exists(os.path.join(clip_dir, "final_reel.mp4")):
+            self.send_response(404)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps({"status": "error", "message": "Clip not found"}).encode("utf-8"))
+            return
+
+        updated_url = reburn_clip_hook(clip_dir, hook_title, subtitle, badge, has_watermark, caption, hashtags)
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.end_headers()
+        self.wfile.write(json.dumps({
+            "status": "success",
+            "message": "Hook burned successfully!",
+            "video_url": updated_url
         }).encode("utf-8"))
 
     def handle_job_status(self, parsed):

@@ -31,12 +31,15 @@ JOBS = {}
 def get_job(job_id: str):
     return JOBS.get(job_id)
 
-def create_clipping_job(url: str, workflow: str = "series") -> str:
+def create_clipping_job(url: str, workflow: str = "series", has_watermark: bool = False, custom_hook: str = None, custom_sub: str = None) -> str:
     job_id = f"job_{int(time.time())}_{uuid.uuid4().hex[:6]}"
     job = {
         "id": job_id,
         "url": url.strip() if url else "",
         "workflow": workflow,
+        "has_watermark": has_watermark,
+        "custom_hook": custom_hook,
+        "custom_sub": custom_sub,
         "state": "queued",
         "progress": 5,
         "stage": "Queued in Unhinged AI Pipeline...",
@@ -49,12 +52,25 @@ def create_clipping_job(url: str, workflow: str = "series") -> str:
     t.start()
     return job_id
 
-def _create_dynamic_overlay(banner_title: str, subtitle: str, badge_text: str) -> str:
+def _create_dynamic_overlay(banner_title: str, subtitle: str, badge_text: str, has_watermark: bool = False) -> str:
     overlay_path = f"/tmp/overlay_{uuid.uuid4().hex[:8]}.png"
     # Clean text of quotes and special characters for JXA safety
-    clean_banner = banner_title.replace('"', '').replace("'", "")[:25]
-    clean_sub = subtitle.replace('"', '').replace("'", "")[:35]
+    clean_banner = banner_title.replace('"', '').replace("'", "")[:28]
+    clean_sub = subtitle.replace('"', '').replace("'", "")[:38]
     clean_badge = badge_text.replace('"', '').replace("'", "")[:4]
+
+    wm_code = """
+    var wmRect = $.NSMakeRect(720, 1835, 310, 52);
+    var wmPath = $.NSBezierPath.bezierPathWithRoundedRectXRadiusYRadius(wmRect, 14, 14);
+    var wmBg = $.NSColor.colorWithRedGreenBlueAlpha(0.04, 0.04, 0.08, 0.85);
+    wmBg.setFill;
+    wmPath.fill;
+    var wmBorder = $.NSColor.colorWithRedGreenBlueAlpha(0.65, 0.25, 0.98, 0.6);
+    wmBorder.setStroke;
+    wmPath.setLineWidth(1.5);
+    wmPath.stroke;
+    drawOutlinedText("✂️ UnhingedClip.com", "Impact", 28, white, black, 2.5, 740, 1847, false);
+    """ if has_watermark else ""
 
     jxa_script = f'''
     ObjC.import("AppKit");
@@ -87,6 +103,8 @@ def _create_dynamic_overlay(banner_title: str, subtitle: str, badge_text: str) -
     drawOutlinedText("{clean_banner}", "Impact", 68, yellow, black, 5.0, 0, 1770, true);
     drawOutlinedText("{clean_sub}", "Impact", 46, white, black, 4.5, 0, 1695, true);
     drawOutlinedText("{clean_badge}", "Impact", 74, green, black, 5.0, 55, 990, false);
+
+    {wm_code}
 
     image.unlockFocus;
 
@@ -156,6 +174,294 @@ def _create_outro_overlay(brand_text: str, cta_text: str, sub_text: str) -> str:
     '''
     subprocess.run(["osascript", "-l", "JavaScript", "-e", jxa_script], check=True)
     return overlay_path
+
+import re
+
+def generate_viral_suggestions(title: str, workflow: str = "series"):
+    t_lower = title.lower()
+    clean_t = re.sub(r"[^\w\s]", "", title).strip()
+    words = clean_t.split()
+    subject = " ".join(words[:4]).upper() if words else "THIS MOMENT"
+    
+    is_comparison = any(k in t_lower for k in ["vs", "comparison", "2013", "2026", "evolution", "graphics", "old", "new"])
+    is_speed_stream = any(k in t_lower for k in ["speed", "ishowspeed", "stream", "kai", "rage", "npc", "reaction", "vod"])
+    is_guide_secret = any(k in t_lower for k in ["mistake", "dont", "do not", "secret", "hidden", "cant", "can not", "never", "tips"])
+    is_podcast = any(k in t_lower for k in ["podcast", "interview", "debate", "talk", "rogan", "huberman", "life"])
+
+    suggestions = []
+
+    # Category 1: Trend Debates & Comparisons
+    if is_comparison:
+        suggestions.append({
+            "id": "sug_1",
+            "category": "Evolution Debate",
+            "badge": "2013 vs 2026",
+            "hook_title": "2013 VS 2026: SPOT THE DIFFERENCE 💀",
+            "subtitle": "13 YEARS OF GAMING EVOLUTION",
+            "caption": "Rockstar waited 12 whole years just to give us this car lock animation 💀 Would you use the Slim Jim or smash the window? Drop your choice below 👇",
+            "hashtags": "#GTA6 #GTA5vsGTA6 #Gaming #RockstarGames #Comparison #ViralShorts #UnhingedGamer",
+            "virality_score": 99,
+            "style": "cyan"
+        })
+        suggestions.append({
+            "id": "sug_2",
+            "category": "Evolution Debate",
+            "badge": "Physics Check",
+            "hook_title": "PHYSICS ENGINE IS ACTUALLY ILLEGAL 🤯",
+            "subtitle": "LOOK AT THE SUSPENSION DETAILS",
+            "caption": "Notice how the car frame reacts to the impact... if this is what Day 1 looks like, our PCs are cooked 💀 W or L physics?",
+            "hashtags": "#NextGenGaming #GTA6Physics #GamingCommunity #RTXOn #Reels",
+            "virality_score": 98,
+            "style": "yellow"
+        })
+    else:
+        suggestions.append({
+            "id": "sug_1",
+            "category": "Trend Debate",
+            "badge": "Community Vote",
+            "hook_title": "DID ROCKSTAR COOK OR BURN THE KITCHEN? 🔥",
+            "subtitle": "THE ULTIMATE COMMUNITY VOTE",
+            "caption": "Drop a 🔥 if they cooked, or drop a 💀 if this is mid. Replying to every single comment down below! 👇",
+            "hashtags": "#Gaming #ViralDebate #UnhingedGamer #TrendingReels #Shorts",
+            "virality_score": 99,
+            "style": "cyan"
+        })
+        suggestions.append({
+            "id": "sug_2",
+            "category": "Trend Debate",
+            "badge": "Controversial",
+            "hook_title": "EVERYONE IS TALKING ABOUT THIS 💀",
+            "subtitle": subject[:25],
+            "caption": "People on TikTok are literally fighting over this right now 😭 Which side are you on? Tag a friend who needs to see this!",
+            "hashtags": "#ViralClips #TrendingNow #HotTake #ForYou #ReelsViral",
+            "virality_score": 97,
+            "style": "yellow"
+        })
+
+    # Category 2: Curiosity Gap & Mistakes / Secrets
+    suggestions.append({
+        "id": "sug_3",
+        "category": "Curiosity Gap",
+        "badge": "Day 1 Warning",
+        "hook_title": "DO NOT MAKE THIS MISTAKE ON DAY 1 🚫",
+        "subtitle": "VICE CITY SURVIVAL RULE",
+        "caption": "Whatever you do when this game boots up, DO NOT press this button 💀 Save this reel so you remember on launch night!",
+        "hashtags": "#GamingTips #ProGamerTips #LaunchDay #GTA6 #ShortsFeed",
+        "virality_score": 98,
+        "style": "pink"
+    })
+    suggestions.append({
+        "id": "sug_4",
+        "category": "Curiosity Gap",
+        "badge": "Secret Feature",
+        "hook_title": "THE ONE THING WE CANNOT DO 🛑",
+        "subtitle": "HIDDEN RESTRICTION EXPOSED",
+        "caption": "Rockstar actually removed this feature from the new engine... wait till the end to see the consequence 😭 Did they make the right call?",
+        "hashtags": "#GamingSecrets #HiddenFeatures #RockstarGames #DidYouKnow",
+        "virality_score": 97,
+        "style": "green"
+    })
+    suggestions.append({
+        "id": "sug_5",
+        "category": "Curiosity Gap",
+        "badge": "1% Player Club",
+        "hook_title": "ONLY 1% OF PLAYERS NOTICED THIS 🔍",
+        "subtitle": "PAUSE AT 0:08 FOR PROOF",
+        "caption": "Zoom in on the reflection in the window... the attention to detail is genuinely terrifying 🤯 Did you catch it on the first watch?",
+        "hashtags": "#EasterEgg #GameForensics #HiddenDetail #AttentionToDetail",
+        "virality_score": 96,
+        "style": "cyan"
+    })
+
+    # Category 3: Streamer Chaos & Sarcastic Memes
+    if is_speed_stream:
+        suggestions.append({
+            "id": "sug_6",
+            "category": "Streamer Chaos",
+            "badge": "Speed Rage",
+            "hook_title": "SPEED BROKE THE NPC MATRIX 😭💀",
+            "subtitle": "BRO IS FIGHTING AIR IN 4K",
+            "caption": "NPCs in 2026 have more emotional damage than real people 💀 Speed genuinely lost his mind for 30 seconds straight. W or L reaction?",
+            "hashtags": "#IShowSpeed #SpeedClips #RageMoment #SpeedMemes #GTA6NPC",
+            "virality_score": 99,
+            "style": "yellow"
+        })
+    else:
+        suggestions.append({
+            "id": "sug_6",
+            "category": "Sarcastic Meme",
+            "badge": "Bro Thought",
+            "hook_title": "BRO REALLY THOUGHT HE WAS HIM 😭",
+            "subtitle": "CONFIDENCE MET REALITY IN 4K",
+            "caption": "The confidence before the disaster was unmatched 💀 Why does this happen every single time? Double tap if you felt the second-hand pain!",
+            "hashtags": "#InstantKarma #BroThought #GamingFail #UnhingedGamer #Memes",
+            "virality_score": 98,
+            "style": "yellow"
+        })
+
+    suggestions.append({
+        "id": "sug_7",
+        "category": "Sarcastic Meme",
+        "badge": "Budget Roast",
+        "hook_title": "$2 BILLION BUDGET FOR THIS MOMENT 💀",
+        "subtitle": "A DECADE OF DEVELOPMENT",
+        "caption": "Rockstar spent 2 Billion dollars and 12 years of research and development for this exact animation 😭 Tell me you wouldnt do this immediately 👇",
+        "hashtags": "#GamingBudget #RockstarMemes #GTA6Humor #NextGen #ReelsViral",
+        "virality_score": 97,
+        "style": "pink"
+    })
+    suggestions.append({
+        "id": "sug_8",
+        "category": "Sarcastic Meme",
+        "badge": "Police SWAT",
+        "hook_title": "WANTED LEVEL IN 0.3 SECONDS 🚓💨",
+        "subtitle": "POLICE DO NOT PLAY IN VICE CITY",
+        "caption": "You breathe too loud in Vice City and the whole SWAT department spawns on your forehead 😭 Rate this getaway escape from 1 to 10!",
+        "hashtags": "#ViceCityPD #WantedLevel #SpeedRun #GamingHumor #Shorts",
+        "virality_score": 96,
+        "style": "green"
+    })
+
+    # Category 4: Audience Retention & Infinite Replay Hooks
+    suggestions.append({
+        "id": "sug_9",
+        "category": "Retention Hook",
+        "badge": "Infinite Loop",
+        "hook_title": "REWATCH THIS IF YOU MISSED IT 🔁",
+        "subtitle": "THE LOOP IS WAY TOO CLEAN",
+        "caption": "You definitely missed the seamless audio transition on the first watch 💀 The loop is crazy. How many times did it replay for you?",
+        "hashtags": "#InfiniteLoop #SatisfyingVideo #ReplayValue #TrendingAudio",
+        "virality_score": 99,
+        "style": "cyan"
+    })
+    suggestions.append({
+        "id": "sug_10",
+        "category": "Retention Hook",
+        "badge": "Wait For It",
+        "hook_title": "WAIT TILL THE VERY END 💀",
+        "subtitle": "IT GETS PROGRESSIVELY WORSE",
+        "caption": "Everything seemed completely normal for the first 5 seconds until chaos entered the chat 😭 Tag a homie who plays exactly like this!",
+        "hashtags": "#WaitForIt #GamerFail #InstantRegret #ViralGaming",
+        "virality_score": 97,
+        "style": "yellow"
+    })
+
+    # Category 5: Hardware & Graphics Reaction
+    suggestions.append({
+        "id": "sug_11",
+        "category": "Hardware Roast",
+        "badge": "PC Melting",
+        "hook_title": "MY PC IS NOT SURVIVING THIS 💀",
+        "subtitle": "FAN SOUNDS LIKE A BOEING 747",
+        "caption": "My graphics card started crying and writing its will after seeing this render 😭 Are you playing on Console or melting your PC rig? Drop your specs!",
+        "hashtags": "#PCMasterRace #PS5Gaming #GPUDeath #TechHumor #GamingSetup",
+        "virality_score": 98,
+        "style": "pink"
+    })
+    suggestions.append({
+        "id": "sug_12",
+        "category": "Hardware Roast",
+        "badge": "Graphic Shock",
+        "hook_title": "THESE GRAPHICS ARE ACTUALLY ILLEGAL 🤯",
+        "subtitle": "RAY TRACING ON STEROIDS",
+        "caption": "Look at the sunlight hitting the asphalt. If games look like this in 2026, real life is officially obsolete 💀 Rate the visual quality (1-10)!",
+        "hashtags": "#GraphicsShowcase #UnrealEngine #RayTracing #4KUltra #Tech",
+        "virality_score": 96,
+        "style": "green"
+    })
+
+    # Category 6: Challenges & Community Questions
+    suggestions.append({
+        "id": "sug_13",
+        "category": "Challenge",
+        "badge": "Launch Objective",
+        "hook_title": "DO THIS FIRST OR UNINSTALL 🎯",
+        "subtitle": "MANDATORY MISSION OBJECTIVE",
+        "caption": "If you dont try this in the first 10 minutes of loading into the map, you are playing it wrong 💀 Who is pulling an all-nighter on launch day?",
+        "hashtags": "#MidnightRelease #LaunchNight #GamerGoals #UnhingedGamer",
+        "virality_score": 97,
+        "style": "cyan"
+    })
+    suggestions.append({
+        "id": "sug_14",
+        "category": "Debate",
+        "badge": "12 Year Wait",
+        "hook_title": "WAS THE 12 YEAR WAIT WORTH IT? 🤔",
+        "subtitle": "FINAL COMMUNITY VERDICT",
+        "caption": "After 12 years of waiting, leaks, and endless memes, this is where we are. Tell me honestly: is this living up to the hype? 👇",
+        "hashtags": "#RockstarGames #WorthTheWait #GamingDiscussion #ReelsFeed",
+        "virality_score": 99,
+        "style": "yellow"
+    })
+    suggestions.append({
+        "id": "sug_15",
+        "category": "Viral Poll",
+        "badge": "Option A vs B",
+        "hook_title": "WHICH ONE ARE YOU PICKING? 🅰️🅱️",
+        "subtitle": "SLIM JIM OR SMASH WINDOW?",
+        "caption": "Option A: Clean Slim Jim lockpick (Stealth). Option B: Smash the window and run from 5-Star police (Chaos) 💀 Which one are you choosing?",
+        "hashtags": "#GamerPoll #ChooseYourPath #StealthVsChaos #GamingShorts",
+        "virality_score": 99,
+        "style": "pink"
+    })
+
+    def priority(x):
+        cat = x.get("category", "")
+        if is_comparison and "Evolution" in cat: return 0
+        if is_guide_secret and "Curiosity" in cat: return 0
+        if is_speed_stream and "Streamer" in cat: return 0
+        return 1
+    suggestions.sort(key=priority)
+    for idx, s in enumerate(suggestions):
+        s["id"] = f"sug_{idx+1}"
+
+    return suggestions
+
+def reburn_clip_hook(clip_dir: str, hook_title: str, subtitle: str, badge: str = "🔥", has_watermark: bool = False, caption: str = "", hashtags: str = "") -> str:
+    out_mp4 = os.path.join(clip_dir, "final_reel.mp4")
+    overlay_png = _create_dynamic_overlay(hook_title, subtitle, badge, has_watermark=has_watermark)
+    temp_reburn = os.path.join(clip_dir, f"reburned_{uuid.uuid4().hex[:6]}.mp4")
+
+    cmd = [
+        FFMPEG_BIN, "-y",
+        "-i", out_mp4,
+        "-i", overlay_png,
+        "-filter_complex", "[1:v]scale=1080:1920:flags=lanczos[ov_sc];[0:v][ov_sc]overlay=0:0[outv]",
+        "-map", "[outv]",
+        "-map", "0:a?",
+        "-c:v", "libx264",
+        "-preset", "veryfast",
+        "-crf", "20",
+        "-c:a", "copy",
+        temp_reburn
+    ]
+    subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
+    os.replace(temp_reburn, out_mp4)
+
+    # Update post_details.txt
+    post_txt = os.path.join(clip_dir, "post_details.txt")
+    if caption or hashtags:
+        with open(post_txt, "w") as f:
+            f.write(f"""===========================================================
+        INSTAGRAM REEL METADATA & PUBLISHING KIT           
+===========================================================
+Hook Banner: {hook_title} - {subtitle}
+
+CAPTION:
+{caption}
+
+HASHTAGS:
+{hashtags}
+===========================================================
+""")
+    try:
+        if os.path.exists(overlay_png):
+            os.remove(overlay_png)
+    except Exception:
+        pass
+
+    rel = os.path.relpath(clip_dir, OUTPUT_DIR)
+    return f"/video/{rel}/final_reel.mp4?v={int(time.time())}"
 
 def _execute_clipping_pipeline(job_id: str):
     job = JOBS[job_id]
@@ -234,7 +540,8 @@ def _execute_clipping_pipeline(job_id: str):
         job["progress"] = 75
         job["stage"] = "Rendering 1080x1920 9:16 Vertical Video with Retention Hook Outro..."
         
-        overlay_png = _create_dynamic_overlay(banner_title, subtitle, badge)
+        has_wm = job.get("has_watermark", False)
+        overlay_png = _create_dynamic_overlay(banner_title, subtitle, badge, has_watermark=has_wm)
         outro_png = _create_outro_overlay(outro_brand, outro_cta, outro_sub)
 
         # Check video duration of target
@@ -328,6 +635,13 @@ HASHTAGS:
         thumb_url = f"/thumb/{rel_path}/thumb.jpg"
         stat = os.stat(out_mp4)
 
+        suggestions = generate_viral_suggestions(actual_title, job["workflow"])
+        try:
+            with open(os.path.join(out_dir, "suggestions.json"), "w") as f:
+                json.dump(suggestions, f, indent=2)
+        except Exception:
+            pass
+
         result_clip = {
             "id": unique_name,
             "title": actual_title,
@@ -339,7 +653,9 @@ HASHTAGS:
             "video_url": video_url,
             "thumb_url": thumb_url,
             "size_mb": round(stat.st_size / (1024 * 1024), 1),
-            "created_at": time.time()
+            "created_at": time.time(),
+            "has_watermark": has_wm,
+            "suggestions": suggestions
         }
 
         job["progress"] = 100
