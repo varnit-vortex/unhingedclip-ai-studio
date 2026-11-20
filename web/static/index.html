@@ -704,11 +704,11 @@
           body: JSON.stringify({ url: url, workflow: selectedWorkflow })
         });
         const data = await res.json();
-        if (data.status === 'success') {
+        if (data.job_id || data.status === 'success' || data.status === 'processing') {
           currentJobId = data.job_id;
           jobPollInterval = setInterval(pollJobProgress, 1200);
         } else {
-          alert('Failed to start pipeline: ' + data.message);
+          alert('Pipeline notice: ' + (data.message || 'Please check URL and retry'));
           modal.classList.add('hidden');
         }
       } catch (err) {
