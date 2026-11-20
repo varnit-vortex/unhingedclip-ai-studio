@@ -219,12 +219,26 @@ class ClipAppHandler(BaseHTTPRequestHandler):
                         try:
                             with open(post_txt_path, "r", encoding="utf-8") as f:
                                 content = f.read()
+                                if "Title:" in content:
+                                    for line in content.split("\n"):
+                                        if line.strip().startswith("Title:"):
+                                            t_val = line.split("Title:", 1)[1].strip()
+                                            if t_val:
+                                                title = t_val
+                                            break
                                 if "TOP HOOK BANNER" in content:
                                     parts = content.split("TOP HOOK BANNER")
                                     if len(parts) > 1:
                                         lines = [l.strip() for l in parts[1].split("\n") if l.strip() and not l.startswith("-") and not l.startswith("=")]
                                         if lines:
                                             hook = lines[0]
+                                elif "Hook Banner:" in content:
+                                    for line in content.split("\n"):
+                                        if line.strip().startswith("Hook Banner:"):
+                                            h_val = line.split("Hook Banner:", 1)[1].strip()
+                                            if h_val:
+                                                hook = h_val
+                                            break
                                 if "TARGETED" in content:
                                     parts = content.split("TARGETED")
                                     if len(parts) > 1:
@@ -232,7 +246,21 @@ class ClipAppHandler(BaseHTTPRequestHandler):
                                             if "#" in line:
                                                 hashtags = line.strip()
                                                 break
-                                if "SARCASTIC UNIVERSAL ENGLISH CAPTIONS" in content or "VIRAL HINGLISH CAPTIONS" in content:
+                                elif "HASHTAGS:" in content:
+                                    parts = content.split("HASHTAGS:")
+                                    if len(parts) > 1:
+                                        for line in parts[1].split("\n"):
+                                            if "#" in line:
+                                                hashtags = line.strip()
+                                                break
+                                if "CAPTION:" in content:
+                                    parts = content.split("CAPTION:")
+                                    if len(parts) > 1:
+                                        for line in parts[1].split("\n"):
+                                            if line.strip() and not line.startswith("=") and not line.startswith("-") and len(line.strip()) > 15:
+                                                caption = line.strip()
+                                                break
+                                elif "SARCASTIC UNIVERSAL ENGLISH CAPTIONS" in content or "VIRAL HINGLISH CAPTIONS" in content:
                                     for line in content.split("\n"):
                                         if line.strip() and not line.startswith("=") and not line.startswith("-") and not line.startswith("[") and not line.startswith("#") and len(line.strip()) > 30:
                                             caption = line.strip()
@@ -259,9 +287,11 @@ class ClipAppHandler(BaseHTTPRequestHandler):
                     elif "Grand_Theft_Auto_VI_Trailer" in folder_name:
                         title = "GTA 6 Vice City Graphics Showcase (1080p)"
                         badge_label = "Fullscreen 4K"
-                    else:
+                    elif not title or title.startswith("Ai Gen"):
                         title = folder_name.replace("_", " ").title()
-                        badge_label = "Highlights"
+                        badge_label = "User Cut"
+                    else:
+                        badge_label = "User Cut"
 
                     suggestions_file = os.path.join(root, "suggestions.json")
                     if os.path.exists(suggestions_file):
