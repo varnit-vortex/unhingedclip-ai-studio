@@ -582,10 +582,70 @@
     </div>
   </div>
 
+  <!-- ======================================================== -->
+  <!-- 5. ACTIVE AI CLIPPING PIPELINE PROGRESS MODAL -->
+  <!-- ======================================================== -->
+  <div id="progressModal" class="fixed inset-0 bg-black/80 backdrop-blur-xl z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#12121B] border border-slate-200 dark:border-white/10 rounded-3xl max-w-md w-full p-6 space-y-6 shadow-2xl relative overflow-hidden">
+      
+      <!-- Top Glow Accent -->
+      <div class="absolute -top-12 -right-12 w-32 h-32 bg-purple-500/20 rounded-full blur-2xl pointer-events-none"></div>
+      <div class="absolute -bottom-12 -left-12 w-32 h-32 bg-brand-cyan/20 rounded-full blur-2xl pointer-events-none"></div>
+
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-white/10">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-600 dark:text-brand-cyan flex items-center justify-center text-sm">
+            <i class="fa-solid fa-wand-magic-sparkles fa-spin"></i>
+          </div>
+          <div>
+            <h4 class="font-bold text-sm text-slate-900 dark:text-white">AI Studio Pipeline Active</h4>
+            <div id="progressWorkflowBadge" class="text-[10px] text-slate-400 font-mono">Workflow: Series (1›2›3)</div>
+          </div>
+        </div>
+        <span id="progressPercent" class="text-sm font-black font-mono text-purple-600 dark:text-brand-cyan">15%</span>
+      </div>
+
+      <!-- Animated Progress Bar -->
+      <div class="space-y-2">
+        <div class="w-full h-3 rounded-full bg-slate-100 dark:bg-white/5 overflow-hidden p-0.5 border border-slate-200 dark:border-white/10">
+          <div id="progressBar" class="h-full rounded-full bg-gradient-to-r from-purple-600 via-pink-500 to-brand-cyan transition-all duration-500 shadow-[0_0_12px_rgba(124,58,237,0.5)]" style="width: 15%"></div>
+        </div>
+        <div class="flex items-center justify-between text-[11px] text-slate-400 font-mono">
+          <span>Processing 9:16 vertical render</span>
+          <span class="flex items-center gap-1"><i class="fa-solid fa-bolt text-amber-400"></i> Apple Silicon MPS</span>
+        </div>
+      </div>
+
+      <!-- Current Stage Info Box -->
+      <div class="p-4 rounded-2xl bg-slate-50 dark:bg-black/40 border border-slate-200 dark:border-white/5 space-y-1">
+        <div class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Current Pipeline Stage:</div>
+        <div id="progressStage" class="text-xs font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-2">
+          <i class="fa-solid fa-circle-notch fa-spin text-purple-500 text-xs"></i> Connecting to video stream...
+        </div>
+      </div>
+
+      <!-- Live Pipeline Stages Indicator -->
+      <div class="grid grid-cols-4 gap-2 text-center text-[10px] font-mono">
+        <div id="stepDot1" class="py-1.5 rounded-lg bg-purple-500/20 text-purple-600 dark:text-brand-cyan font-bold border border-purple-500/30">1. Audio</div>
+        <div id="stepDot2" class="py-1.5 rounded-lg bg-slate-100 dark:bg-white/5 text-slate-400 border border-transparent">2. Spikes</div>
+        <div id="stepDot3" class="py-1.5 rounded-lg bg-slate-100 dark:bg-white/5 text-slate-400 border border-transparent">3. Layout</div>
+        <div id="stepDot4" class="py-1.5 rounded-lg bg-slate-100 dark:bg-white/5 text-slate-400 border border-transparent">4. Master</div>
+      </div>
+
+      <div class="text-[10px] text-slate-400 text-center font-mono">
+        Please do not close this window. Your video will automatically open when ready.
+      </div>
+
+    </div>
+  </div>
+
   <!-- JavaScript Engine -->
   <script>
     let allClips = [];
     let activeClip = null;
+    let selectedWorkflow = 'series';
+    let currentJobId = null;
+    let jobPollInterval = null;
     let currentTheme = localStorage.getItem('theme') || 'light';
 
     function applyTheme(theme) {
@@ -614,10 +674,100 @@
     }
 
     function selectWorkflow(type, el) {
+      selectedWorkflow = type;
       document.querySelectorAll('.workflow-card').forEach(c => {
         c.className = 'workflow-card card-neon cursor-pointer p-4 rounded-2xl bg-white dark:bg-[#101018] border border-slate-200 dark:border-white/[0.08] transition shadow-sm';
       });
       el.className = 'workflow-card card-neon cursor-pointer p-4 rounded-2xl bg-white dark:bg-[#12121A] border-2 border-black dark:border-white transition shadow-sm';
+    }
+
+    async function startClipping() {
+      const url = document.getElementById('vodInput').value.trim();
+      const modal = document.getElementById('progressModal');
+      const progressBar = document.getElementById('progressBar');
+      const progressPercent = document.getElementById('progressPercent');
+      const progressStage = document.getElementById('progressStage');
+      const workflowBadge = document.getElementById('progressWorkflowBadge');
+
+      workflowBadge.innerText = `Workflow: ${selectedWorkflow.toUpperCase()}`;
+      progressBar.style.width = '10%';
+      progressPercent.innerText = '10%';
+      progressStage.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin text-purple-500 text-xs"></i> Starting AI pipeline...`;
+      updateStepDots(1);
+
+      modal.classList.remove('hidden');
+
+      try {
+        const res = await fetch('/api/create_clip', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: url, workflow: selectedWorkflow })
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+          currentJobId = data.job_id;
+          jobPollInterval = setInterval(pollJobProgress, 1200);
+        } else {
+          alert('Failed to start pipeline: ' + data.message);
+          modal.classList.add('hidden');
+        }
+      } catch (err) {
+        alert('Network error connecting to AI engine');
+        modal.classList.add('hidden');
+      }
+    }
+
+    async function pollJobProgress() {
+      if (!currentJobId) return;
+      try {
+        const res = await fetch(`/api/job_status?id=${currentJobId}`);
+        const data = await res.json();
+        if (data.status === 'success') {
+          const job = data.job;
+          const progressBar = document.getElementById('progressBar');
+          const progressPercent = document.getElementById('progressPercent');
+          const progressStage = document.getElementById('progressStage');
+
+          progressBar.style.width = `${job.progress}%`;
+          progressPercent.innerText = `${job.progress}%`;
+          progressStage.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin text-purple-500 text-xs"></i> ${job.stage}`;
+
+          if (job.progress >= 25 && job.progress < 50) updateStepDots(2);
+          else if (job.progress >= 50 && job.progress < 80) updateStepDots(3);
+          else if (job.progress >= 80) updateStepDots(4);
+
+          if (job.state === 'completed') {
+            clearInterval(jobPollInterval);
+            currentJobId = null;
+            setTimeout(async () => {
+              document.getElementById('progressModal').classList.add('hidden');
+              await loadClips();
+              if (job.result_clip) {
+                openClipDetail(job.result_clip);
+              }
+            }, 800);
+          } else if (job.state === 'failed') {
+            clearInterval(jobPollInterval);
+            currentJobId = null;
+            alert('Clipping pipeline encountered an error: ' + (job.error || 'Unknown error'));
+            document.getElementById('progressModal').classList.add('hidden');
+          }
+        }
+      } catch (e) {
+        console.error('Polling error:', e);
+      }
+    }
+
+    function updateStepDots(stepNum) {
+      for (let i = 1; i <= 4; i++) {
+        const el = document.getElementById(`stepDot${i}`);
+        if (!el) continue;
+        if (i <= stepNum) {
+          el.className = 'py-1.5 rounded-lg bg-purple-500/20 text-purple-600 dark:text-brand-cyan font-bold border border-purple-500/30';
+        } else {
+          el.className = 'py-1.5 rounded-lg bg-slate-100 dark:bg-white/5 text-slate-400 border border-transparent';
+        }
+      }
     }
 
     async function loadClips() {
@@ -724,11 +874,6 @@
       if (!activeClip) return;
       navigator.clipboard.writeText(`${activeClip.caption}\n.\n.\n${activeClip.hashtags}`);
       alert("Full Publishing Kit copied!");
-    }
-
-    function startClipping() {
-      const url = document.getElementById('vodInput').value;
-      alert(`AI Clipping Started for:\n${url}\n\nAnalyzing speech spikes and rendering 9:16 vertical clips...`);
     }
 
     function updateGreeting() {

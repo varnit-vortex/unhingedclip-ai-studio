@@ -1,4 +1,5 @@
 import os
+import sys
 import json
 import mimetypes
 import subprocess
@@ -8,6 +9,10 @@ from socketserver import ThreadingMixIn
 
 PORT = 8000
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+if BASE_DIR not in sys.path:
+    sys.path.insert(0, BASE_DIR)
+
+from web.clipper_worker import create_clipping_job, get_job
 OUTPUT_DIR = os.path.join(BASE_DIR, "output")
 STATIC_DIR = os.path.join(os.path.dirname(__file__), "static")
 DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
@@ -64,6 +69,8 @@ class ClipAppHandler(BaseHTTPRequestHandler):
             self.handle_get_clips()
         elif path == "/api/auth/me":
             self.handle_auth_me()
+        elif path == "/api/job_status":
+            self.handle_job_status(parsed)
         elif path.startswith("/video/"):
             rel = urllib.parse.unquote(path[len("/video/"):])
             file_path = os.path.join(OUTPUT_DIR, rel)
@@ -263,15 +270,30 @@ class ClipAppHandler(BaseHTTPRequestHandler):
     def handle_create_clip(self, data):
         url = data.get("url", "").strip()
         workflow = data.get("workflow", "series")
+        job_id = create_clipping_job(url, workflow)
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.end_headers()
-        response = {
-            "status": "processing",
-            "message": f"AI Clipping Pipeline started for: {url or 'Selected Video'}",
-            "job_id": f"job_{int(os.times().elapsed * 1000)}"
-        }
-        self.wfile.write(json.dumps(response).encode("utf-8"))
+        self.wfile.write(json.dumps({
+            "status": "success",
+            "message": "AI clipping pipeline initiated",
+            "job_id": job_id
+        }).encode("utf-8"))
+
+    def handle_job_status(self, parsed):
+        query = urllib.parse.parse_qs(parsed.query)
+        job_id = query.get("id", [""])[0]
+        job = get_job(job_id)
+        if job:
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps({"status": "success", "job": job}).encode("utf-8"))
+        else:
+            self.send_response(404)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps({"status": "error", "message": "Job not found"}).encode("utf-8"))
 
     def serve_file(self, file_path, content_type=None):
         if not os.path.exists(file_path) or not os.path.isfile(file_path):
