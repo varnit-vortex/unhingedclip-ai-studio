@@ -1,6 +1,7 @@
 import os
 import sys
 import json
+import uuid
 import shutil
 import mimetypes
 import subprocess
@@ -25,7 +26,7 @@ BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if BASE_DIR not in sys.path:
     sys.path.insert(0, BASE_DIR)
 
-from web.clipper_worker import create_clipping_job, get_job, generate_viral_suggestions, reburn_clip_hook
+from web.clipper_worker import create_clipping_job, get_job, generate_viral_suggestions, reburn_clip_hook, DOWNLOADS_DIR
 OUTPUT_DIR = os.path.join(BASE_DIR, "output")
 STATIC_DIR = os.path.join(os.path.dirname(__file__), "static")
 DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
@@ -99,6 +100,10 @@ class ClipAppHandler(BaseHTTPRequestHandler):
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
 
+        if path == "/api/upload":
+            self.handle_upload()
+            return
+
         content_len = int(self.headers.get("Content-Length", 0))
         body = self.rfile.read(content_len).decode("utf-8") if content_len > 0 else "{}"
         try:
@@ -118,6 +123,43 @@ class ClipAppHandler(BaseHTTPRequestHandler):
             self.handle_delete_clip(data)
         else:
             self.send_error(404, "Unknown API Endpoint")
+
+    def handle_upload(self):
+        try:
+            content_len = int(self.headers.get("Content-Length", 0))
+            raw_name = self.headers.get("X-File-Name", "uploaded_clip.mp4")
+            file_name = urllib.parse.unquote(raw_name)
+            clean_name = "".join(c for c in file_name if c.isalnum() or c in "._- ")
+            if not clean_name.lower().endswith((".mp4", ".mov", ".mkv", ".webm", ".avi")):
+                clean_name += ".mp4"
+            unique_name = f"upload_{uuid.uuid4().hex[:6]}_{clean_name}"
+            saved_path = os.path.join(DOWNLOADS_DIR, unique_name)
+
+            with open(saved_path, "wb") as f:
+                remaining = content_len
+                while remaining > 0:
+                    chunk = self.rfile.read(min(remaining, 65536))
+                    if not chunk:
+                        break
+                    f.write(chunk)
+                    remaining -= len(chunk)
+
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps({
+                "status": "success",
+                "file_name": unique_name,
+                "url": f"local://{unique_name}"
+            }).encode("utf-8"))
+        except Exception as e:
+            self.send_response(500)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps({
+                "status": "error",
+                "message": str(e)
+            }).encode("utf-8"))
 
     def handle_auth_me(self):
         self.send_response(200)
@@ -191,7 +233,8 @@ class ClipAppHandler(BaseHTTPRequestHandler):
         clips = []
         if os.path.exists(OUTPUT_DIR):
             for root, dirs, files in os.walk(OUTPUT_DIR):
-                if "final_reel.mp4" in files:
+                reel_path = os.path.join(root, "final_reel.mp4")
+                if "final_reel.mp4" in files and os.path.exists(reel_path) and os.path.getsize(reel_path) > 10000:
                     folder_name = os.path.basename(root)
                     rel_dir = os.path.relpath(root, OUTPUT_DIR)
                     video_url = f"/video/{urllib.parse.quote(os.path.join(rel_dir, 'final_reel.mp4'))}"
@@ -330,6 +373,9 @@ class ClipAppHandler(BaseHTTPRequestHandler):
     def handle_create_clip(self, data):
         url = data.get("url", "").strip()
         workflow = data.get("workflow", "series")
+        emotion = data.get("emotion", "motivation")
+        enable_quotes = data.get("enable_quotes", True)
+        custom_quote = data.get("custom_quote", None)
         layout = data.get("layout", "Auto 9:16 (Vertical)")
         length = data.get("length", "Auto (15-30s)")
         caption_style = data.get("caption", "Default (Impact)")
@@ -353,10 +399,13 @@ class ClipAppHandler(BaseHTTPRequestHandler):
         job_id = create_clipping_job(
             url=url,
             workflow=workflow,
+            emotion=emotion,
+            enable_quotes=enable_quotes,
             layout=layout,
             length=length,
             caption_style=caption_style,
-            has_watermark=has_watermark
+            has_watermark=has_watermark,
+            custom_quote=custom_quote
         )
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
@@ -365,7 +414,9 @@ class ClipAppHandler(BaseHTTPRequestHandler):
             "status": "success",
             "message": "AI clipping pipeline initiated",
             "job_id": job_id,
-            "has_watermark": has_watermark
+            "has_watermark": has_watermark,
+            "emotion": emotion,
+            "enable_quotes": enable_quotes
         }).encode("utf-8"))
 
     def handle_delete_clip(self, data):
@@ -422,23 +473,46 @@ class ClipAppHandler(BaseHTTPRequestHandler):
         has_watermark = data.get("has_watermark", False)
         caption = data.get("caption", "").strip()
         hashtags = data.get("hashtags", "").strip()
+        emotion = data.get("emotion", "motivation")
+        enable_quotes = data.get("enable_quotes", True)
+        custom_quote = data.get("custom_quote", None)
 
         clip_dir = os.path.join(OUTPUT_DIR, rel_path)
         if not os.path.exists(clip_dir) or not os.path.exists(os.path.join(clip_dir, "final_reel.mp4")):
-            self.send_response(404)
-            self.send_header("Content-Type", "application/json")
-            self.end_headers()
-            self.wfile.write(json.dumps({"status": "error", "message": "Clip not found"}).encode("utf-8"))
-            return
+            found = False
+            for root, dirs, files in os.walk(OUTPUT_DIR):
+                if os.path.basename(root) == rel_path and "final_reel.mp4" in files:
+                    clip_dir = root
+                    found = True
+                    break
+            if not found:
+                self.send_response(404)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({"status": "error", "message": "Clip not found"}).encode("utf-8"))
+                return
 
-        updated_url = reburn_clip_hook(clip_dir, hook_title, subtitle, badge, has_watermark, caption, hashtags)
+        updated_url = reburn_clip_hook(
+            clip_dir=clip_dir,
+            hook_title=hook_title,
+            subtitle=subtitle,
+            badge=badge,
+            has_watermark=has_watermark,
+            caption=caption,
+            hashtags=hashtags,
+            emotion=emotion,
+            enable_quotes=enable_quotes,
+            custom_quote=custom_quote
+        )
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.end_headers()
         self.wfile.write(json.dumps({
             "status": "success",
             "message": "Hook burned successfully!",
-            "video_url": updated_url
+            "video_url": updated_url,
+            "enable_quotes": enable_quotes,
+            "emotion": emotion
         }).encode("utf-8"))
 
     def handle_job_status(self, parsed):

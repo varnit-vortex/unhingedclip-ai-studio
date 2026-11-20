@@ -42,6 +42,124 @@ FFPROBE_BIN = "/opt/homebrew/bin/ffprobe"
 os.makedirs(DOWNLOADS_DIR, exist_ok=True)
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
+# Emotion Archetypes & Aesthetic Quote Presets
+EMOTION_PRESETS = {
+    "motivation": {
+        "id": "motivation",
+        "label": "Motivation & Hustle",
+        "icon": "⚡",
+        "badge": "⚡ DISCIPLINE • MINDSET",
+        "border_rgb": (1.0, 0.82, 0.15),
+        "quotes": [
+            ("Nobody is coming to save you.", "Get up and build your empire.", "DAILY DISCIPLINE CODE"),
+            ("Discipline is choosing what you want most", "over what you want right now.", "THE 1% MINDSET"),
+            ("They laugh at you today.", "They will ask how you did it tomorrow.", "THE GRIND DOCTRINE"),
+            ("Pain is temporary.", "Quitting lasts forever.", "RELENTLESS FOCUS")
+        ],
+        "banner_hook": "WAKE UP TO REALITY ⚡",
+        "sub_hook": "STOP WASTING YOUR POTENTIAL",
+        "outro_brand": "⚡ UNHINGED MOTIVATION",
+        "outro_cta": "🔥 FOLLOW FOR DAILY DISCIPLINE",
+        "outro_sub": "DOUBLE TAP IF YOU CLAIM THIS 👇",
+        "hashtags": "#Motivation #Discipline #Sigma #Mindset #SelfImprovement #Hustle #Success #Reels"
+    },
+    "heartbreak": {
+        "id": "heartbreak",
+        "label": "Deep & Heartbreak",
+        "icon": "🥀",
+        "badge": "🥀 DEEP REALITY • HEALING",
+        "border_rgb": (0.35, 0.85, 0.98),
+        "quotes": [
+            ("Sometimes the person you took a bullet for", "ends up behind the trigger.", "THE SILENT REALITY"),
+            ("We ignore the red flags", "because we want to believe the illusion.", "HEALING CHAPTERS"),
+            ("Healing hurts ten times more", "than the wound itself.", "UNSAID WORDS"),
+            ("Silence is the loudest cry", "of someone who stopped trying.", "LOST CONNECTIONS")
+        ],
+        "banner_hook": "THE SADDEST PART IS 🥀",
+        "sub_hook": "NOBODY WARNED US ABOUT THIS",
+        "outro_brand": "🥀 MIDNIGHT THOUGHTS",
+        "outro_cta": "💔 DID YOU FEEL THIS?",
+        "outro_sub": "TAG SOMEONE ON YOUR MIND 👇",
+        "hashtags": "#Heartbreak #DeepThoughts #SadQuote #Healing #MidnightThoughts #Emotional #Reels"
+    },
+    "mindblown": {
+        "id": "mindblown",
+        "label": "Mind-Blown & Dark Psychology",
+        "icon": "👁️",
+        "badge": "👁️ DARK PSYCHOLOGY • SECRETS",
+        "border_rgb": (0.75, 0.35, 1.0),
+        "quotes": [
+            ("Pay close attention to those", "who don’t clap when you win.", "HUMAN NATURE ARCHIVE"),
+            ("If they talk behind your back,", "it means you are 2 steps ahead.", "DARK LAWS OF POWER"),
+            ("The hardest truth to accept is:", "not everyone has your heart.", "OBSERVATION MATRIX"),
+            ("Never reveal your moves", "before you make the strike.", "CHESS NOT CHECKERS")
+        ],
+        "banner_hook": "DARK PSYCHOLOGY FACT 👁️",
+        "sub_hook": "ONCE YOU SEE IT, YOU CANNOT UNSEE",
+        "outro_brand": "👁️ PSYCHOLOGY VAULT",
+        "outro_cta": "🤯 DID YOU NOTICE THIS?",
+        "outro_sub": "SHARE BEFORE THEY DELETE THIS 👇",
+        "hashtags": "#DarkPsychology #MindBlown #PsychologyFacts #HumanBehavior #Mystery #Shorts"
+    },
+    "humor": {
+        "id": "humor",
+        "label": "Humor & Relatable Sarcasm",
+        "icon": "💀",
+        "badge": "💀 UNHINGED • TOO REAL",
+        "border_rgb": (1.0, 0.92, 0.15),
+        "quotes": [
+            ("I am not lazy.", "I am on energy-saving mode.", "RELATABLE CHRONICLES"),
+            ("My patience is thinner", "than a single-ply wet tissue.", "EVERYDAY CHAOS"),
+            ("Common sense is like deodorant.", "Those who need it never use it.", "SARCASTIC TRUTHS"),
+            ("Living life one", "‘it is what it is’ at a time.", "SURVIVAL GUIDE")
+        ],
+        "banner_hook": "BRO REALLY THOUGHT 😭💀",
+        "sub_hook": "CONFIDENCE MET REALITY IN 4K",
+        "outro_brand": "💀 UNHINGED MEMES",
+        "outro_cta": "😭 TAG A HOMIE WHO DOES THIS",
+        "outro_sub": "COMMENT YOUR VERDICT 👇",
+        "hashtags": "#Relatable #Humor #Memes #Sarcasm #FunnyShorts #Comedy #ViralReels"
+    },
+    "wholesome": {
+        "id": "wholesome",
+        "label": "Wholesome & Life Lessons",
+        "icon": "✨",
+        "badge": "✨ PURE SOUL • LESSONS",
+        "border_rgb": (0.15, 0.95, 0.55),
+        "quotes": [
+            ("Treat people like you want", "your soul to be remembered.", "ANCIENT WISDOM"),
+            ("A single moment of kindness", "can rewrite someone’s entire life.", "HUMAN CONNECTION"),
+            ("Be the person you needed", "when you were hurting the most.", "GENTLE REMINDERS"),
+            ("Inner peace is the ultimate luxury", "in an exhausted world.", "MINDFUL SOUL")
+        ],
+        "banner_hook": "FAITH IN HUMANITY RESTORED ✨",
+        "sub_hook": "THIS WILL CHANGE YOUR PERSPECTIVE",
+        "outro_brand": "✨ WHOLESOME WISDOM",
+        "outro_cta": "🤍 SHARE WITH SOMEONE YOU LOVE",
+        "outro_sub": "SPREAD KINDNESS TODAY 👇",
+        "hashtags": "#Wholesome #Inspiration #LifeLessons #Kindness #Humanity #Wisdom #Reels"
+    },
+    "confrontation": {
+        "id": "confrontation",
+        "label": "Drama & Unfiltered Confrontation",
+        "icon": "🔥",
+        "badge": "🔥 UNCENSORED • RAW TAKE",
+        "border_rgb": (1.0, 0.25, 0.25),
+        "quotes": [
+            ("The truth doesn’t care", "about your sensitive feelings.", "RAW REALITY"),
+            ("A lion never loses sleep", "over the opinions of sheep.", "ALPHA CODE"),
+            ("You cannot have a debate with someone", "who believes their own lies.", "THE UNCENSORED MIC"),
+            ("Respect is earned in drops,", "and lost in buckets.", "HARD BOUNDARIES")
+        ],
+        "banner_hook": "HE SAID WHAT EVERYONE WAS THINKING 🔥",
+        "sub_hook": "NO FILTER • 100% UNAPOLOGETIC",
+        "outro_brand": "🔥 UNCENSORED PODCAST",
+        "outro_cta": "🥊 W OR L TAKE?",
+        "outro_sub": "DROP YOUR HONEST OPINION 👇",
+        "hashtags": "#PodcastDebate #Uncensored #HardTruths #RawTake #HeatedDebate #ReelsViral"
+    }
+}
+
 JOBS = {}
 
 def get_job(job_id: str):
@@ -50,24 +168,30 @@ def get_job(job_id: str):
 def create_clipping_job(
     url: str,
     workflow: str = "series",
+    emotion: str = "motivation",
+    enable_quotes: bool = True,
     layout: str = "Auto 9:16 (Vertical)",
     length: str = "Auto (15-30s)",
     caption_style: str = "Default (Impact)",
     has_watermark: bool = False,
     custom_hook: str = None,
-    custom_sub: str = None
+    custom_sub: str = None,
+    custom_quote: tuple = None
 ) -> str:
     job_id = f"job_{int(time.time())}_{uuid.uuid4().hex[:6]}"
     job = {
         "id": job_id,
         "url": url.strip() if url else "",
         "workflow": workflow,
+        "emotion": emotion,
+        "enable_quotes": enable_quotes,
         "layout": layout,
         "length": length,
         "caption_style": caption_style,
         "has_watermark": has_watermark,
         "custom_hook": custom_hook,
         "custom_sub": custom_sub,
+        "custom_quote": custom_quote,
         "state": "queued",
         "progress": 5,
         "stage": "Queued in Unhinged AI Pipeline...",
@@ -144,6 +268,81 @@ def _create_dynamic_overlay(banner_title: str, subtitle: str, badge_text: str, h
     subprocess.run(["osascript", "-l", "JavaScript", "-e", jxa_script], check=True)
     return overlay_path
 
+def _create_emotion_quote_overlay(emotion: str = "motivation", custom_quote: tuple = None) -> str:
+    overlay_path = f"/tmp/quote_{uuid.uuid4().hex[:8]}.png"
+    preset = EMOTION_PRESETS.get(emotion.lower(), EMOTION_PRESETS["motivation"])
+    
+    if custom_quote and len(custom_quote) >= 2:
+        l1 = str(custom_quote[0])
+        l2 = str(custom_quote[1])
+        author = str(custom_quote[2]) if len(custom_quote) > 2 else "DAILY WISDOM"
+    else:
+        q = preset["quotes"][0]
+        l1, l2, author = q
+
+    clean_l1 = l1.replace('"', '').replace("'", "")[:45]
+    clean_l2 = l2.replace('"', '').replace("'", "")[:45]
+    clean_author = author.replace('"', '').replace("'", "")[:30]
+    badge_text = preset["badge"]
+    r, g, b = preset["border_rgb"]
+
+    jxa_script = f'''
+    ObjC.import("AppKit");
+    var size = $.NSMakeSize(1080, 1920);
+    var image = $.NSImage.alloc.initWithSize(size);
+    image.lockFocus;
+
+    var cardRect = $.NSMakeRect(90, 780, 900, 360);
+    var cardPath = $.NSBezierPath.bezierPathWithRoundedRectXRadiusYRadius(cardRect, 32, 32);
+    var bgColor = $.NSColor.colorWithRedGreenBlueAlpha(0.04, 0.04, 0.08, 0.88);
+    bgColor.setFill;
+    cardPath.fill;
+
+    var borderColor = $.NSColor.colorWithRedGreenBlueAlpha({r}, {g}, {b}, 0.85);
+    borderColor.setStroke;
+    cardPath.setLineWidth(3.0);
+    cardPath.stroke;
+
+    function drawText(text, fontName, fontSize, color, strokeColor, strokeWidth, y, isCentered) {{
+        var str = $.NSString.stringWithString(text);
+        var font = $.NSFont.fontWithNameSize(fontName, fontSize) || $.NSFont.boldSystemFontOfSize(fontSize);
+        var dict = $.NSMutableDictionary.alloc.init;
+        dict.setObjectForKey(font, $.NSFontAttributeName);
+        dict.setObjectForKey(color, $.NSForegroundColorAttributeName);
+        if (strokeColor && strokeWidth > 0) {{
+            dict.setObjectForKey(strokeColor, $.NSStrokeColorAttributeName);
+            dict.setObjectForKey($.NSNumber.numberWithFloat(-Math.abs(strokeWidth)), $.NSStrokeWidthAttributeName);
+        }}
+        var textSize = str.sizeWithAttributes(dict);
+        var x = isCentered ? (1080 - textSize.width) / 2 : 140;
+        str.drawAtPointWithAttributes($.NSMakePoint(x, y), dict);
+    }}
+
+    var themeColor = $.NSColor.colorWithRedGreenBlueAlpha({r}, {g}, {b}, 1.0);
+    var white = $.NSColor.colorWithRedGreenBlueAlpha(1.0, 1.0, 1.0, 1.0);
+    var gray = $.NSColor.colorWithRedGreenBlueAlpha(0.7, 0.7, 0.8, 1.0);
+    var black = $.NSColor.colorWithRedGreenBlueAlpha(0.0, 0.0, 0.0, 0.95);
+
+    var badgeRect = $.NSMakeRect(340, 1070, 400, 44);
+    var badgePath = $.NSBezierPath.bezierPathWithRoundedRectXRadiusYRadius(badgeRect, 22, 22);
+    var badgeBg = $.NSColor.colorWithRedGreenBlueAlpha({r}, {g}, {b}, 0.18);
+    badgeBg.setFill;
+    badgePath.fill;
+    drawText("{badge_text}", "HelveticaNeue-Bold", 19, themeColor, null, 0, 1083, true);
+
+    drawText("“{clean_l1}", "Georgia-Italic", 42, white, black, 2.5, 980, true);
+    drawText("{clean_l2}”", "Georgia-BoldItalic", 44, themeColor, black, 3.0, 908, true);
+    drawText("— {clean_author}", "HelveticaNeue-Medium", 19, gray, null, 0, 830, true);
+
+    image.unlockFocus;
+    var tiffData = image.TIFFRepresentation;
+    var bitmap = $.NSBitmapImageRep.imageRepsWithData(tiffData).objectAtIndex(0);
+    var pngData = bitmap.representationUsingTypeProperties($.NSBitmapImageFileTypePNG, $.NSDictionary.dictionary);
+    pngData.writeToFileAtomically("{overlay_path}", true);
+    '''
+    subprocess.run(["osascript", "-l", "JavaScript", "-e", jxa_script], check=True)
+    return overlay_path
+
 def _create_outro_overlay(brand_text: str, cta_text: str, sub_text: str) -> str:
     overlay_path = f"/tmp/outro_{uuid.uuid4().hex[:8]}.png"
     clean_brand = brand_text.replace('"', '').replace("'", "")[:25]
@@ -171,14 +370,12 @@ def _create_outro_overlay(brand_text: str, cta_text: str, sub_text: str) -> str:
         str.drawAtPointWithAttributes($.NSMakePoint(drawX, y), dict);
     }}
 
-    // Draw frosted dark pill container near the bottom center (Cocoa y=180 to y=400)
     var bgRect = $.NSMakeRect(90, 180, 900, 220);
     var bgPath = $.NSBezierPath.bezierPathWithRoundedRectXRadiusYRadius(bgRect, 28, 28);
     var bgColor = $.NSColor.colorWithRedGreenBlueAlpha(0.06, 0.06, 0.10, 0.92);
     bgColor.setFill;
     bgPath.fill;
 
-    // Glowing border (Unhinged purple/cyan)
     var strokeColor = $.NSColor.colorWithRedGreenBlueAlpha(0.65, 0.25, 0.98, 0.95);
     strokeColor.setStroke;
     bgPath.setLineWidth(4.0);
@@ -501,52 +698,120 @@ def generate_viral_suggestions(title: str, workflow: str = "series"):
     suggestions.sort(key=priority)
     for idx, s in enumerate(suggestions):
         s["id"] = f"sug_{idx+1}"
+        cat = s.get("category", "")
+        if "Debate" in cat or "Evolution" in cat or "Confrontation" in cat:
+            emo = "confrontation"
+        elif "Curiosity" in cat or "Mistake" in cat or "Secret" in cat:
+            emo = "mindblown"
+        elif "Meme" in cat or "Relatable" in cat or "Humor" in cat or "Speed" in cat:
+            emo = "humor"
+        elif "Money" in cat or "Hustle" in cat:
+            emo = "motivation"
+        elif "Wholesome" in cat or "Heart" in cat or "Sad" in cat:
+            emo = "heartbreak"
+        else:
+            emo = ["motivation", "mindblown", "humor", "heartbreak", "confrontation", "wholesome"][idx % 6]
+
+        p = EMOTION_PRESETS.get(emo, EMOTION_PRESETS["motivation"])
+        q = p["quotes"][idx % len(p["quotes"])]
+        s["emotion"] = emo
+        s["quote_l1"] = q[0]
+        s["quote_l2"] = q[1]
+        s["quote_author"] = q[2]
+        s["emotion_badge"] = p["badge"]
 
     return suggestions
 
-def reburn_clip_hook(clip_dir: str, hook_title: str, subtitle: str, badge: str = "🔥", has_watermark: bool = False, caption: str = "", hashtags: str = "") -> str:
+def reburn_clip_hook(
+    clip_dir: str,
+    hook_title: str,
+    subtitle: str,
+    badge: str = "🔥",
+    has_watermark: bool = False,
+    caption: str = "",
+    hashtags: str = "",
+    emotion: str = "motivation",
+    enable_quotes: bool = True,
+    custom_quote: tuple = None
+) -> str:
     out_mp4 = os.path.join(clip_dir, "final_reel.mp4")
+    clean_base = os.path.join(clip_dir, "clean_base.mp4")
+    base_video = clean_base if os.path.exists(clean_base) else out_mp4
+    is_from_clean = (base_video == clean_base)
+
     overlay_png = _create_dynamic_overlay(hook_title, subtitle, badge, has_watermark=has_watermark)
+    quote_png = _create_emotion_quote_overlay(emotion, custom_quote=custom_quote) if enable_quotes else None
+    
+    preset = EMOTION_PRESETS.get(emotion.lower(), EMOTION_PRESETS["motivation"])
+    outro_png = _create_outro_overlay(preset.get("outro_brand", "⚡ UNHINGED CLIPS"), preset.get("outro_cta", "👀 DID YOU NOTICE THIS?"), preset.get("outro_sub", "DROP YOUR THOUGHTS BELOW 👇")) if is_from_clean else None
+
     temp_reburn = os.path.join(clip_dir, f"reburned_{uuid.uuid4().hex[:6]}.mp4")
 
-    cmd = [
-        FFMPEG_BIN, "-y",
-        "-i", out_mp4,
-        "-i", overlay_png,
-        "-filter_complex", "[1:v]scale=1080:1920:flags=lanczos[ov_sc];[0:v][ov_sc]overlay=0:0:eof_action=repeat[outv]",
+    # Probe duration
+    clip_duration = 18.0
+    try:
+        probe_cmd = [FFPROBE_BIN, "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=duration", "-of", "json", base_video]
+        p_out = subprocess.check_output(probe_cmd).decode()
+        d_val = json.loads(p_out)["streams"][0].get("duration")
+        if d_val: clip_duration = float(d_val)
+    except Exception:
+        clip_duration = 18.0
+
+    outro_start = max(1.0, clip_duration - 2.8)
+
+    inputs = [FFMPEG_BIN, "-y", "-i", base_video, "-i", overlay_png]
+    
+    if is_from_clean:
+        if enable_quotes and quote_png:
+            inputs.extend(["-i", quote_png, "-i", outro_png])
+            filter_complex = (
+                "[1:v]scale=1080:1920:flags=lanczos[ov_sc];"
+                "[2:v]loop=loop=-1:size=1:start=0,scale=1080:1920:flags=lanczos,fade=t=in:st=1.0:d=0.5:alpha=1[quote_sc];"
+                "[3:v]scale=1080:1920:flags=lanczos[outro_sc];"
+                "[0:v][ov_sc]overlay=0:0:eof_action=repeat[with_hook];"
+                "[with_hook][quote_sc]overlay=0:0:enable='gte(t,1.0)':eof_action=repeat[with_quote];"
+                f"[with_quote][outro_sc]overlay=0:0:enable='gte(t,{outro_start:.2f})':eof_action=repeat[outv]"
+            )
+        else:
+            inputs.extend(["-i", outro_png])
+            filter_complex = (
+                "[1:v]scale=1080:1920:flags=lanczos[ov_sc];"
+                "[2:v]scale=1080:1920:flags=lanczos[outro_sc];"
+                "[0:v][ov_sc]overlay=0:0:eof_action=repeat[with_hook];"
+                f"[with_hook][outro_sc]overlay=0:0:enable='gte(t,{outro_start:.2f})':eof_action=repeat[outv]"
+            )
+    else:
+        if enable_quotes and quote_png:
+            inputs.extend(["-i", quote_png])
+            filter_complex = (
+                "[1:v]scale=1080:1920:flags=lanczos[ov_sc];"
+                "[2:v]loop=loop=-1:size=1:start=0,scale=1080:1920:flags=lanczos,fade=t=in:st=1.0:d=0.5:alpha=1[quote_sc];"
+                "[0:v][ov_sc]overlay=0:0:eof_action=repeat[with_hook];"
+                "[with_hook][quote_sc]overlay=0:0:enable='gte(t,1.0)':eof_action=repeat[outv]"
+            )
+        else:
+            filter_complex = "[1:v]scale=1080:1920:flags=lanczos[ov_sc];[0:v][ov_sc]overlay=0:0:eof_action=repeat[outv]"
+
+    cmd = inputs + [
+        "-filter_complex", filter_complex,
         "-map", "[outv]",
         "-map", "0:a?",
         "-c:v", "libx264",
         "-preset", "veryfast",
         "-crf", "20",
         "-c:a", "copy",
+        "-t", str(clip_duration),
         "-shortest",
         temp_reburn
     ]
+
     subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
     os.replace(temp_reburn, out_mp4)
 
-    # Update post_details.txt
-    post_txt = os.path.join(clip_dir, "post_details.txt")
-    if caption or hashtags:
-        with open(post_txt, "w") as f:
-            f.write(f"""===========================================================
-        INSTAGRAM REEL METADATA & PUBLISHING KIT           
-===========================================================
-Hook Banner: {hook_title} - {subtitle}
-
-CAPTION:
-{caption}
-
-HASHTAGS:
-{hashtags}
-===========================================================
-""")
-    try:
-        if os.path.exists(overlay_png):
-            os.remove(overlay_png)
-    except Exception:
-        pass
+    for p in [overlay_png, quote_png, outro_png]:
+        if p and os.path.exists(p):
+            try: os.remove(p)
+            except Exception: pass
 
     rel = os.path.relpath(clip_dir, OUTPUT_DIR)
     return f"/video/{rel}/final_reel.mp4?v={int(time.time())}"
@@ -608,15 +873,19 @@ def _execute_clipping_pipeline(job_id: str):
                 # Start after initial pre-roll / intro
                 start_sec = min(30, int(total_dur * 0.12))
             end_sec = min(total_dur, start_sec + desired_len)
+            if end_sec <= start_sec or (end_sec - start_sec) < 4:
+                start_sec = 0
+                end_sec = min(total_dur, desired_len)
 
             job["stage"] = f"Downloading '{actual_title[:28]}' ({int(end_sec - start_sec)}s HD slice)..."
             
-            # Download slice
+            # Download slice with best format matching both vertical & horizontal videos
             dl_cmd = [
                 "/Users/varnitsharma/.gemini/antigravity/scratch/gta_reels_pipeline/venv/bin/yt-dlp",
                 "--download-sections", f"*{int(start_sec)}-{int(end_sec)}",
                 "--ffmpeg-location", "/opt/homebrew/bin",
-                "-f", "bestvideo[height<=720][ext=mp4]+bestaudio[ext=m4a]/best[height<=720][ext=mp4]/best",
+                "-f", "bv*[ext=mp4]+ba*[ext=m4a]/bv*+ba/b",
+                "--merge-output-format", "mp4",
                 "--force-keyframes-at-cuts",
                 "-o", download_dest,
                 user_url
@@ -625,7 +894,20 @@ def _execute_clipping_pipeline(job_id: str):
             if certifi:
                 env["SSL_CERT_FILE"] = certifi.where()
 
-            subprocess.run(dl_cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env, timeout=90, check=True)
+            try:
+                subprocess.run(dl_cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env, timeout=90, check=True)
+            except Exception:
+                # Fallback: download whole video then cut
+                dl_cmd_fallback = [
+                    "/Users/varnitsharma/.gemini/antigravity/scratch/gta_reels_pipeline/venv/bin/yt-dlp",
+                    "--ffmpeg-location", "/opt/homebrew/bin",
+                    "-f", "bv*[ext=mp4]+ba*[ext=m4a]/bv*+ba/b",
+                    "--merge-output-format", "mp4",
+                    "-o", download_dest,
+                    user_url
+                ]
+                subprocess.run(dl_cmd_fallback, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env, timeout=120, check=True)
+
             if os.path.exists(download_dest) and os.path.getsize(download_dest) > 10000:
                 target_video_path = download_dest
             else:
@@ -635,8 +917,41 @@ def _execute_clipping_pipeline(job_id: str):
             local_name = user_url.replace("local://", "").strip()
             local_target = os.path.join(DOWNLOADS_DIR, local_name)
             if os.path.exists(local_target):
-                target_video_path = local_target
-                actual_title = local_name.replace(".mp4", "").replace("_", " ").title()
+                actual_title = local_name.rsplit(".", 1)[0].replace("upload_", "").replace("_", " ").title()
+                # Probe local video duration
+                total_dur = 25.0
+                try:
+                    probe_cmd = [FFPROBE_BIN, "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=duration", "-of", "json", local_target]
+                    p_out = subprocess.check_output(probe_cmd).decode()
+                    d_val = json.loads(p_out)["streams"][0].get("duration")
+                    if d_val: total_dur = float(d_val)
+                except Exception:
+                    total_dur = 25.0
+
+                desired_len = 22
+                if "Short" in length_pref: desired_len = 12
+                elif "Medium" in length_pref: desired_len = 35
+                elif "Long" in length_pref: desired_len = 55
+
+                if total_dur > desired_len + 4:
+                    start_sec = min(10, int(total_dur * 0.1))
+                    end_sec = min(total_dur, start_sec + desired_len)
+                    sliced_path = os.path.join(DOWNLOADS_DIR, f"sliced_{uuid.uuid4().hex[:6]}.mp4")
+                    cut_cmd = [
+                        FFMPEG_BIN, "-y",
+                        "-ss", str(start_sec),
+                        "-i", local_target,
+                        "-t", str(end_sec - start_sec),
+                        "-c", "copy",
+                        sliced_path
+                    ]
+                    subprocess.run(cut_cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                    if os.path.exists(sliced_path) and os.path.getsize(sliced_path) > 1000:
+                        target_video_path = sliced_path
+                    else:
+                        target_video_path = local_target
+                else:
+                    target_video_path = local_target
             else:
                 target_video_path = os.path.join(DOWNLOADS_DIR, "user_url_clip.mp4")
                 actual_title = "Local Upload Clip"
@@ -661,42 +976,43 @@ def _execute_clipping_pipeline(job_id: str):
         out_dir = os.path.join(OUTPUT_DIR, date_folder, unique_name)
         os.makedirs(out_dir, exist_ok=True)
         out_mp4 = os.path.join(out_dir, "final_reel.mp4")
+        clean_base_mp4 = os.path.join(out_dir, "clean_base.mp4")
 
-        # Determine dynamic titles & badges
+        # Determine dynamic titles, badges, and emotion archetype
+        emotion = job.get("emotion", "motivation").lower()
+        enable_quotes = job.get("enable_quotes", True)
+        custom_quote = job.get("custom_quote")
+        preset = EMOTION_PRESETS.get(emotion, EMOTION_PRESETS["motivation"])
+
         clean_name = actual_title.replace("🔴", "").replace("!", "").strip()
         t_lower = actual_title.lower()
         is_money = any(k in t_lower for k in ["money", "cash", "dollar", "rich", "giveaway", "pay", "earn"])
-        is_gaming = any(k in t_lower for k in ["gta", "speed", "game", "gaming", "play", "walkthrough", "stream"])
 
-        if is_money:
+        if job.get("custom_hook"):
+            banner_title = job.get("custom_hook")
+            subtitle = job.get("custom_sub", "")
+            badge = preset.get("icon", "⚡")
+        elif is_money and emotion == "motivation":
             banner_title = "MONEY EXPERIMENT" if "giveaway" in t_lower else "HOW I MAKE MONEY"
             subtitle = "WATCH WHAT HAPPENS 💀"
             badge = "💸"
-            outro_brand = "⚡ UNHINGED CASH"
-            outro_cta = "🔥 FOLLOW FOR MORE GIVEAWAYS"
-            outro_sub = "DROP YOUR CASH APP BELOW 👇"
-        elif is_gaming:
-            banner_title = "AI HIGHLIGHT" if job["workflow"] == "highlights" else ("TRAILER" if job["workflow"] == "trailer" else "AI VIRAL CUT")
-            subtitle = clean_name[:26].upper()
-            badge = "🔥" if job["workflow"] == "highlights" else ("⚡" if job["workflow"] == "trailer" else "1.")
-            outro_brand = "⚡ UNHINGED GAMING"
-            outro_cta = "💀 RATE THIS REACTION (1-10)"
-            outro_sub = "COMMENT YOUR REACTION 👇"
         else:
-            banner_title = "VIRAL MOMENT"
-            subtitle = clean_name[:26].upper()
-            badge = "🔥"
-            outro_brand = "⚡ UNHINGED CLIPS"
-            outro_cta = "👀 DID YOU NOTICE THIS?"
-            outro_sub = "TAG A FRIEND IN COMMENTS 👇"
+            banner_title = preset.get("banner_hook", "VIRAL MOMENT")
+            subtitle = preset.get("sub_hook", clean_name[:26].upper())
+            badge = preset.get("icon", "⚡")
+
+        outro_brand = preset.get("outro_brand", "⚡ UNHINGED CLIPS")
+        outro_cta = preset.get("outro_cta", "👀 DID YOU NOTICE THIS?")
+        outro_sub = preset.get("outro_sub", "DROP YOUR THOUGHTS BELOW 👇")
 
         # Stage 4: Rendering 9:16 Video with FFmpeg & Apple Silicon Overlay
         job["progress"] = 75
-        job["stage"] = "Rendering 1080x1920 9:16 Vertical Video with Retention Hook Outro..."
+        job["stage"] = "Rendering 1080x1920 9:16 Vertical Video with Aesthetic Quotes & Retention Outro..."
         
         has_wm = job.get("has_watermark", False)
         overlay_png = _create_dynamic_overlay(banner_title, subtitle, badge, has_watermark=has_wm)
         outro_png = _create_outro_overlay(outro_brand, outro_cta, outro_sub)
+        quote_png = _create_emotion_quote_overlay(emotion, custom_quote=custom_quote) if enable_quotes else None
 
         # Probe video dimensions & duration
         probe_cmd = [
@@ -729,7 +1045,7 @@ def _execute_clipping_pipeline(job_id: str):
                 "cas=0.75,unsharp=5:5:1.0:5:5:0.3[top_part];"
                 "[0:v]scale=1080:960:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:960[bot_part];"
                 "[top_part][bot_part]vstack=inputs=2[stacked];"
-                "[stacked]drawbox=x=0:y=958:w=1080:h=4:color=white@0.85:t=fill[base];"
+                "[stacked]drawbox=x=0:y=958:w=1080:h=4:color=white@0.85:t=fill,split=2[base][clean_v];"
             )
         elif "Gaming Stack" in layout_pref:
             video_filter = (
@@ -738,55 +1054,114 @@ def _execute_clipping_pipeline(job_id: str):
                 "cas=0.75[top_cam];"
                 "[0:v]scale=1080:960:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:960[bot_game];"
                 "[top_cam][bot_game]vstack=inputs=2[stacked];"
-                "[stacked]drawbox=x=0:y=958:w=1080:h=4:color=white@0.85:t=fill[base];"
+                "[stacked]drawbox=x=0:y=958:w=1080:h=4:color=white@0.85:t=fill,split=2[base][clean_v];"
             )
         elif "16:9 Full" in layout_pref:
-            # Centered 16:9 with blurred vertical background
             video_filter = (
                 "[0:v]scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920,boxblur=25:5[bg];"
                 "[0:v]scale=1080:608:force_original_aspect_ratio=decrease:flags=lanczos,cas=0.75[fg];"
-                "[bg][fg]overlay=0:656[base];"
+                "[bg][fg]overlay=0:656,split=2[base][clean_v];"
             )
         else: # Auto 9:16 (Vertical)
             if in_h >= in_w:
-                # Already vertical video (e.g. Shorts/Reels)
-                video_filter = "[0:v]scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920,cas=0.75[base];"
+                video_filter = "[0:v]scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920,cas=0.75,split=2[base][clean_v];"
             else:
-                # Smart 9:16 center crop (OpusClip style)
-                video_filter = "[0:v]crop=ih*9/16:ih:(iw-ih*9/16)/2:0,scale=1080:1920:flags=lanczos,cas=0.75[base];"
+                video_filter = "[0:v]crop=ih*9/16:ih:(iw-ih*9/16)/2:0,scale=1080:1920:flags=lanczos,cas=0.75,split=2[base][clean_v];"
 
-        filter_complex = (
-            video_filter +
-            "[1:v]scale=1080:1920:flags=lanczos[hook_scaled];"
-            "[2:v]scale=1080:1920:flags=lanczos[outro_scaled];"
-            "[base][hook_scaled]overlay=0:0:eof_action=repeat[with_hook];"
-            f"[with_hook][outro_scaled]overlay=0:0:enable='gte(t,{outro_start:.2f})':eof_action=repeat[outv];"
-            "[0:a]volume=1.2[a_clean];"
-            f"[a_clean]afade=t=out:st={fade_start:.2f}:d=0.7[a_faded];"
-            "[a_faded]loudnorm=I=-14:LRA=11:TP=-1.5[a_out]"
-        )
-
-        cmd = [
-            FFMPEG_BIN, "-y",
-            "-i", target_video_path,
-            "-i", overlay_png,
-            "-i", outro_png,
-            "-filter_complex", filter_complex,
-            "-map", "[outv]",
-            "-map", "[a_out]",
-            "-c:v", "libx264",
-            "-preset", "veryfast",
-            "-crf", "20",
-            "-r", "30",
-            "-pix_fmt", "yuv420p",
-            "-c:a", "aac",
-            "-b:a", "192k",
-            "-t", str(clip_duration),
-            "-shortest",
-            out_mp4
-        ]
+        if enable_quotes and quote_png:
+            filter_complex = (
+                video_filter +
+                "[1:v]scale=1080:1920:flags=lanczos[hook_scaled];"
+                "[2:v]scale=1080:1920:flags=lanczos[outro_scaled];"
+                "[3:v]loop=loop=-1:size=1:start=0,scale=1080:1920:flags=lanczos,fade=t=in:st=1.0:d=0.5:alpha=1[quote_faded];"
+                "[base][hook_scaled]overlay=0:0:eof_action=repeat[with_hook];"
+                "[with_hook][quote_faded]overlay=0:0:enable='gte(t,1.0)':eof_action=repeat[with_quote];"
+                f"[with_quote][outro_scaled]overlay=0:0:enable='gte(t,{outro_start:.2f})':eof_action=repeat[outv];"
+                "[0:a]volume=1.2,asplit=2[a_clean][clean_a];"
+                f"[a_clean]afade=t=out:st={fade_start:.2f}:d=0.7[a_faded];"
+                "[a_faded]loudnorm=I=-14:LRA=11:TP=-1.5[a_out]"
+            )
+            cmd = [
+                FFMPEG_BIN, "-y",
+                "-i", target_video_path,
+                "-i", overlay_png,
+                "-i", outro_png,
+                "-i", quote_png,
+                "-filter_complex", filter_complex,
+                "-map", "[outv]",
+                "-map", "[a_out]",
+                "-c:v", "libx264",
+                "-preset", "veryfast",
+                "-crf", "20",
+                "-r", "30",
+                "-pix_fmt", "yuv420p",
+                "-c:a", "aac",
+                "-b:a", "192k",
+                "-t", str(clip_duration),
+                "-shortest",
+                out_mp4,
+                "-map", "[clean_v]",
+                "-map", "[clean_a]",
+                "-c:v", "libx264",
+                "-preset", "veryfast",
+                "-crf", "20",
+                "-r", "30",
+                "-pix_fmt", "yuv420p",
+                "-c:a", "aac",
+                "-b:a", "192k",
+                "-t", str(clip_duration),
+                "-shortest",
+                clean_base_mp4
+            ]
+        else:
+            filter_complex = (
+                video_filter +
+                "[1:v]scale=1080:1920:flags=lanczos[hook_scaled];"
+                "[2:v]scale=1080:1920:flags=lanczos[outro_scaled];"
+                "[base][hook_scaled]overlay=0:0:eof_action=repeat[with_hook];"
+                f"[with_hook][outro_scaled]overlay=0:0:enable='gte(t,{outro_start:.2f})':eof_action=repeat[outv];"
+                "[0:a]volume=1.2,asplit=2[a_clean][clean_a];"
+                f"[a_clean]afade=t=out:st={fade_start:.2f}:d=0.7[a_faded];"
+                "[a_faded]loudnorm=I=-14:LRA=11:TP=-1.5[a_out]"
+            )
+            cmd = [
+                FFMPEG_BIN, "-y",
+                "-i", target_video_path,
+                "-i", overlay_png,
+                "-i", outro_png,
+                "-filter_complex", filter_complex,
+                "-map", "[outv]",
+                "-map", "[a_out]",
+                "-c:v", "libx264",
+                "-preset", "veryfast",
+                "-crf", "20",
+                "-r", "30",
+                "-pix_fmt", "yuv420p",
+                "-c:a", "aac",
+                "-b:a", "192k",
+                "-t", str(clip_duration),
+                "-shortest",
+                out_mp4,
+                "-map", "[clean_v]",
+                "-map", "[clean_a]",
+                "-c:v", "libx264",
+                "-preset", "veryfast",
+                "-crf", "20",
+                "-r", "30",
+                "-pix_fmt", "yuv420p",
+                "-c:a", "aac",
+                "-b:a", "192k",
+                "-t", str(clip_duration),
+                "-shortest",
+                clean_base_mp4
+            ]
         
         subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
+
+        for p in [overlay_png, outro_png, quote_png]:
+            if p and os.path.exists(p):
+                try: os.remove(p)
+                except Exception: pass
 
         # Stage 5: Finalizing Thumbnail and Metadata
         job["progress"] = 92
@@ -808,8 +1183,8 @@ def _execute_clipping_pipeline(job_id: str):
             caption = f"This moment from {clean_name} is pure madness 💀 Handing stacks of cash like it's nothing! Rate this from 1 to 10!"
             hashtags = "#HowIMakeMoney #CashGiveaway #ViralClips #Shorts #Reels #Hustle #DailyMotivation"
         else:
-            caption = f"This moment from {clean_name} is pure madness 💀 Wait until the very end. Rate this from 1 to 10!"
-            hashtags = "#Gaming #ViralClips #UnhingedGamer #Shorts #Reels #Trending"
+            caption = f"{banner_title} 💀 {clean_name}! Wait until the very end. Rate this from 1 to 10!"
+            hashtags = preset.get("hashtags", "#ViralClips #Shorts #Reels #Trending")
 
         with open(os.path.join(out_dir, "post_details.txt"), "w") as f:
             f.write(f"""===========================================================
@@ -817,6 +1192,7 @@ def _execute_clipping_pipeline(job_id: str):
 ===========================================================
 Title: {actual_title}
 Hook Banner: {banner_title} - {subtitle}
+Emotion: {preset['label']}
 
 CAPTION:
 {caption}
@@ -841,7 +1217,7 @@ HASHTAGS:
         result_clip = {
             "id": unique_name,
             "title": actual_title,
-            "badge": "User URL Cut",
+            "badge": f"{preset['icon']} {preset['label']}",
             "score": 98,
             "hook": f"{banner_title}: {subtitle}",
             "caption": caption,
@@ -851,6 +1227,8 @@ HASHTAGS:
             "size_mb": round(stat.st_size / (1024 * 1024), 1),
             "created_at": time.time(),
             "has_watermark": has_wm,
+            "emotion": emotion,
+            "enable_quotes": enable_quotes,
             "suggestions": suggestions
         }
 
