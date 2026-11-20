@@ -98,6 +98,65 @@ def _create_dynamic_overlay(banner_title: str, subtitle: str, badge_text: str) -
     subprocess.run(["osascript", "-l", "JavaScript", "-e", jxa_script], check=True)
     return overlay_path
 
+def _create_outro_overlay(brand_text: str, cta_text: str, sub_text: str) -> str:
+    overlay_path = f"/tmp/outro_{uuid.uuid4().hex[:8]}.png"
+    clean_brand = brand_text.replace('"', '').replace("'", "")[:25]
+    clean_cta = cta_text.replace('"', '').replace("'", "")[:30]
+    clean_sub = sub_text.replace('"', '').replace("'", "")[:35]
+
+    jxa_script = f'''
+    ObjC.import("AppKit");
+    var size = $.NSMakeSize(1080, 1920);
+    var image = $.NSImage.alloc.initWithSize(size);
+    image.lockFocus;
+
+    function drawOutlinedText(text, fontName, fontSize, fillColor, strokeColor, strokeWidth, x, y, isCentered) {{
+        var str = $.NSString.stringWithString(text);
+        var font = $.NSFont.fontWithNameSize(fontName, fontSize) || $.NSFont.boldSystemFontOfSize(fontSize);
+        
+        var dict = $.NSMutableDictionary.alloc.init;
+        dict.setObjectForKey(font, $.NSFontAttributeName);
+        dict.setObjectForKey(fillColor, $.NSForegroundColorAttributeName);
+        dict.setObjectForKey(strokeColor, $.NSStrokeColorAttributeName);
+        dict.setObjectForKey($.NSNumber.numberWithFloat(-Math.abs(strokeWidth)), $.NSStrokeWidthAttributeName);
+        
+        var textSize = str.sizeWithAttributes(dict);
+        var drawX = isCentered ? (1080 - textSize.width) / 2 : x;
+        str.drawAtPointWithAttributes($.NSMakePoint(drawX, y), dict);
+    }}
+
+    // Draw frosted dark pill container near the bottom center (Cocoa y=180 to y=400)
+    var bgRect = $.NSMakeRect(90, 180, 900, 220);
+    var bgPath = $.NSBezierPath.bezierPathWithRoundedRectXRadiusYRadius(bgRect, 28, 28);
+    var bgColor = $.NSColor.colorWithRedGreenBlueAlpha(0.06, 0.06, 0.10, 0.92);
+    bgColor.setFill;
+    bgPath.fill;
+
+    // Glowing border (Unhinged purple/cyan)
+    var strokeColor = $.NSColor.colorWithRedGreenBlueAlpha(0.65, 0.25, 0.98, 0.95);
+    strokeColor.setStroke;
+    bgPath.setLineWidth(4.0);
+    bgPath.stroke;
+
+    var yellow = $.NSColor.colorWithRedGreenBlueAlpha(1.0, 0.85, 0.05, 1.0);
+    var white = $.NSColor.colorWithRedGreenBlueAlpha(1.0, 1.0, 1.0, 1.0);
+    var cyan = $.NSColor.colorWithRedGreenBlueAlpha(0.0, 0.92, 0.95, 1.0);
+    var black = $.NSColor.colorWithRedGreenBlueAlpha(0.0, 0.0, 0.0, 0.95);
+
+    drawOutlinedText("{clean_brand}", "Impact", 36, cyan, black, 3.5, 0, 340, true);
+    drawOutlinedText("{clean_cta}", "Impact", 58, yellow, black, 4.5, 0, 265, true);
+    drawOutlinedText("{clean_sub}", "Impact", 42, white, black, 4.0, 0, 205, true);
+
+    image.unlockFocus;
+
+    var tiffData = image.TIFFRepresentation;
+    var bitmap = $.NSBitmapImageRep.imageRepsWithData(tiffData).objectAtIndex(0);
+    var pngData = bitmap.representationUsingTypeProperties($.NSBitmapImageFileTypePNG, $.NSDictionary.dictionary);
+    pngData.writeToFileAtomically("{overlay_path}", true);
+    '''
+    subprocess.run(["osascript", "-l", "JavaScript", "-e", jxa_script], check=True)
+    return overlay_path
+
 def _execute_clipping_pipeline(job_id: str):
     job = JOBS[job_id]
     try:
@@ -157,11 +216,26 @@ def _execute_clipping_pipeline(job_id: str):
         subtitle = clean_name[:28].upper()
         badge = "🔥" if job["workflow"] == "highlights" else ("⚡" if job["workflow"] == "trailer" else "1.")
 
+        # Determine dynamic high-retention outro hook
+        if job["workflow"] == "highlights":
+            outro_brand = "⚡ UNHINGED CLIPS"
+            outro_cta = "💀 RATE THIS REACTION (1-10)"
+            outro_sub = "FOLLOW FOR DAILY HIGHLIGHTS 👇"
+        elif job["workflow"] == "trailer":
+            outro_brand = "⚡ GTA 6 UNHINGED"
+            outro_cta = "🎮 DID ROCKSTAR COOK?"
+            outro_sub = "SHARE WITH YOUR SQUAD 👇"
+        else: # series
+            outro_brand = "⚡ UNHINGED GAMING"
+            outro_cta = "🔥 FOLLOW FOR PART 2"
+            outro_sub = "COMMENT YOUR REACTION 👇"
+
         # Stage 4: Rendering 9:16 Video with FFmpeg & Apple Silicon Overlay
         job["progress"] = 75
-        job["stage"] = f"Rendering 1080x1920 9:16 Vertical Video from your submitted stream..."
+        job["stage"] = "Rendering 1080x1920 9:16 Vertical Video with Retention Hook Outro..."
         
         overlay_png = _create_dynamic_overlay(banner_title, subtitle, badge)
+        outro_png = _create_outro_overlay(outro_brand, outro_cta, outro_sub)
 
         # Check video duration of target
         probe_cmd = [
@@ -177,6 +251,9 @@ def _execute_clipping_pipeline(job_id: str):
         except Exception:
             clip_duration = 18.0
 
+        outro_start = max(1.0, clip_duration - 2.8)
+        fade_start = max(1.0, clip_duration - 0.7)
+
         filter_complex = (
             "[0:v]crop=320:240:20:420,fspp=5:0,"
             "scale=1080:960:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:960,"
@@ -184,16 +261,20 @@ def _execute_clipping_pipeline(job_id: str):
             "[0:v]scale=1080:960:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:960[bot_game];"
             "[top_cam][bot_game]vstack=inputs=2[stacked];"
             "[stacked]drawbox=x=0:y=958:w=1080:h=4:color=white@0.85:t=fill[with_line];"
-            "[1:v]scale=1080:1920:flags=lanczos[overlay_scaled];"
-            "[with_line][overlay_scaled]overlay=0:0[outv];"
+            "[1:v]scale=1080:1920:flags=lanczos[hook_scaled];"
+            f"[2:v]scale=1080:1920:flags=lanczos,fade=t=in:st={outro_start:.2f}:d=0.4:alpha=1[outro_faded];"
+            "[with_line][hook_scaled]overlay=0:0[with_hook];"
+            "[with_hook][outro_faded]overlay=0:0[outv];"
             "[0:a]volume=1.3[a_clean];"
-            "[a_clean]loudnorm=I=-14:LRA=11:TP=-1.5[a_out]"
+            f"[a_clean]afade=t=out:st={fade_start:.2f}:d=0.7[a_faded];"
+            "[a_faded]loudnorm=I=-14:LRA=11:TP=-1.5[a_out]"
         )
 
         cmd = [
             FFMPEG_BIN, "-y",
             "-ss", "00:00:02", "-t", str(clip_duration), "-i", target_video_path,
             "-i", overlay_png,
+            "-i", outro_png,
             "-filter_complex", filter_complex,
             "-map", "[outv]",
             "-map", "[a_out]",
