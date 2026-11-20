@@ -354,6 +354,7 @@
         <i class="fa-solid fa-link text-slate-400 text-sm"></i>
         <input id="vodInput" type="text" placeholder="Paste a YouTube, Twitch, or Kick VOD/clip link" 
                value="https://www.youtube.com/watch?v=qSyo5d-dVzA"
+               onkeydown="if(event.key === 'Enter') { event.preventDefault(); startClipping(); }"
                class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none py-1">
       </div>
 
@@ -576,13 +577,16 @@
           </div>
 
           <!-- Action Buttons -->
-          <div class="pt-1 flex items-center gap-3">
+          <div class="pt-1 flex items-center gap-2">
             <a id="modalDownloadBtn" href="#" download 
                class="tap-neon flex-1 py-2.5 rounded-xl bg-black dark:bg-white text-white dark:text-black font-extrabold text-xs text-center flex items-center justify-center gap-2 shadow-lg">
               <i class="fa-solid fa-download"></i> Download 1080x1920 MP4
             </a>
-            <button onclick="copyModalFullKit()" class="tap-neon px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-white/10 font-bold text-xs flex items-center gap-1.5">
-              <i class="fa-solid fa-clipboard-check"></i> Copy Full Kit
+            <button onclick="copyModalFullKit()" class="tap-neon px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-white/10 font-bold text-xs flex items-center gap-1.5 hover:bg-slate-200">
+              <i class="fa-solid fa-clipboard-check"></i> Copy Kit
+            </button>
+            <button onclick="deleteActiveClip()" class="tap-neon px-3 py-2.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 font-bold text-xs flex items-center gap-1.5 border border-red-500/20" title="Delete this clip">
+              <i class="fa-regular fa-trash-can"></i> Delete
             </button>
           </div>
 
@@ -1163,7 +1167,13 @@
         const res = await fetch('/api/create_clip', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ url: url, workflow: selectedWorkflow })
+          body: JSON.stringify({
+            url: url,
+            workflow: selectedWorkflow,
+            layout: selectedLayout,
+            length: selectedLength,
+            caption: selectedCaption
+          })
         });
         const data = await res.json();
         if (data.job_id || data.status === 'success' || data.status === 'processing') {
@@ -1248,16 +1258,27 @@
     // Render Recent cards matching SupoClip Screenshot 4
     function renderRecentCards(clips) {
       const container = document.getElementById('recentGrid');
+      if (!clips || clips.length === 0) {
+        container.innerHTML = `<div class="col-span-full p-8 text-center text-slate-400 text-xs">No clips in library yet. Paste a video link above to generate your first clip!</div>`;
+        return;
+      }
       container.innerHTML = clips.map((c, i) => `
         <div onclick='openClipDetail(${JSON.stringify(c)})' 
-             class="card-neon group cursor-pointer space-y-2">
+             class="card-neon group cursor-pointer space-y-2 relative">
           
           <!-- 9:16 Vertical Card Box (Exact Screenshot 4) -->
-          <div class="relative w-full aspect-[9/14] rounded-2xl overflow-hidden bg-black shadow-md border border-slate-200 dark:border-white/10">
+          <div class="relative w-full aspect-[9/14] rounded-2xl overflow-hidden bg-black shadow-md border border-slate-200 dark:border-white/10 group">
             <img src="${c.thumb_url || '/thumb/thumb.jpg'}" alt="${c.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
             
             <!-- Dark Gradient Vignette -->
             <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20"></div>
+
+            <!-- Top Left Delete Trash Button (User Request: Delete from Recent) -->
+            <button onclick="event.stopPropagation(); deleteClip('${c.rel_path || c.id}', '${(c.title || '').replace(/'/g, "\\'")}')" 
+                    title="Delete clip"
+                    class="absolute top-2.5 left-2.5 w-7 h-7 rounded-full bg-red-600/90 hover:bg-red-600 text-white flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition shadow-lg z-20 hover:scale-110 active:scale-95">
+              <i class="fa-regular fa-trash-can text-[11px]"></i>
+            </button>
 
             <!-- Top Right Score Circle Badge (Screenshot 4 Match!) -->
             <div class="absolute top-3 right-3 w-7 h-7 rounded-full bg-[#181824] border border-white/20 text-white font-mono font-bold text-[10px] flex items-center justify-center shadow-lg">
@@ -1278,6 +1299,35 @@
           </div>
         </div>
       `).join('');
+    }
+
+    async function deleteClip(clipId, title) {
+      if (!confirm(`Are you sure you want to delete "${title || 'this clip'}" from your library?`)) {
+        return;
+      }
+      try {
+        const res = await fetch('/api/delete_clip', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ rel_path: clipId })
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+          if (activeClip && (activeClip.rel_path === clipId || activeClip.id === clipId)) {
+            closeStudioModal();
+          }
+          await loadClips();
+        } else {
+          alert('Could not delete clip: ' + (data.message || 'Error'));
+        }
+      } catch (err) {
+        alert('Network error deleting clip');
+      }
+    }
+
+    function deleteActiveClip() {
+      if (!activeClip) return;
+      deleteClip(activeClip.rel_path || activeClip.id, activeClip.title);
     }
 
     function openClipDetail(clip) {

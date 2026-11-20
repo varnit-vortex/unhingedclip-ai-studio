@@ -1,11 +1,24 @@
 import os
 import sys
 import json
+import shutil
 import mimetypes
 import subprocess
 import urllib.parse
 from http.server import HTTPServer, BaseHTTPRequestHandler
 from socketserver import ThreadingMixIn
+
+# Inject certifi SSL certificates immediately
+VENV_PACKAGES = "/Users/varnitsharma/.gemini/antigravity/scratch/gta_reels_pipeline/venv/lib/python3.14/site-packages"
+if VENV_PACKAGES not in sys.path and os.path.exists(VENV_PACKAGES):
+    sys.path.insert(0, VENV_PACKAGES)
+
+try:
+    import certifi
+    os.environ["SSL_CERT_FILE"] = certifi.where()
+    os.environ["REQUESTS_CA_BUNDLE"] = certifi.where()
+except Exception:
+    pass
 
 PORT = 8000
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -101,6 +114,8 @@ class ClipAppHandler(BaseHTTPRequestHandler):
             self.handle_create_clip(data)
         elif path == "/api/apply_hook":
             self.handle_apply_hook(data)
+        elif path == "/api/delete_clip":
+            self.handle_delete_clip(data)
         else:
             self.send_error(404, "Unknown API Endpoint")
 
@@ -285,6 +300,9 @@ class ClipAppHandler(BaseHTTPRequestHandler):
     def handle_create_clip(self, data):
         url = data.get("url", "").strip()
         workflow = data.get("workflow", "series")
+        layout = data.get("layout", "Auto 9:16 (Vertical)")
+        length = data.get("length", "Auto (15-30s)")
+        caption_style = data.get("caption", "Default (Impact)")
         user_email = data.get("email", "varnit667@gmail.com")
 
         has_watermark = False
@@ -302,7 +320,14 @@ class ClipAppHandler(BaseHTTPRequestHandler):
         except Exception:
             has_watermark = False
 
-        job_id = create_clipping_job(url, workflow, has_watermark=has_watermark)
+        job_id = create_clipping_job(
+            url=url,
+            workflow=workflow,
+            layout=layout,
+            length=length,
+            caption_style=caption_style,
+            has_watermark=has_watermark
+        )
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.end_headers()
@@ -312,6 +337,52 @@ class ClipAppHandler(BaseHTTPRequestHandler):
             "job_id": job_id,
             "has_watermark": has_watermark
         }).encode("utf-8"))
+
+    def handle_delete_clip(self, data):
+        rel_path = data.get("rel_path") or data.get("id") or ""
+        rel_path = rel_path.strip().lstrip("/")
+        if not rel_path:
+            self.send_response(400)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps({"status": "error", "message": "Missing clip path"}).encode("utf-8"))
+            return
+
+        target_dir = os.path.abspath(os.path.join(OUTPUT_DIR, rel_path))
+        # Security check: must reside inside OUTPUT_DIR and not be OUTPUT_DIR itself
+        if not target_dir.startswith(OUTPUT_DIR) or target_dir == OUTPUT_DIR:
+            self.send_response(403)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps({"status": "error", "message": "Unauthorized path"}).encode("utf-8"))
+            return
+
+        if not os.path.exists(target_dir):
+            # Check if rel_path was just the folder name (id)
+            found = False
+            for root, dirs, files in os.walk(OUTPUT_DIR):
+                if os.path.basename(root) == rel_path and "final_reel.mp4" in files:
+                    target_dir = root
+                    found = True
+                    break
+            if not found:
+                self.send_response(404)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({"status": "error", "message": "Clip not found"}).encode("utf-8"))
+                return
+
+        try:
+            shutil.rmtree(target_dir)
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps({"status": "success", "message": "Clip deleted successfully"}).encode("utf-8"))
+        except Exception as e:
+            self.send_response(500)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps({"status": "error", "message": f"Failed to delete clip: {e}"}).encode("utf-8"))
 
     def handle_apply_hook(self, data):
         rel_path = data.get("rel_path", "").strip()

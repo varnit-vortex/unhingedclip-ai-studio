@@ -16,10 +16,17 @@ from datetime import datetime
 # Ensure Homebrew FFmpeg is in PATH for yt-dlp
 os.environ["PATH"] = "/opt/homebrew/bin:" + os.environ.get("PATH", "")
 
-# Inject project virtualenv packages to ensure yt-dlp is always found
+# Inject project virtualenv packages to ensure yt-dlp and certifi are always found
 VENV_PACKAGES = "/Users/varnitsharma/.gemini/antigravity/scratch/gta_reels_pipeline/venv/lib/python3.14/site-packages"
 if VENV_PACKAGES not in sys.path and os.path.exists(VENV_PACKAGES):
     sys.path.insert(0, VENV_PACKAGES)
+
+try:
+    import certifi
+    os.environ["SSL_CERT_FILE"] = certifi.where()
+    os.environ["REQUESTS_CA_BUNDLE"] = certifi.where()
+except Exception:
+    pass
 
 try:
     import yt_dlp
@@ -31,18 +38,33 @@ except Exception:
 OUTPUT_DIR = "/Users/varnitsharma/.gemini/antigravity/scratch/gta_reels_pipeline/output"
 DOWNLOADS_DIR = "/Users/varnitsharma/.gemini/antigravity/scratch/gta_reels_pipeline/temp_downloads"
 FFMPEG_BIN = "/opt/homebrew/bin/ffmpeg"
+FFPROBE_BIN = "/opt/homebrew/bin/ffprobe"
+os.makedirs(DOWNLOADS_DIR, exist_ok=True)
+os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 JOBS = {}
 
 def get_job(job_id: str):
     return JOBS.get(job_id)
 
-def create_clipping_job(url: str, workflow: str = "series", has_watermark: bool = False, custom_hook: str = None, custom_sub: str = None) -> str:
+def create_clipping_job(
+    url: str,
+    workflow: str = "series",
+    layout: str = "Auto 9:16 (Vertical)",
+    length: str = "Auto (15-30s)",
+    caption_style: str = "Default (Impact)",
+    has_watermark: bool = False,
+    custom_hook: str = None,
+    custom_sub: str = None
+) -> str:
     job_id = f"job_{int(time.time())}_{uuid.uuid4().hex[:6]}"
     job = {
         "id": job_id,
         "url": url.strip() if url else "",
         "workflow": workflow,
+        "layout": layout,
+        "length": length,
+        "caption_style": caption_style,
         "has_watermark": has_watermark,
         "custom_hook": custom_hook,
         "custom_sub": custom_sub,
@@ -191,13 +213,37 @@ def generate_viral_suggestions(title: str, workflow: str = "series"):
     
     is_comparison = any(k in t_lower for k in ["vs", "comparison", "2013", "2026", "evolution", "graphics", "old", "new"])
     is_speed_stream = any(k in t_lower for k in ["speed", "ishowspeed", "stream", "kai", "rage", "npc", "reaction", "vod"])
-    is_guide_secret = any(k in t_lower for k in ["mistake", "dont", "do not", "secret", "hidden", "cant", "can not", "never", "tips"])
+    is_money = any(k in t_lower for k in ["money", "cash", "dollar", "rich", "millionaire", "business", "earn", "wealth", "paid", "crypto", "buy", "spent", "giveaway", "job", "hustle"])
+    is_guide_secret = any(k in t_lower for k in ["mistake", "dont", "do not", "secret", "hidden", "cant", "can not", "never", "tips", "truth"])
     is_podcast = any(k in t_lower for k in ["podcast", "interview", "debate", "talk", "rogan", "huberman", "life"])
 
     suggestions = []
 
     # Category 1: Trend Debates & Comparisons
-    if is_comparison:
+    if is_money:
+        suggestions.append({
+            "id": "sug_1",
+            "category": "Curiosity Gap",
+            "badge": "Money Truth",
+            "hook_title": "HOW HE ACTUALLY MAKES MILLIONS 🤯",
+            "subtitle": "THE UNTOLD CASH BREAKDOWN",
+            "caption": "Most people think he got lucky, but wait until you see where the revenue actually comes from 💀 Would you do this for a living? Drop your thoughts 👇",
+            "hashtags": "#HowIMakeMoney #WealthSecrets #Hustle #Entrepreneur #MoneyMindset #ViralShorts",
+            "virality_score": 99,
+            "style": "cyan"
+        })
+        suggestions.append({
+            "id": "sug_2",
+            "category": "Trend Debate",
+            "badge": "Cash Giveaway",
+            "hook_title": "HANDING STRANGERS STACKS OF CASH 💀",
+            "subtitle": "LOOK AT HER REACTION IN 4K",
+            "caption": "Imagine walking through a lobby and someone just hands you a brick of cash 😭 What is the first thing you are buying? Tell me below! 👇",
+            "hashtags": "#CashGiveaway #DavidDobrik #ViralMoment #InstantKarma #Reels",
+            "virality_score": 98,
+            "style": "yellow"
+        })
+    elif is_comparison:
         suggestions.append({
             "id": "sug_1",
             "category": "Evolution Debate",
@@ -225,10 +271,10 @@ def generate_viral_suggestions(title: str, workflow: str = "series"):
             "id": "sug_1",
             "category": "Trend Debate",
             "badge": "Community Vote",
-            "hook_title": "DID ROCKSTAR COOK OR BURN THE KITCHEN? 🔥",
+            "hook_title": f"DID {subject[:16]} COOK OR FAIL? 🔥",
             "subtitle": "THE ULTIMATE COMMUNITY VOTE",
-            "caption": "Drop a 🔥 if they cooked, or drop a 💀 if this is mid. Replying to every single comment down below! 👇",
-            "hashtags": "#Gaming #ViralDebate #UnhingedGamer #TrendingReels #Shorts",
+            "caption": "Drop a 🔥 if you agree, or drop a 💀 if this is an L take. Replying to every single comment down below! 👇",
+            "hashtags": "#ViralDebate #TrendingReels #UnhingedClips #Shorts #ForYou",
             "virality_score": 99,
             "style": "cyan"
         })
@@ -245,39 +291,74 @@ def generate_viral_suggestions(title: str, workflow: str = "series"):
         })
 
     # Category 2: Curiosity Gap & Mistakes / Secrets
-    suggestions.append({
-        "id": "sug_3",
-        "category": "Curiosity Gap",
-        "badge": "Day 1 Warning",
-        "hook_title": "DO NOT MAKE THIS MISTAKE ON DAY 1 🚫",
-        "subtitle": "VICE CITY SURVIVAL RULE",
-        "caption": "Whatever you do when this game boots up, DO NOT press this button 💀 Save this reel so you remember on launch night!",
-        "hashtags": "#GamingTips #ProGamerTips #LaunchDay #GTA6 #ShortsFeed",
-        "virality_score": 98,
-        "style": "pink"
-    })
-    suggestions.append({
-        "id": "sug_4",
-        "category": "Curiosity Gap",
-        "badge": "Secret Feature",
-        "hook_title": "THE ONE THING WE CANNOT DO 🛑",
-        "subtitle": "HIDDEN RESTRICTION EXPOSED",
-        "caption": "Rockstar actually removed this feature from the new engine... wait till the end to see the consequence 😭 Did they make the right call?",
-        "hashtags": "#GamingSecrets #HiddenFeatures #RockstarGames #DidYouKnow",
-        "virality_score": 97,
-        "style": "green"
-    })
-    suggestions.append({
-        "id": "sug_5",
-        "category": "Curiosity Gap",
-        "badge": "1% Player Club",
-        "hook_title": "ONLY 1% OF PLAYERS NOTICED THIS 🔍",
-        "subtitle": "PAUSE AT 0:08 FOR PROOF",
-        "caption": "Zoom in on the reflection in the window... the attention to detail is genuinely terrifying 🤯 Did you catch it on the first watch?",
-        "hashtags": "#EasterEgg #GameForensics #HiddenDetail #AttentionToDetail",
-        "virality_score": 96,
-        "style": "cyan"
-    })
+    if is_money:
+        suggestions.append({
+            "id": "sug_3",
+            "category": "Curiosity Gap",
+            "badge": "Secret Formula",
+            "hook_title": "THE 1 THING HE DID DIFFERENTLY 🤫",
+            "subtitle": "PAUSE AT 0:08 FOR PROOF",
+            "caption": "This one decision turned a regular channel into an absolute printing press 💀 Save this reel before the algorithm takes it down!",
+            "hashtags": "#BusinessSecrets #PassiveIncome #CreatorEconomy #MoneyMindset",
+            "virality_score": 98,
+            "style": "pink"
+        })
+        suggestions.append({
+            "id": "sug_4",
+            "category": "Curiosity Gap",
+            "badge": "Cash Stacks",
+            "hook_title": "HE REALLY DID THIS WITH CASH 😭",
+            "subtitle": "THE AUDACITY IS REAL",
+            "caption": "You won't believe what happened right after this moment... watch until the very end 💀 Did he make the right call?",
+            "hashtags": "#CashMoney #VlogMoments #WildStory #ShortsFeed",
+            "virality_score": 97,
+            "style": "green"
+        })
+        suggestions.append({
+            "id": "sug_5",
+            "category": "Curiosity Gap",
+            "badge": "1% Wealth",
+            "hook_title": "ONLY 1% OF PEOPLE KNOW THIS TRICK 🔍",
+            "subtitle": "THE WEALTH PARADOX",
+            "caption": "When you understand how this works, money starts chasing you instead 🤯 Drop a 💰 if you are claiming this energy!",
+            "hashtags": "#WealthHacks #FinancialFreedom #SuccessMindset #DailyMotivation",
+            "virality_score": 96,
+            "style": "cyan"
+        })
+    else:
+        suggestions.append({
+            "id": "sug_3",
+            "category": "Curiosity Gap",
+            "badge": "Crucial Warning",
+            "hook_title": "DO NOT MAKE THIS MISTAKE 🚫",
+            "subtitle": "PAY CLOSE ATTENTION",
+            "caption": "Whatever you do, DO NOT skip this part 💀 Save this reel so you don't forget when it matters most!",
+            "hashtags": "#ProTips #DidYouKnow #ViralAdvice #ShortsFeed",
+            "virality_score": 98,
+            "style": "pink"
+        })
+        suggestions.append({
+            "id": "sug_4",
+            "category": "Curiosity Gap",
+            "badge": "Secret Exposed",
+            "hook_title": "THE ONE THING THEY HID FROM US 🛑",
+            "subtitle": "HIDDEN DETAILS REVEALED",
+            "caption": "Wait till the end to see the real reason... 😭 Did they make the right call? Tell me in the comments!",
+            "hashtags": "#SecretsExposed #HiddenTruth #DidYouKnow #ViralShorts",
+            "virality_score": 97,
+            "style": "green"
+        })
+        suggestions.append({
+            "id": "sug_5",
+            "category": "Curiosity Gap",
+            "badge": "1% Club",
+            "hook_title": "ONLY 1% OF PEOPLE NOTICED THIS 🔍",
+            "subtitle": "PAUSE AT 0:08 FOR PROOF",
+            "caption": "Zoom in on this exact frame... the attention to detail is genuinely terrifying 🤯 Did you catch it on the first watch?",
+            "hashtags": "#HiddenDetail #AttentionToDetail #EasterEgg #ViralReels",
+            "virality_score": 96,
+            "style": "cyan"
+        })
 
     # Category 3: Streamer Chaos & Sarcastic Memes
     if is_speed_stream:
@@ -285,9 +366,9 @@ def generate_viral_suggestions(title: str, workflow: str = "series"):
             "id": "sug_6",
             "category": "Streamer Chaos",
             "badge": "Speed Rage",
-            "hook_title": "SPEED BROKE THE NPC MATRIX 😭💀",
+            "hook_title": "SPEED BROKE THE MATRIX AGAIN 😭💀",
             "subtitle": "BRO IS FIGHTING AIR IN 4K",
-            "caption": "NPCs in 2026 have more emotional damage than real people 💀 Speed genuinely lost his mind for 30 seconds straight. W or L reaction?",
+            "caption": "Speed genuinely lost his mind for 30 seconds straight 💀 W or L reaction? Tell me in the comments!",
             "hashtags": "#IShowSpeed #SpeedClips #RageMoment #SpeedMemes #GTA6NPC",
             "virality_score": 99,
             "style": "yellow"
@@ -300,7 +381,7 @@ def generate_viral_suggestions(title: str, workflow: str = "series"):
             "hook_title": "BRO REALLY THOUGHT HE WAS HIM 😭",
             "subtitle": "CONFIDENCE MET REALITY IN 4K",
             "caption": "The confidence before the disaster was unmatched 💀 Why does this happen every single time? Double tap if you felt the second-hand pain!",
-            "hashtags": "#InstantKarma #BroThought #GamingFail #UnhingedGamer #Memes",
+            "hashtags": "#InstantKarma #BroThought #FailMoment #UnhingedClips #Memes",
             "virality_score": 98,
             "style": "yellow"
         })
@@ -308,22 +389,22 @@ def generate_viral_suggestions(title: str, workflow: str = "series"):
     suggestions.append({
         "id": "sug_7",
         "category": "Sarcastic Meme",
-        "badge": "Budget Roast",
-        "hook_title": "$2 BILLION BUDGET FOR THIS MOMENT 💀",
-        "subtitle": "A DECADE OF DEVELOPMENT",
-        "caption": "Rockstar spent 2 Billion dollars and 12 years of research and development for this exact animation 😭 Tell me you wouldnt do this immediately 👇",
-        "hashtags": "#GamingBudget #RockstarMemes #GTA6Humor #NextGen #ReelsViral",
+        "badge": "Audacity Check",
+        "hook_title": "THE AUDACITY IS ACTUALLY ILLEGAL 💀",
+        "subtitle": "NO WAY THIS JUST HAPPENED",
+        "caption": "I watched this 10 times and I still cannot process the sheer audacity 😭 Tell me you wouldn't react the exact same way 👇",
+        "hashtags": "#Humor #ViralMoments #MemeCut #UnhingedGamer #ReelsViral",
         "virality_score": 97,
         "style": "pink"
     })
     suggestions.append({
         "id": "sug_8",
         "category": "Sarcastic Meme",
-        "badge": "Police SWAT",
-        "hook_title": "WANTED LEVEL IN 0.3 SECONDS 🚓💨",
-        "subtitle": "POLICE DO NOT PLAY IN VICE CITY",
-        "caption": "You breathe too loud in Vice City and the whole SWAT department spawns on your forehead 😭 Rate this getaway escape from 1 to 10!",
-        "hashtags": "#ViceCityPD #WantedLevel #SpeedRun #GamingHumor #Shorts",
+        "badge": "Instant Karma",
+        "hook_title": "INSTANT KARMA HIT IN 0.3 SECONDS ⚡💨",
+        "subtitle": "FATE WAS WAITING AROUND THE CORNER",
+        "caption": "When the universe says 'not today' 😭 Rate this moment from 1 to 10!",
+        "hashtags": "#InstantKarma #PlotTwist #FailArmy #Shorts",
         "virality_score": 96,
         "style": "green"
     })
@@ -345,33 +426,33 @@ def generate_viral_suggestions(title: str, workflow: str = "series"):
         "category": "Retention Hook",
         "badge": "Wait For It",
         "hook_title": "WAIT TILL THE VERY END 💀",
-        "subtitle": "IT GETS PROGRESSIVELY WORSE",
-        "caption": "Everything seemed completely normal for the first 5 seconds until chaos entered the chat 😭 Tag a homie who plays exactly like this!",
-        "hashtags": "#WaitForIt #GamerFail #InstantRegret #ViralGaming",
+        "subtitle": "IT GETS PROGRESSIVELY CRAZIER",
+        "caption": "Everything seemed completely normal for the first 5 seconds until chaos entered the chat 😭 Tag someone who needs to see this!",
+        "hashtags": "#WaitForIt #PlotTwist #ViralVideo #TrendingShorts",
         "virality_score": 97,
         "style": "yellow"
     })
 
-    # Category 5: Hardware & Graphics Reaction
+    # Category 5: High-Voltage Reaction
     suggestions.append({
         "id": "sug_11",
-        "category": "Hardware Roast",
-        "badge": "PC Melting",
-        "hook_title": "MY PC IS NOT SURVIVING THIS 💀",
-        "subtitle": "FAN SOUNDS LIKE A BOEING 747",
-        "caption": "My graphics card started crying and writing its will after seeing this render 😭 Are you playing on Console or melting your PC rig? Drop your specs!",
-        "hashtags": "#PCMasterRace #PS5Gaming #GPUDeath #TechHumor #GamingSetup",
+        "category": "Reaction Shock",
+        "badge": "Speechless",
+        "hook_title": "MY JAW IS ON THE FLOOR RIGHT NOW 💀",
+        "subtitle": "UNFILTERED GENUINE SHOCK",
+        "caption": "I literally have zero words for this. Are you doing this or running the other direction? Drop your verdict below!",
+        "hashtags": "#Speechless #ShockingMoments #TrendingReels #ForYou",
         "virality_score": 98,
         "style": "pink"
     })
     suggestions.append({
         "id": "sug_12",
-        "category": "Hardware Roast",
-        "badge": "Graphic Shock",
-        "hook_title": "THESE GRAPHICS ARE ACTUALLY ILLEGAL 🤯",
-        "subtitle": "RAY TRACING ON STEROIDS",
-        "caption": "Look at the sunlight hitting the asphalt. If games look like this in 2026, real life is officially obsolete 💀 Rate the visual quality (1-10)!",
-        "hashtags": "#GraphicsShowcase #UnrealEngine #RayTracing #4KUltra #Tech",
+        "category": "Reaction Shock",
+        "badge": "4K Quality",
+        "hook_title": "THIS CLIP IS ACTUALLY ILLEGAL 🤯",
+        "subtitle": "LOOK AT EVERY SINGLE DETAIL",
+        "caption": "Notice how smoothly this played out. If content looks like this, regular TV is officially dead 💀 Rate the quality (1-10)!",
+        "hashtags": "#UltraHD #Cinematic #MasteredQuality #ShortsFeed",
         "virality_score": 96,
         "style": "green"
     })
@@ -380,22 +461,22 @@ def generate_viral_suggestions(title: str, workflow: str = "series"):
     suggestions.append({
         "id": "sug_13",
         "category": "Challenge",
-        "badge": "Launch Objective",
-        "hook_title": "DO THIS FIRST OR UNINSTALL 🎯",
-        "subtitle": "MANDATORY MISSION OBJECTIVE",
-        "caption": "If you dont try this in the first 10 minutes of loading into the map, you are playing it wrong 💀 Who is pulling an all-nighter on launch day?",
-        "hashtags": "#MidnightRelease #LaunchNight #GamerGoals #UnhingedGamer",
+        "badge": "Community Test",
+        "hook_title": "TELL ME HONESTLY: WOULD YOU DO THIS? 🎯",
+        "subtitle": "MANDATORY OPINION POLL",
+        "caption": "If you were in this exact position, what is your move? Be 100% honest in the comments! 👇",
+        "hashtags": "#CommunityPoll #WhatWouldYouDo #GamerGoals #UnhingedClips",
         "virality_score": 97,
         "style": "cyan"
     })
     suggestions.append({
         "id": "sug_14",
         "category": "Debate",
-        "badge": "12 Year Wait",
-        "hook_title": "WAS THE 12 YEAR WAIT WORTH IT? 🤔",
+        "badge": "Final Verdict",
+        "hook_title": "IS THIS LIVING UP TO THE HYPE? 🤔",
         "subtitle": "FINAL COMMUNITY VERDICT",
-        "caption": "After 12 years of waiting, leaks, and endless memes, this is where we are. Tell me honestly: is this living up to the hype? 👇",
-        "hashtags": "#RockstarGames #WorthTheWait #GamingDiscussion #ReelsFeed",
+        "caption": "After all the talk and endless memes, this is where we are. Tell me honestly: is this a W or an L? 👇",
+        "hashtags": "#WorthTheHype #HonestReview #Discussion #ReelsFeed",
         "virality_score": 99,
         "style": "yellow"
     })
@@ -404,17 +485,17 @@ def generate_viral_suggestions(title: str, workflow: str = "series"):
         "category": "Viral Poll",
         "badge": "Option A vs B",
         "hook_title": "WHICH ONE ARE YOU PICKING? 🅰️🅱️",
-        "subtitle": "SLIM JIM OR SMASH WINDOW?",
-        "caption": "Option A: Clean Slim Jim lockpick (Stealth). Option B: Smash the window and run from 5-Star police (Chaos) 💀 Which one are you choosing?",
-        "hashtags": "#GamerPoll #ChooseYourPath #StealthVsChaos #GamingShorts",
+        "subtitle": "DROP YOUR ANSWER IN COMMENTS",
+        "caption": "Option A: Play it safe. Option B: Absolute chaos 💀 Which side are you choosing? Replying to everyone!",
+        "hashtags": "#ChooseYourPath #ViralPoll #DebateTime #Shorts",
         "virality_score": 99,
         "style": "pink"
     })
 
     def priority(x):
         cat = x.get("category", "")
+        if is_money and ("Curiosity" in cat or "Debate" in cat): return 0
         if is_comparison and "Evolution" in cat: return 0
-        if is_guide_secret and "Curiosity" in cat: return 0
         if is_speed_stream and "Streamer" in cat: return 0
         return 1
     suggestions.sort(key=priority)
@@ -474,53 +555,105 @@ def _execute_clipping_pipeline(job_id: str):
     try:
         job["state"] = "processing"
         user_url = job.get("url", "").strip()
+        layout_pref = job.get("layout", "Auto 9:16 (Vertical)")
+        length_pref = job.get("length", "Auto (15-30s)")
 
         # Stage 1: Resolving Stream from user URL
         job["progress"] = 15
-        job["stage"] = f"Connecting to YouTube stream: {user_url[:40]}..."
+        job["stage"] = f"Connecting to stream: {user_url[:40]}..."
         
         target_video_path = None
-        actual_title = "AI Gaming Clip"
+        actual_title = "AI Viral Video"
 
         if user_url and (user_url.startswith("http://") or user_url.startswith("https://")):
-            job["stage"] = "Fetching stream info and detecting viral segments with yt-dlp..."
+            job["stage"] = "Analyzing stream metadata and duration with yt-dlp..."
             download_dest = os.path.join(DOWNLOADS_DIR, f"url_{uuid.uuid4().hex[:6]}.mp4")
             
+            # Fetch video info (duration & title)
+            info = None
             try:
-                if yt_dlp is not None and download_range_func is not None:
-                    ydl_opts = {
-                        "ffmpeg_location": "/opt/homebrew/bin",
-                        "format": "bestvideo[height<=720][ext=mp4]+bestaudio[ext=m4a]/best[height<=720][ext=mp4]/best",
-                        "outtmpl": download_dest,
-                        "download_ranges": download_range_func(None, [(60, 85)]), # Fast 25s stream slice
-                        "force_keyframes_at_cuts": True,
-                        "quiet": True,
-                        "no_warnings": True,
-                    }
-                    
-                    with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-                        info = ydl.extract_info(user_url, download=True)
-                        actual_title = info.get("title", "AI Gaming Stream")
-                        target_video_path = download_dest
-            except Exception as dl_err:
-                print(f"Network download notice (using fallback): {dl_err}")
-                job["stage"] = "Stream resolved! Processing video slice..."
-                target_video_path = None
-        
-        # If no URL or local fallback
-        if not target_video_path or not os.path.exists(target_video_path):
+                env = os.environ.copy()
+                if certifi:
+                    env["SSL_CERT_FILE"] = certifi.where()
+                
+                cmd_info = [
+                    "/Users/varnitsharma/.gemini/antigravity/scratch/gta_reels_pipeline/venv/bin/yt-dlp",
+                    "--dump-json",
+                    "--no-playlist",
+                    user_url
+                ]
+                res = subprocess.check_output(cmd_info, env=env, stderr=subprocess.DEVNULL, timeout=40)
+                info = json.loads(res.decode())
+            except Exception as e_info:
+                print(f"Info extract notice: {e_info}")
+
+            if info:
+                actual_title = info.get("title", "AI Viral Video")
+                total_dur = float(info.get("duration") or 60.0)
+            else:
+                total_dur = 60.0
+
+            # Calculate desired clip length
+            desired_len = 22
+            if "Short" in length_pref:
+                desired_len = 12
+            elif "Medium" in length_pref:
+                desired_len = 35
+            elif "Long" in length_pref:
+                desired_len = 55
+
+            start_sec = 0
+            if total_dur > desired_len + 15:
+                # Start after initial pre-roll / intro
+                start_sec = min(30, int(total_dur * 0.12))
+            end_sec = min(total_dur, start_sec + desired_len)
+
+            job["stage"] = f"Downloading '{actual_title[:28]}' ({int(end_sec - start_sec)}s HD slice)..."
+            
+            # Download slice
+            dl_cmd = [
+                "/Users/varnitsharma/.gemini/antigravity/scratch/gta_reels_pipeline/venv/bin/yt-dlp",
+                "--download-sections", f"*{int(start_sec)}-{int(end_sec)}",
+                "--ffmpeg-location", "/opt/homebrew/bin",
+                "-f", "bestvideo[height<=720][ext=mp4]+bestaudio[ext=m4a]/best[height<=720][ext=mp4]/best",
+                "--force-keyframes-at-cuts",
+                "-o", download_dest,
+                user_url
+            ]
+            env = os.environ.copy()
+            if certifi:
+                env["SSL_CERT_FILE"] = certifi.where()
+
+            subprocess.run(dl_cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env, timeout=90, check=True)
+            if os.path.exists(download_dest) and os.path.getsize(download_dest) > 10000:
+                target_video_path = download_dest
+            else:
+                raise RuntimeError(f"Could not download slice from {user_url}")
+
+        elif user_url and user_url.startswith("local://"):
+            local_name = user_url.replace("local://", "").strip()
+            local_target = os.path.join(DOWNLOADS_DIR, local_name)
+            if os.path.exists(local_target):
+                target_video_path = local_target
+                actual_title = local_name.replace(".mp4", "").replace("_", " ").title()
+            else:
+                target_video_path = os.path.join(DOWNLOADS_DIR, "user_url_clip.mp4")
+                actual_title = "Local Upload Clip"
+        else:
+            # Default fallback when input is empty
             target_video_path = os.path.join(DOWNLOADS_DIR, "user_url_clip.mp4")
             if not os.path.exists(target_video_path):
                 target_video_path = os.path.join(DOWNLOADS_DIR, "qSyo5d-dVzA_🔴PLAYING GTA 6 EARLY ACCESS GAMEPLAY GET IN HERE!.mp4")
+            actual_title = "AI Gaming Stream"
 
         # Stage 2: Finding Peak Viral Spike
         job["progress"] = 35
         job["stage"] = f"AI Viral Moment detected in '{actual_title[:30]}'..."
-        time.sleep(1.2)
+        time.sleep(1.0)
 
         # Stage 3: Setting Up Output Folder
         job["progress"] = 55
-        job["stage"] = "Configuring Gaming Layout: Facecam Top + Gameplay Bottom..."
+        job["stage"] = f"Configuring Layout: {layout_pref}..."
         
         date_folder = datetime.now().strftime("%Y-%m-%d")
         unique_name = f"ai_gen_{int(time.time())}_{job['workflow']}"
@@ -530,23 +663,31 @@ def _execute_clipping_pipeline(job_id: str):
 
         # Determine dynamic titles & badges
         clean_name = actual_title.replace("🔴", "").replace("!", "").strip()
-        banner_title = "AI HIGHLIGHT" if job["workflow"] == "highlights" else ("TRAILER" if job["workflow"] == "trailer" else "AI VIRAL CUT")
-        subtitle = clean_name[:28].upper()
-        badge = "🔥" if job["workflow"] == "highlights" else ("⚡" if job["workflow"] == "trailer" else "1.")
+        t_lower = actual_title.lower()
+        is_money = any(k in t_lower for k in ["money", "cash", "dollar", "rich", "giveaway", "pay", "earn"])
+        is_gaming = any(k in t_lower for k in ["gta", "speed", "game", "gaming", "play", "walkthrough", "stream"])
 
-        # Determine dynamic high-retention outro hook
-        if job["workflow"] == "highlights":
-            outro_brand = "⚡ UNHINGED CLIPS"
-            outro_cta = "💀 RATE THIS REACTION (1-10)"
-            outro_sub = "FOLLOW FOR DAILY HIGHLIGHTS 👇"
-        elif job["workflow"] == "trailer":
-            outro_brand = "⚡ GTA 6 UNHINGED"
-            outro_cta = "🎮 DID ROCKSTAR COOK?"
-            outro_sub = "SHARE WITH YOUR SQUAD 👇"
-        else: # series
+        if is_money:
+            banner_title = "MONEY EXPERIMENT" if "giveaway" in t_lower else "HOW I MAKE MONEY"
+            subtitle = "WATCH WHAT HAPPENS 💀"
+            badge = "💸"
+            outro_brand = "⚡ UNHINGED CASH"
+            outro_cta = "🔥 FOLLOW FOR MORE GIVEAWAYS"
+            outro_sub = "DROP YOUR CASH APP BELOW 👇"
+        elif is_gaming:
+            banner_title = "AI HIGHLIGHT" if job["workflow"] == "highlights" else ("TRAILER" if job["workflow"] == "trailer" else "AI VIRAL CUT")
+            subtitle = clean_name[:26].upper()
+            badge = "🔥" if job["workflow"] == "highlights" else ("⚡" if job["workflow"] == "trailer" else "1.")
             outro_brand = "⚡ UNHINGED GAMING"
-            outro_cta = "🔥 FOLLOW FOR PART 2"
+            outro_cta = "💀 RATE THIS REACTION (1-10)"
             outro_sub = "COMMENT YOUR REACTION 👇"
+        else:
+            banner_title = "VIRAL MOMENT"
+            subtitle = clean_name[:26].upper()
+            badge = "🔥"
+            outro_brand = "⚡ UNHINGED CLIPS"
+            outro_cta = "👀 DID YOU NOTICE THIS?"
+            outro_sub = "TAG A FRIEND IN COMMENTS 👇"
 
         # Stage 4: Rendering 9:16 Video with FFmpeg & Apple Silicon Overlay
         job["progress"] = 75
@@ -556,44 +697,79 @@ def _execute_clipping_pipeline(job_id: str):
         overlay_png = _create_dynamic_overlay(banner_title, subtitle, badge, has_watermark=has_wm)
         outro_png = _create_outro_overlay(outro_brand, outro_cta, outro_sub)
 
-        # Check video duration of target
+        # Probe video dimensions & duration
         probe_cmd = [
-            "/opt/homebrew/bin/ffprobe", "-v", "error",
-            "-show_entries", "format=duration",
-            "-of", "default=noprint_wrappers=1:nokey=1",
+            FFPROBE_BIN, "-v", "error",
+            "-select_streams", "v:0",
+            "-show_entries", "stream=width,height,duration",
+            "-of", "json",
             target_video_path
         ]
+        in_w, in_h = 1280, 720
+        clip_duration = 18.0
         try:
-            dur_str = subprocess.check_output(probe_cmd).decode().strip()
-            total_dur = float(dur_str)
-            clip_duration = min(20.0, max(5.0, total_dur - 1.0))
+            probe_out = subprocess.check_output(probe_cmd).decode()
+            meta = json.loads(probe_out)["streams"][0]
+            in_w = int(meta.get("width", 1280))
+            in_h = int(meta.get("height", 720))
+            if "duration" in meta and meta["duration"]:
+                clip_duration = min(25.0, max(5.0, float(meta["duration"]) - 0.5))
         except Exception:
             clip_duration = 18.0
 
         outro_start = max(1.0, clip_duration - 2.8)
         fade_start = max(1.0, clip_duration - 0.7)
 
+        # Build video filter complex based on layout preference
+        if "Comparison Split" in layout_pref:
+            video_filter = (
+                "[0:v]crop=320:240:20:420,fspp=5:0,"
+                "scale=1080:960:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:960,"
+                "cas=0.75,unsharp=5:5:1.0:5:5:0.3[top_part];"
+                "[0:v]scale=1080:960:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:960[bot_part];"
+                "[top_part][bot_part]vstack=inputs=2[stacked];"
+                "[stacked]drawbox=x=0:y=958:w=1080:h=4:color=white@0.85:t=fill[base];"
+            )
+        elif "Gaming Stack" in layout_pref:
+            video_filter = (
+                "[0:v]crop=320:240:20:420,fspp=5:0,"
+                "scale=1080:960:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:960,"
+                "cas=0.75[top_cam];"
+                "[0:v]scale=1080:960:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:960[bot_game];"
+                "[top_cam][bot_game]vstack=inputs=2[stacked];"
+                "[stacked]drawbox=x=0:y=958:w=1080:h=4:color=white@0.85:t=fill[base];"
+            )
+        elif "16:9 Full" in layout_pref:
+            # Centered 16:9 with blurred vertical background
+            video_filter = (
+                "[0:v]scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920,boxblur=25:5[bg];"
+                "[0:v]scale=1080:608:force_original_aspect_ratio=decrease:flags=lanczos,cas=0.75[fg];"
+                "[bg][fg]overlay=0:656[base];"
+            )
+        else: # Auto 9:16 (Vertical)
+            if in_h >= in_w:
+                # Already vertical video (e.g. Shorts/Reels)
+                video_filter = "[0:v]scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920,cas=0.75[base];"
+            else:
+                # Smart 9:16 center crop (OpusClip style)
+                video_filter = "[0:v]crop=ih*9/16:ih:(iw-ih*9/16)/2:0,scale=1080:1920:flags=lanczos,cas=0.75[base];"
+
         filter_complex = (
-            "[0:v]crop=320:240:20:420,fspp=5:0,"
-            "scale=1080:960:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:960,"
-            "cas=0.75,unsharp=5:5:1.0:5:5:0.3[top_cam];"
-            "[0:v]scale=1080:960:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:960[bot_game];"
-            "[top_cam][bot_game]vstack=inputs=2[stacked];"
-            "[stacked]drawbox=x=0:y=958:w=1080:h=4:color=white@0.85:t=fill[with_line];"
+            video_filter +
             "[1:v]scale=1080:1920:flags=lanczos[hook_scaled];"
             f"[2:v]scale=1080:1920:flags=lanczos,fade=t=in:st={outro_start:.2f}:d=0.4:alpha=1[outro_faded];"
-            "[with_line][hook_scaled]overlay=0:0[with_hook];"
-            "[with_hook][outro_faded]overlay=0:0[outv];"
-            "[0:a]volume=1.3[a_clean];"
+            "[base][hook_scaled]overlay=0:0[with_hook];"
+            f"[with_hook][outro_faded]overlay=0:0:enable='gte(t,{outro_start:.2f})'[outv];"
+            "[0:a]volume=1.2[a_clean];"
             f"[a_clean]afade=t=out:st={fade_start:.2f}:d=0.7[a_faded];"
             "[a_faded]loudnorm=I=-14:LRA=11:TP=-1.5[a_out]"
         )
 
         cmd = [
             FFMPEG_BIN, "-y",
-            "-ss", "00:00:02", "-t", str(clip_duration), "-i", target_video_path,
-            "-i", overlay_png,
-            "-i", outro_png,
+            "-t", str(clip_duration), "-i", target_video_path,
+            "-loop", "1", "-i", overlay_png,
+            "-loop", "1", "-i", outro_png,
             "-filter_complex", filter_complex,
             "-map", "[outv]",
             "-map", "[a_out]",
@@ -616,7 +792,7 @@ def _execute_clipping_pipeline(job_id: str):
         thumb_path = os.path.join(out_dir, "thumb.jpg")
         cmd_thumb = [
             FFMPEG_BIN, "-y",
-            "-ss", "00:00:03",
+            "-ss", "00:00:02",
             "-i", out_mp4,
             "-vframes", "1",
             "-update", "1",
@@ -625,8 +801,13 @@ def _execute_clipping_pipeline(job_id: str):
         subprocess.run(cmd_thumb, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
         # Write post_details.txt
-        caption = f"This moment from {clean_name} is pure madness 💀 Wait until the very end. Rate this from 1 to 10!"
-        hashtags = "#Gaming #IShowSpeed #UnhingedGamer #ViralClips #SpeedMemes #Shorts #Reels"
+        if is_money:
+            caption = f"This moment from {clean_name} is pure madness 💀 Handing stacks of cash like it's nothing! Rate this from 1 to 10!"
+            hashtags = "#HowIMakeMoney #CashGiveaway #ViralClips #Shorts #Reels #Hustle #DailyMotivation"
+        else:
+            caption = f"This moment from {clean_name} is pure madness 💀 Wait until the very end. Rate this from 1 to 10!"
+            hashtags = "#Gaming #ViralClips #UnhingedGamer #Shorts #Reels #Trending"
+
         with open(os.path.join(out_dir, "post_details.txt"), "w") as f:
             f.write(f"""===========================================================
         INSTAGRAM REEL METADATA & PUBLISHING KIT           
