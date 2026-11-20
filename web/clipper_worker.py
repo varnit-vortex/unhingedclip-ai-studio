@@ -513,13 +513,14 @@ def reburn_clip_hook(clip_dir: str, hook_title: str, subtitle: str, badge: str =
         FFMPEG_BIN, "-y",
         "-i", out_mp4,
         "-i", overlay_png,
-        "-filter_complex", "[1:v]scale=1080:1920:flags=lanczos[ov_sc];[0:v][ov_sc]overlay=0:0[outv]",
+        "-filter_complex", "[1:v]scale=1080:1920:flags=lanczos[ov_sc];[0:v][ov_sc]overlay=0:0:eof_action=repeat[outv]",
         "-map", "[outv]",
         "-map", "0:a?",
         "-c:v", "libx264",
         "-preset", "veryfast",
         "-crf", "20",
         "-c:a", "copy",
+        "-shortest",
         temp_reburn
     ]
     subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
@@ -757,9 +758,9 @@ def _execute_clipping_pipeline(job_id: str):
         filter_complex = (
             video_filter +
             "[1:v]scale=1080:1920:flags=lanczos[hook_scaled];"
-            f"[2:v]scale=1080:1920:flags=lanczos,fade=t=in:st={outro_start:.2f}:d=0.4:alpha=1[outro_faded];"
-            "[base][hook_scaled]overlay=0:0[with_hook];"
-            f"[with_hook][outro_faded]overlay=0:0:enable='gte(t,{outro_start:.2f})'[outv];"
+            "[2:v]scale=1080:1920:flags=lanczos[outro_scaled];"
+            "[base][hook_scaled]overlay=0:0:eof_action=repeat[with_hook];"
+            f"[with_hook][outro_scaled]overlay=0:0:enable='gte(t,{outro_start:.2f})':eof_action=repeat[outv];"
             "[0:a]volume=1.2[a_clean];"
             f"[a_clean]afade=t=out:st={fade_start:.2f}:d=0.7[a_faded];"
             "[a_faded]loudnorm=I=-14:LRA=11:TP=-1.5[a_out]"
@@ -767,9 +768,9 @@ def _execute_clipping_pipeline(job_id: str):
 
         cmd = [
             FFMPEG_BIN, "-y",
-            "-t", str(clip_duration), "-i", target_video_path,
-            "-loop", "1", "-i", overlay_png,
-            "-loop", "1", "-i", outro_png,
+            "-i", target_video_path,
+            "-i", overlay_png,
+            "-i", outro_png,
             "-filter_complex", filter_complex,
             "-map", "[outv]",
             "-map", "[a_out]",
@@ -780,6 +781,8 @@ def _execute_clipping_pipeline(job_id: str):
             "-pix_fmt", "yuv420p",
             "-c:a", "aac",
             "-b:a", "192k",
+            "-t", str(clip_duration),
+            "-shortest",
             out_mp4
         ]
         
