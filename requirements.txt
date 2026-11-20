@@ -1,0 +1,20 @@
+# Video & Stream Downloader
+yt-dlp>=2024.08.06
+
+# Numerical & Signal Processing (Lightweight RMS & Audio Spike Analysis)
+numpy>=1.24.0
+scipy>=1.10.0
+
+# Speech Recognition & Word-level Transcription
+faster-whisper>=1.0.0
+av>=11.0.0,<14.0.0
+
+# LLM Providers for Hinglish Hooks & Viral Metadata
+google-genai>=0.1.1
+openai>=1.12.0
+
+# Configuration & CLI Styling
+python-dotenv>=1.0.0
+pyyaml>=6.0.1
+rich>=13.7.0
+pydantic>=2.0.0

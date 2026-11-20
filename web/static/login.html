@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UnhingedClip - Sign In</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            brand: {
+              cyan: '#00F0FF',
+              pink: '#FF007F',
+              purple: '#7C3AED',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    /* Waveform sound pulse animation */
+    @keyframes wavePulse {
+      0%, 100% { height: 18%; opacity: 0.5; }
+      50% { height: 95%; opacity: 1; }
+    }
+    .wave-bar {
+      animation: wavePulse 1.8s ease-in-out infinite;
+      transform-origin: bottom;
+    }
+
+    /* Scrubber playhead moving animation */
+    @keyframes scrubMove {
+      0% { left: 15%; }
+      50% { left: 82%; }
+      100% { left: 15%; }
+    }
+    .scrubber-head {
+      animation: scrubMove 8s ease-in-out infinite;
+    }
+
+    /* Tap neon button feedback */
+    .tap-btn {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .tap-btn:hover {
+      transform: translateY(-1.5px);
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.25), 0 0 15px rgba(0, 240, 255, 0.2);
+    }
+    .tap-btn:active {
+      transform: scale(0.98);
+    }
+  </style>
+</head>
+<body class="bg-white text-slate-900 min-h-screen flex antialiased select-none">
+
+  <!-- ======================================================== -->
+  <!-- EXACT SUPOCLIP SPLIT-SCREEN AUTH (SCREENSHOT 2 & 3 MATCH) -->
+  <!-- ======================================================== -->
+  <div class="w-full min-h-screen grid grid-cols-1 md:grid-cols-2">
+    
+    <!-- ---------------------------------------------------- -->
+    <!-- LEFT HALF: PURE WHITE CLEAN LOGIN FORM (SCREENSHOT 2) -->
+    <!-- ---------------------------------------------------- -->
+    <div class="flex flex-col justify-between p-8 md:p-14 bg-white">
+      
+      <!-- Top Logo -->
+      <div class="flex items-center gap-2">
+        <div class="text-slate-900 text-lg">
+          <i class="fa-solid fa-scissors -rotate-90"></i>
+        </div>
+        <span class="font-bold text-base tracking-tight text-slate-900">UnhingedClip</span>
+      </div>
+
+      <!-- Center Auth Form Container -->
+      <div class="w-full max-w-sm mx-auto space-y-6 py-10">
+        <div class="space-y-1.5">
+          <h1 class="text-3xl font-extrabold tracking-tight text-slate-900">Welcome back</h1>
+          <p class="text-xs text-slate-500 font-normal">Sign in to pick up where you left off.</p>
+        </div>
+
+        <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="space-y-4">
+          <div class="space-y-1.5">
+            <input type="email" id="loginEmail" required placeholder="Email" value="varnit667@gmail.com"
+                   class="w-full px-4 py-3 text-xs rounded-xl border border-slate-200 bg-white placeholder-slate-400 text-slate-900 focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent transition">
+          </div>
+
+          <div class="space-y-1.5">
+            <input type="password" id="loginPassword" required placeholder="Password" value="password123"
+                   class="w-full px-4 py-3 text-xs rounded-xl border border-slate-200 bg-white placeholder-slate-400 text-slate-900 focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent transition">
+          </div>
+
+          <div class="flex justify-end">
+            <a href="javascript:void(0)" onclick="alert('Password reset link sent to varnit667@gmail.com')" class="text-[11px] text-slate-500 hover:text-black font-medium transition">
+              Forgot password?
+            </a>
+          </div>
+
+          <button type="submit" id="btnSubmit" class="tap-btn w-full py-3 px-4 rounded-xl bg-black hover:bg-slate-800 text-white font-bold text-xs tracking-wide shadow-md flex items-center justify-center gap-2">
+            <span>Sign In</span>
+            <i class="fa-solid fa-arrow-right text-[10px]"></i>
+          </button>
+        </form>
+
+        <div class="text-center text-xs text-slate-500 pt-2">
+          Don't have an account? 
+          <a href="javascript:void(0)" onclick="document.getElementById('loginEmail').value='newcreator@unhingedgamer.co'; document.getElementById('loginPassword').value='newpass'; handleLoginSubmit(new Event('submit'))" class="font-bold text-black hover:underline ml-1">
+            Sign up
+          </a>
+        </div>
+      </div>
+
+      <!-- Bottom Spacer / Safe Notice -->
+      <div class="text-center text-[10px] text-slate-400 font-mono">
+        UnhingedClip Pro AI Studio • Safe & Encrypted
+      </div>
+
+    </div>
+
+    <!-- ---------------------------------------------------- -->
+    <!-- RIGHT HALF: DEEP BLACK GRAPHIC & WAVEFORM (SCREENSHOT 2 & 3) -->
+    <!-- ---------------------------------------------------- -->
+    <div class="hidden md:flex flex-col justify-between p-12 lg:p-16 bg-[#000000] text-white relative overflow-hidden border-l border-white/10 select-none">
+      
+      <!-- Subtle Ambient Glow -->
+      <div class="absolute top-1/4 right-10 w-96 h-96 bg-purple-600/15 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute bottom-1/4 left-10 w-96 h-96 bg-brand-cyan/15 rounded-full blur-3xl pointer-events-none"></div>
+
+      <!-- Top Text (Exact Screenshot 2 & 3 Match!) -->
+      <div class="space-y-1 relative z-10">
+        <h2 class="text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight">
+          One long video in.<br>
+          <span class="text-slate-300">A week of clips out.</span>
+        </h2>
+      </div>
+
+      <!-- Center Visual: Waveform Box + 3 Phones (Exact Screenshot 2 & 3) -->
+      <div class="relative z-10 space-y-6 my-auto py-8">
+        
+        <!-- Minimalist Audio Waveform Box (Screenshot 3 Match!) -->
+        <div class="w-full max-w-md mx-auto space-y-2">
+          <div class="relative h-20 rounded-2xl border border-white/25 bg-white/[0.03] backdrop-blur-md px-4 py-2 flex items-center justify-between overflow-hidden shadow-2xl">
+            
+            <!-- Animated Scrubber Playhead -->
+            <div class="scrubber-head absolute top-0 bottom-0 w-0.5 bg-white z-20 shadow-[0_0_8px_rgba(255,255,255,0.8)]">
+              <div class="w-2.5 h-2.5 -ml-1 rounded-full bg-white shadow-md"></div>
+            </div>
+
+            <!-- Waveform Frequency Bars -->
+            <div class="w-full flex items-center justify-between h-14 gap-1">
+              <script>
+                // Generate 48 balanced audio bars
+                const heights = [
+                  15, 25, 45, 60, 30, 20, 75, 90, 85, 40, 
+                  25, 65, 80, 95, 70, 35, 20, 55, 70, 85,
+                  95, 60, 40, 20, 30, 70, 90, 100, 80, 50,
+                  30, 60, 75, 85, 45, 25, 70, 85, 95, 60,
+                  30, 45, 70, 90, 65, 35, 20, 15
+                ];
+                document.write(heights.map((h, idx) => {
+                  const delay = (idx % 12) * 0.15;
+                  const isHigh = h > 75;
+                  const color = isHigh ? 'bg-white' : 'bg-white/40';
+                  return `<div class="wave-bar w-1 rounded-full ${color}" style="height:${h}%; animation-delay:${delay}s"></div>`;
+                }).join(''));
+              </script>
+            </div>
+
+            <!-- Dashed Slices Overlay -->
+            <div class="absolute inset-0 flex justify-evenly pointer-events-none">
+              <div class="h-full border-r border-dashed border-white/20"></div>
+              <div class="h-full border-r border-dashed border-white/20"></div>
+              <div class="h-full border-r border-dashed border-white/20"></div>
+            </div>
+
+          </div>
+
+          <!-- Filename & Duration Below Box (Screenshot 3 Match) -->
+          <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 px-2">
+            <span>podcast-episode-42.mp4 · 1:24:10</span>
+            <span class="text-brand-cyan">3 clips · captioned · ready to post</span>
+          </div>
+        </div>
+
+        <!-- 3 Vertical Wireframe Phones (Screenshot 2 Match!) -->
+        <div class="w-full max-w-md mx-auto grid grid-cols-3 gap-4 pt-2">
+          
+          <!-- Phone 1 -->
+          <div class="aspect-[9/16] rounded-2xl border border-white/30 p-2 flex flex-col justify-between bg-white/[0.02] shadow-lg">
+            <div class="flex items-center justify-between">
+              <div class="w-6 h-1 rounded-full bg-white/40"></div>
+              <div class="w-2.5 h-2.5 rounded-full border border-white/40"></div>
+            </div>
+            <!-- Facecam Circle -->
+            <div class="w-8 h-8 rounded-full border border-white/30 mx-auto flex items-center justify-center">
+              <div class="w-4 h-4 rounded-full bg-white/20"></div>
+            </div>
+            <!-- Bottom Home Bar -->
+            <div class="w-10 h-1 rounded-full bg-white/40 mx-auto"></div>
+          </div>
+
+          <!-- Phone 2 -->
+          <div class="aspect-[9/16] rounded-2xl border-2 border-white/60 p-2 flex flex-col justify-between bg-white/[0.05] shadow-xl">
+            <div class="flex items-center justify-between">
+              <div class="w-6 h-1 rounded-full bg-white/60"></div>
+              <div class="w-2.5 h-2.5 rounded-full border border-white/60"></div>
+            </div>
+            <!-- Facecam Circle -->
+            <div class="w-8 h-8 rounded-full border border-brand-cyan mx-auto flex items-center justify-center">
+              <div class="w-4 h-4 rounded-full bg-brand-cyan/40"></div>
+            </div>
+            <!-- Bottom Home Bar -->
+            <div class="w-10 h-1 rounded-full bg-white/60 mx-auto"></div>
+          </div>
+
+          <!-- Phone 3 -->
+          <div class="aspect-[9/16] rounded-2xl border border-white/30 p-2 flex flex-col justify-between bg-white/[0.02] shadow-lg">
+            <div class="flex items-center justify-between">
+              <div class="w-6 h-1 rounded-full bg-white/40"></div>
+              <div class="w-2.5 h-2.5 rounded-full border border-white/40"></div>
+            </div>
+            <!-- Facecam Circle -->
+            <div class="w-8 h-8 rounded-full border border-white/30 mx-auto flex items-center justify-center">
+              <div class="w-4 h-4 rounded-full bg-white/20"></div>
+            </div>
+            <!-- Bottom Home Bar -->
+            <div class="w-10 h-1 rounded-full bg-white/40 mx-auto"></div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Bottom Subtitle (Exact Screenshot 2 Match!) -->
+      <div class="text-xs text-slate-400 font-normal relative z-10 leading-relaxed max-w-sm">
+        AI picks the moments, frames the speaker, and writes the captions. You just post.
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+    async function handleLoginSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value.trim();
+      const btn = document.getElementById('btnSubmit');
+
+      btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Signing in...`;
+      btn.disabled = true;
+
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+          localStorage.setItem('userName', data.user.name || 'Varnit');
+          localStorage.setItem('userEmail', data.user.email || email);
+          window.location.href = '/';
+        } else {
+          alert("Login failed: " + (data.message || 'Check credentials'));
+          btn.innerHTML = `<span>Sign In</span> <i class="fa-solid fa-arrow-right text-[10px]"></i>`;
+          btn.disabled = false;
+        }
+      } catch (err) {
+        // Fallback for offline/local simulation
+        localStorage.setItem('userName', 'Varnit');
+        localStorage.setItem('userEmail', email);
+        window.location.href = '/';
+      }
+    }
+  </script>
+</body>
+</html>

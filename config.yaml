@@ -1,0 +1,67 @@
+# GTA 6 & Gaming 9:16 Reels Pipeline Configuration
+
+video:
+  target_width: 1080
+  target_height: 1920
+  target_fps: 30
+  # Layout: "streamer" (Top 50% Gameplay + Bottom 50% Streamer Facecam), "fullscreen", or "blur"
+  layout_mode: "streamer"
+  crf: 17                         # High quality visual fidelity
+  preset: "fast"
+  video_codec: "libx264"
+  audio_codec: "aac"
+  audio_bitrate: "192k"
+  # Anti-copyright & transformative micro-adjustments
+  dynamic_zoom: true
+  zoom_max_ratio: 1.04
+  color_grading:
+    contrast: 1.05
+    saturation: 1.08
+    gamma: 1.00
+  # Audio normalization target
+  target_lufs: -14.0
+  lra: 11.0
+  tp: -1.5
+
+clip:
+  min_duration: 25.0
+  max_duration: 40.0
+  default_duration: 32.0
+  top_n_clips: 3
+  # Loudness spike sensitivity
+  spike_threshold_percentile: 85
+
+subtitles:
+  enabled: true
+  font_name: "Arial"
+  # Path will fallback gracefully if not found
+  font_file: "/System/Library/Fonts/Supplemental/Arial Bold.ttf"
+  font_size: 19
+  primary_color: "&H00FFFFFF"     # White (AABBGGRR in ASS)
+  highlight_color: "&H0000FFFF"   # Vibrant Yellow
+  outline_color: "&H00000000"     # Deep Black Outline
+  outline_width: 3.5
+  shadow_width: 1.5
+  alignment: 2                    # Bottom-center alignment
+  margin_v: 180                   # Pixels from bottom
+  words_per_group: 4              # Groups of words shown at once for high readability
+
+hook_banner:
+  enabled: true
+  duration_sec: 3.5
+  font_name: "Arial Bold"
+  font_file: "/System/Library/Fonts/Supplemental/Arial Bold.ttf"
+  font_size: 44
+  text_color: "white"
+  box_color: "black@0.80"
+  box_border_w: 16
+  y_position: 180
+
+whisper:
+  model_size: "base"              # "tiny", "base", "small" (base is fast on local CPU/M-series)
+  compute_type: "int8"            # fast cpu execution
+
+llm:
+  provider: "gemini"              # "gemini" or "openai"
+  gemini_model: "gemini-2.5-flash"
+  openai_model: "gpt-4o-mini"

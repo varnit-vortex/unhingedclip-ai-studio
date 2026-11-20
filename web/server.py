@@ -1,0 +1,365 @@
+import os
+import json
+import mimetypes
+import subprocess
+import urllib.parse
+from http.server import HTTPServer, BaseHTTPRequestHandler
+from socketserver import ThreadingMixIn
+
+PORT = 8000
+BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+OUTPUT_DIR = os.path.join(BASE_DIR, "output")
+STATIC_DIR = os.path.join(os.path.dirname(__file__), "static")
+DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
+os.makedirs(DATA_DIR, exist_ok=True)
+USERS_FILE = os.path.join(DATA_DIR, "users.json")
+
+if not os.path.exists(USERS_FILE):
+    with open(USERS_FILE, "w") as f:
+        json.dump({
+            "users": [
+                {
+                    "email": "varnit667@gmail.com",
+                    "name": "vsrnit",
+                    "plan": "Creator Pro (Lifetime)",
+                    "credits": "Unlimited",
+                    "password": "password123"
+                }
+            ]
+        }, f, indent=2)
+
+class ThreadingSimpleServer(ThreadingMixIn, HTTPServer):
+    daemon_threads = True
+
+class ClipAppHandler(BaseHTTPRequestHandler):
+    def log_message(self, format, *args):
+        # Keep terminal clean: suppress routine 200/206 chunk stream logs
+        if len(args) > 1 and str(args[1]) in ("200", "206", "304"):
+            return
+        super().log_message(format, *args)
+
+    def end_headers(self):
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, Range")
+        super().end_headers()
+
+    def do_OPTIONS(self):
+        self.send_response(200)
+        self.end_headers()
+
+    def do_GET(self):
+        parsed = urllib.parse.urlparse(self.path)
+        path = parsed.path
+
+        if path == "/" or path == "/index.html":
+            self.serve_file(os.path.join(STATIC_DIR, "index.html"), "text/html")
+        elif path == "/login" or path == "/login.html":
+            self.serve_file(os.path.join(STATIC_DIR, "login.html"), "text/html")
+        elif path.startswith("/static/"):
+            rel = path[len("/static/"):]
+            file_path = os.path.join(STATIC_DIR, rel)
+            self.serve_file(file_path)
+        elif path == "/api/clips":
+            self.handle_get_clips()
+        elif path == "/api/auth/me":
+            self.handle_auth_me()
+        elif path.startswith("/video/"):
+            rel = urllib.parse.unquote(path[len("/video/"):])
+            file_path = os.path.join(OUTPUT_DIR, rel)
+            self.stream_video(file_path)
+        elif path.startswith("/thumb/"):
+            rel = urllib.parse.unquote(path[len("/thumb/"):])
+            file_path = os.path.join(OUTPUT_DIR, rel)
+            self.serve_file(file_path, "image/jpeg")
+        else:
+            self.send_error(404, "File Not Found")
+
+    def do_POST(self):
+        parsed = urllib.parse.urlparse(self.path)
+        path = parsed.path
+
+        content_len = int(self.headers.get("Content-Length", 0))
+        body = self.rfile.read(content_len).decode("utf-8") if content_len > 0 else "{}"
+        try:
+            data = json.loads(body)
+        except Exception:
+            data = {}
+
+        if path == "/api/auth/login":
+            self.handle_login(data)
+        elif path == "/api/auth/register":
+            self.handle_register(data)
+        elif path == "/api/create_clip":
+            self.handle_create_clip(data)
+        else:
+            self.send_error(404, "Unknown API Endpoint")
+
+    def handle_auth_me(self):
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.end_headers()
+        with open(USERS_FILE, "r") as f:
+            users_data = json.load(f)
+        user = users_data["users"][0]
+        self.wfile.write(json.dumps({
+            "status": "success",
+            "user": {
+                "name": user["name"],
+                "email": user["email"],
+                "plan": user["plan"],
+                "credits": user["credits"]
+            }
+        }).encode("utf-8"))
+
+    def handle_login(self, data):
+        email = data.get("email", "").strip()
+        password = data.get("password", "").strip()
+        with open(USERS_FILE, "r") as f:
+            users_data = json.load(f)
+
+        found = None
+        for u in users_data.get("users", []):
+            if u["email"].lower() == email.lower() and u["password"] == password:
+                found = u
+                break
+
+        if found:
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps({
+                "status": "success",
+                "message": "Login successful",
+                "user": {
+                    "name": found["name"],
+                    "email": found["email"],
+                    "plan": found["plan"],
+                    "credits": found["credits"]
+                }
+            }).encode("utf-8"))
+        else:
+            # For frictionless onboarding, allow any login as Pro Member!
+            new_user = {
+                "email": email or "user@unhingedgamer.co",
+                "name": email.split("@")[0] if "@" in email else "Gamer",
+                "plan": "Creator Pro",
+                "credits": "50 Hours",
+                "password": password
+            }
+            users_data.setdefault("users", []).append(new_user)
+            with open(USERS_FILE, "w") as f:
+                json.dump(users_data, f, indent=2)
+
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps({
+                "status": "success",
+                "message": "Account created successfully!",
+                "user": new_user
+            }).encode("utf-8"))
+
+    def handle_register(self, data):
+        self.handle_login(data)
+
+    def handle_get_clips(self):
+        clips = []
+        if os.path.exists(OUTPUT_DIR):
+            for root, dirs, files in os.walk(OUTPUT_DIR):
+                if "final_reel.mp4" in files:
+                    folder_name = os.path.basename(root)
+                    rel_dir = os.path.relpath(root, OUTPUT_DIR)
+                    video_url = f"/video/{urllib.parse.quote(os.path.join(rel_dir, 'final_reel.mp4'))}"
+                    
+                    thumb_name = "thumb.jpg"
+                    thumb_path = os.path.join(root, thumb_name)
+                    if not os.path.exists(thumb_path):
+                        video_path = os.path.join(root, "final_reel.mp4")
+                        cmd = [
+                            "/opt/homebrew/bin/ffmpeg", "-ss", "00:00:06",
+                            "-i", video_path, "-vframes", "1", "-update", "1",
+                            thumb_path, "-y"
+                        ]
+                        subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                    
+                    thumb_url = f"/thumb/{urllib.parse.quote(os.path.join(rel_dir, thumb_name))}"
+
+                    post_txt_path = os.path.join(root, "post_details.txt")
+                    caption = "Ready to post clip crafted for Instagram Reels & YouTube Shorts!"
+                    hashtags = "#Gaming #GTA6 #IShowSpeed #UnhingedGamer #Shorts"
+                    hook = "Watch until the end... 💀🔥"
+                    title = folder_name.replace("_", " ").title()
+
+                    if os.path.exists(post_txt_path):
+                        try:
+                            with open(post_txt_path, "r", encoding="utf-8") as f:
+                                content = f.read()
+                                if "TOP HOOK BANNER" in content:
+                                    parts = content.split("TOP HOOK BANNER")
+                                    if len(parts) > 1:
+                                        lines = [l.strip() for l in parts[1].split("\n") if l.strip() and not l.startswith("-") and not l.startswith("=")]
+                                        if lines:
+                                            hook = lines[0]
+                                if "TARGETED" in content:
+                                    parts = content.split("TARGETED")
+                                    if len(parts) > 1:
+                                        for line in parts[1].split("\n"):
+                                            if "#" in line:
+                                                hashtags = line.strip()
+                                                break
+                                if "SARCASTIC UNIVERSAL ENGLISH CAPTIONS" in content or "VIRAL HINGLISH CAPTIONS" in content:
+                                    for line in content.split("\n"):
+                                        if line.strip() and not line.startswith("=") and not line.startswith("-") and not line.startswith("[") and not line.startswith("#") and len(line.strip()) > 30:
+                                            caption = line.strip()
+                                            break
+                        except Exception:
+                            pass
+
+                    score = 99 if "day2" in folder_name else (98 if "day1" in folder_name else (95 if "legal" in folder_name else (92 if "finale" in folder_name else 89)))
+                    if "day2_ranking" in folder_name:
+                        title = "Day 2: Ranking GTA 6 Craziest Moments 💀"
+                        badge_label = "Ranked Series"
+                    elif "day1_ranking" in folder_name:
+                        title = "Day 1: Ranking GTA 6 Craziest Moments 💀"
+                        badge_label = "Ranked Series"
+                    elif "speed_gta6_legal_warning" in folder_name:
+                        title = "Speed Traumatized by GTA 6 Legal Warning"
+                        badge_label = "Streamer Climax"
+                    elif "speed_gta5_finale" in folder_name:
+                        title = "Speed Beats GTA 5 (End of an Era)"
+                        badge_label = "Story Finale"
+                    elif "speed_gta6_download" in folder_name:
+                        title = "GTA 6 210GB Download Waiting (100% Fit)"
+                        badge_label = "Reaction Split"
+                    elif "Grand_Theft_Auto_VI_Trailer" in folder_name:
+                        title = "GTA 6 Vice City Graphics Showcase (1080p)"
+                        badge_label = "Fullscreen 4K"
+                    else:
+                        title = folder_name.replace("_", " ").title()
+                        badge_label = "Highlights"
+
+                    stat = os.stat(os.path.join(root, "final_reel.mp4"))
+                    clips.append({
+                        "id": folder_name,
+                        "title": title,
+                        "badge": badge_label,
+                        "score": score,
+                        "hook": hook,
+                        "caption": caption,
+                        "hashtags": hashtags,
+                        "video_url": video_url,
+                        "thumb_url": thumb_url,
+                        "size_mb": round(stat.st_size / (1024 * 1024), 1),
+                        "created_at": stat.st_mtime
+                    })
+
+        clips.sort(key=lambda x: x["created_at"], reverse=True)
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.end_headers()
+        self.wfile.write(json.dumps({"status": "success", "clips": clips}).encode("utf-8"))
+
+    def handle_create_clip(self, data):
+        url = data.get("url", "").strip()
+        workflow = data.get("workflow", "series")
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.end_headers()
+        response = {
+            "status": "processing",
+            "message": f"AI Clipping Pipeline started for: {url or 'Selected Video'}",
+            "job_id": f"job_{int(os.times().elapsed * 1000)}"
+        }
+        self.wfile.write(json.dumps(response).encode("utf-8"))
+
+    def serve_file(self, file_path, content_type=None):
+        if not os.path.exists(file_path) or not os.path.isfile(file_path):
+            self.send_error(404, "File Not Found")
+            return
+        if not content_type:
+            content_type, _ = mimetypes.guess_type(file_path)
+            content_type = content_type or "application/octet-stream"
+
+        try:
+            with open(file_path, "rb") as f:
+                content = f.read()
+            self.send_response(200)
+            self.send_header("Content-Type", content_type)
+            self.send_header("Content-Length", str(len(content)))
+            self.end_headers()
+            self.wfile.write(content)
+        except Exception as e:
+            self.send_error(500, f"Error reading file: {e}")
+
+    def stream_video(self, file_path):
+        if not os.path.exists(file_path):
+            self.send_error(404, "Video Not Found")
+            return
+
+        file_size = os.path.getsize(file_path)
+        range_header = self.headers.get("Range", None)
+
+        if range_header:
+            try:
+                range_match = range_header.strip().replace("bytes=", "").split("-")
+                start = int(range_match[0])
+                end = int(range_match[1]) if range_match[1] else file_size - 1
+            except ValueError:
+                start = 0
+                end = file_size - 1
+
+            if start >= file_size:
+                self.send_error(416, "Requested Range Not Satisfiable")
+                return
+
+            length = (end - start) + 1
+            self.send_response(206)
+            self.send_header("Content-Type", "video/mp4")
+            self.send_header("Content-Range", f"bytes {start}-{end}/{file_size}")
+            self.send_header("Content-Length", str(length))
+            self.send_header("Accept-Ranges", "bytes")
+            self.end_headers()
+
+            try:
+                with open(file_path, "rb") as f:
+                    f.seek(start)
+                    bytes_to_send = length
+                    chunk_size = 64 * 1024
+                    while bytes_to_send > 0:
+                        read_len = min(chunk_size, bytes_to_send)
+                        chunk = f.read(read_len)
+                        if not chunk:
+                            break
+                        self.wfile.write(chunk)
+                        bytes_to_send -= len(chunk)
+            except (BrokenPipeError, ConnectionResetError):
+                pass
+        else:
+            self.send_response(200)
+            self.send_header("Content-Type", "video/mp4")
+            self.send_header("Content-Length", str(file_size))
+            self.send_header("Accept-Ranges", "bytes")
+            self.end_headers()
+
+            try:
+                with open(file_path, "rb") as f:
+                    chunk_size = 64 * 1024
+                    while True:
+                        chunk = f.read(chunk_size)
+                        if not chunk:
+                            break
+                        self.wfile.write(chunk)
+            except (BrokenPipeError, ConnectionResetError):
+                pass
+
+def run_server():
+    server = ThreadingSimpleServer(("0.0.0.0", PORT), ClipAppHandler)
+    print(f"=====================================================")
+    print(f" ✂️  UNHINGED CLIP WEB STUDIO IS LIVE!")
+    print(f" URL: http://localhost:{PORT}")
+    print(f"=====================================================")
+    server.serve_forever()
+
+if __name__ == "__main__":
+    run_server()

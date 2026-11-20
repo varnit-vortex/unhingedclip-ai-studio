@@ -1,0 +1,18 @@
+version: '3.8'
+
+services:
+  unhingedclip:
+    build: .
+    container_name: unhingedclip_studio
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - PORT=8000
+      - ENVIRONMENT=production
+      - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY:-}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+    volumes:
+      - ./output:/app/output
+      - ./web/data:/app/web/data
+      - ./temp_downloads:/app/temp_downloads

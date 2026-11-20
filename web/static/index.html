@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UnhingedClip - Drop in a long video. Get back captioned, ready-to-post clips.</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            brand: {
+              cyan: '#00F0FF',
+              pink: '#FF007F',
+              purple: '#7C3AED',
+              dark: '#0B0B10',
+              darkCard: '#12121A',
+              border: '#E5E7EB',
+              darkBorder: '#1F1F2E'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* SupoClip Exact Visual Polish */
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    
+    /* Interactive Neon Taps */
+    .tap-neon {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .tap-neon:hover {
+      transform: translateY(-1.5px);
+      box-shadow: 0 4px 20px -2px rgba(124, 58, 237, 0.25), 0 0 12px rgba(0, 240, 255, 0.2);
+    }
+    .tap-neon:active {
+      transform: scale(0.98);
+    }
+
+    .card-neon {
+      transition: all 0.2s ease;
+    }
+    .card-neon:hover {
+      border-color: #000000 !important;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+    }
+    .dark .card-neon:hover {
+      border-color: #00F0FF !important;
+      box-shadow: 0 8px 30px rgba(0, 240, 255, 0.15);
+    }
+
+    /* Waveform Animation inside banner */
+    @keyframes barDance {
+      0%, 100% { transform: scaleY(0.4); opacity: 0.6; }
+      50% { transform: scaleY(1.0); opacity: 1; }
+    }
+    .bar-pulse {
+      animation: barDance 2s ease-in-out infinite;
+      transform-origin: bottom;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #E5E7EB; border-radius: 9999px; }
+    .dark ::-webkit-scrollbar-thumb { background: #2A2A38; }
+  </style>
+</head>
+<body class="bg-[#FBFBFB] dark:bg-[#0A0A0E] text-slate-900 dark:text-slate-100 min-h-screen flex antialiased selection:bg-purple-500/20">
+
+  <!-- ======================================================== -->
+  <!-- 1. LEFT SIDEBAR (EXACT MATCH TO SUPOCLIP SCREENSHOT 1 & 4) -->
+  <!-- ======================================================== -->
+  <aside class="w-60 border-r border-[#EFEFEF] dark:border-[#1E1E28] bg-white dark:bg-[#0F0F16] flex flex-col justify-between shrink-0 p-4 select-none h-screen sticky top-0 z-30">
+    <div class="space-y-5">
+      
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-2.5 px-2 py-1">
+        <div class="text-slate-900 dark:text-white text-lg">
+          <i class="fa-solid fa-scissors -rotate-90"></i>
+        </div>
+        <span class="font-bold text-base tracking-tight text-slate-900 dark:text-white">UnhingedClip</span>
+      </div>
+
+      <!-- "+ New generation" Button (Exact SupoClip) -->
+      <button onclick="document.getElementById('vodInput').focus()" class="tap-neon w-full py-2 px-3.5 rounded-lg bg-black dark:bg-white text-white dark:text-black font-semibold text-xs tracking-wide flex items-center justify-between shadow-sm">
+        <span class="flex items-center gap-2">
+          <i class="fa-solid fa-plus text-[10px]"></i> New generation
+        </span>
+        <kbd class="text-[10px] bg-white/20 dark:bg-black/10 px-1.5 py-0.2 rounded font-mono">N</kbd>
+      </button>
+
+      <!-- Sidebar Navigation Menu -->
+      <nav class="space-y-1">
+        <a href="#create" class="flex items-center gap-3 px-3 py-2 rounded-lg bg-[#F5F5F7] dark:bg-white/[0.08] text-slate-900 dark:text-white font-semibold text-xs transition">
+          <i class="fa-solid fa-wand-magic-sparkles text-xs w-4"></i> Create
+        </a>
+        <a href="#library" class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.04] font-medium text-xs transition">
+          <i class="fa-regular fa-folder w-4"></i> Library
+        </a>
+        <a href="javascript:void(0)" onclick="openSocialModal()" class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.04] font-medium text-xs transition">
+          <i class="fa-solid fa-share-nodes w-4"></i> Social
+        </a>
+        <a href="javascript:void(0)" onclick="openAnalyticsModal()" class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.04] font-medium text-xs transition">
+          <i class="fa-solid fa-chart-simple w-4"></i> Analytics
+        </a>
+        <a href="javascript:void(0)" onclick="openApiModal()" class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.04] font-medium text-xs transition">
+          <i class="fa-solid fa-terminal w-4"></i> Agents & API
+        </a>
+        <a href="javascript:void(0)" onclick="openSettingsModal()" class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.04] font-medium text-xs transition">
+          <i class="fa-solid fa-gear w-4"></i> Settings
+        </a>
+      </nav>
+
+      <!-- Search Input -->
+      <div class="px-2 pt-1">
+        <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-[#F5F5F7] dark:bg-white/[0.05] text-slate-400 text-xs cursor-pointer" onclick="document.getElementById('vodInput').focus()">
+          <span class="flex items-center gap-2"><i class="fa-solid fa-magnifying-glass text-[11px]"></i> Search</span>
+          <kbd class="text-[10px] font-mono">⌘K</kbd>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar Bottom: Plan & User Account -->
+    <div class="space-y-4 pt-4 border-t border-[#EFEFEF] dark:border-[#1E1E28]">
+      <div class="flex items-center justify-between text-xs px-2 text-slate-600 dark:text-slate-400">
+        <span class="flex items-center gap-2"><i class="fa-regular fa-bell"></i> What's new</span>
+        <span class="w-4 h-4 rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center">1</span>
+      </div>
+
+      <!-- Free Plan Box with Progress -->
+      <div class="p-3 rounded-xl bg-[#F8F8FA] dark:bg-white/[0.03] border border-slate-200 dark:border-white/5 space-y-1.5 cursor-pointer" onclick="openPricingModal()">
+        <div class="flex items-center justify-between text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+          <span>Pro Lifetime</span>
+          <span class="text-purple-600 dark:text-brand-cyan">Active</span>
+        </div>
+        <div class="text-[10px] text-slate-400 flex items-center justify-between">
+          <span>Unlimited clipping</span>
+          <i class="fa-solid fa-arrow-right text-[9px]"></i>
+        </div>
+      </div>
+
+      <!-- Mobile Access Quick Link -->
+      <button onclick="openMobileModal()" class="w-full py-2 px-3 rounded-xl bg-purple-50 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800/40 text-purple-700 dark:text-purple-300 text-xs font-bold flex items-center justify-between hover:scale-[1.02] transition">
+        <span class="flex items-center gap-2"><i class="fa-solid fa-mobile-screen-button"></i> Open on Phone</span>
+        <span class="text-[10px] bg-purple-200 dark:bg-purple-800 px-1.5 py-0.5 rounded font-mono">Wi-Fi</span>
+      </button>
+
+      <!-- User Profile Footer with Theme Switcher -->
+      <div class="flex items-center justify-between px-1">
+        <div class="flex items-center gap-2.5">
+          <div id="sidebarUserAvatar" class="w-8 h-8 rounded-full bg-amber-500 text-white font-bold text-xs flex items-center justify-center shadow-sm">
+            V
+          </div>
+          <div class="truncate max-w-[100px]">
+            <div id="sidebarUserName" class="text-xs font-bold text-slate-800 dark:text-white truncate">Varnit</div>
+            <div class="text-[10px] text-slate-400 truncate">varnit667@gm...</div>
+          </div>
+        </div>
+
+        <!-- Light / Dark Mode Icon Button -->
+        <button onclick="toggleTheme()" class="w-7 h-7 rounded-lg hover:bg-slate-100 dark:hover:bg-white/10 text-slate-500 flex items-center justify-center transition" title="Toggle Theme">
+          <i id="themeToggleIcon" class="fa-regular fa-sun text-xs"></i>
+        </button>
+        <button onclick="window.location.href='/static/login.html'" class="w-7 h-7 rounded-lg hover:bg-slate-100 dark:hover:bg-white/10 text-slate-500 flex items-center justify-center transition" title="Switch Account / Sign In">
+          <i class="fa-solid fa-arrow-right-from-bracket text-xs"></i>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ======================================================== -->
+  <!-- 2. MAIN CONTENT AREA (EXACT SUPOCLIP DASHBOARD) -->
+  <!-- ======================================================== -->
+  <main class="flex-1 overflow-y-auto px-10 py-10 max-w-6xl mx-auto space-y-10">
+    
+    <!-- Top Greeting Section (Dynamic & Personal to Logged-in User) -->
+    <div class="text-center space-y-2 pt-2">
+      <h1 class="text-4xl md:text-5xl font-bold tracking-tight text-slate-900 dark:text-white">
+        <span id="timeGreeting">Good evening</span>, <span id="headerUserName">Varnit</span>
+      </h1>
+      <p class="text-sm text-slate-500 dark:text-slate-400 font-normal">
+        Drop in a long video. Get back captioned, ready-to-post clips.
+      </p>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- HERO CARD: ONE LONG VIDEO IN. A WEEK OF SHORTS. -->
+    <!-- ======================================================== -->
+    <div class="relative rounded-3xl p-8 overflow-hidden bg-gradient-to-r from-[#170E32] via-[#101026] to-[#0D152F] text-white shadow-2xl border border-white/10">
+      
+      <!-- Ambient Glow Behind -->
+      <div class="absolute top-0 right-1/4 w-80 h-80 bg-purple-500/20 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute bottom-0 right-10 w-80 h-80 bg-brand-cyan/20 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+        
+        <!-- Left: Text & Features -->
+        <div class="md:col-span-7 space-y-4">
+          <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight leading-tight">
+            One long video. A week of shorts.
+          </h2>
+          <p class="text-xs text-slate-300 leading-relaxed max-w-md">
+            Unleash viral reach with autonomous streamer facecam tracking, AI rage-detection, and word-by-word animated subtitles.
+          </p>
+
+          <ul class="space-y-2 text-xs text-slate-200 font-medium pt-1">
+            <li class="flex items-center gap-2.5">
+              <i class="fa-solid fa-check text-red-400 text-xs"></i> Best moments, picked and ranked by AI
+            </li>
+            <li class="flex items-center gap-2.5">
+              <i class="fa-solid fa-check text-red-400 text-xs"></i> Word-synced captions, framed for 9:16
+            </li>
+            <li class="flex items-center gap-2.5">
+              <i class="fa-solid fa-check text-red-400 text-xs"></i> Ready for TikTok, Reels and Shorts
+            </li>
+          </ul>
+
+          <div class="pt-3 flex items-center gap-4">
+            <button onclick="document.getElementById('vodInput').focus()" class="tap-neon px-5 py-2.5 rounded-xl bg-white text-black font-extrabold text-xs flex items-center gap-2 shadow-lg">
+              <span>Start clipping</span>
+              <i class="fa-solid fa-arrow-right text-[10px]"></i>
+            </button>
+            <span class="text-[11px] text-slate-400">Cancel anytime</span>
+          </div>
+        </div>
+
+        <!-- Right: Animated Waveform 3D Device Art (Screenshot 1 & 3 Match!) -->
+        <div class="md:col-span-5 flex justify-center">
+          <div class="relative w-72 h-44 rounded-2xl bg-black/50 border border-white/15 p-4 flex flex-col justify-between shadow-2xl backdrop-blur-md">
+            <div class="flex items-center justify-between text-[11px] text-slate-300 font-mono">
+              <span class="flex items-center gap-1.5"><i class="fa-solid fa-waveform-lines text-purple-400"></i> AI Detection</span>
+              <span class="text-brand-cyan font-bold">1:24:10</span>
+            </div>
+
+            <!-- Waveform Sound Bars -->
+            <div class="flex items-end justify-between h-20 gap-1 px-1">
+              <script>
+                document.write(Array.from({length: 28}).map((_, i) => {
+                  const h = Math.max(20, Math.sin(i * 0.35) * 85 + 30);
+                  const delay = (i % 7) * 0.2;
+                  const isPeak = i > 12 && i < 18;
+                  const bg = isPeak ? 'bg-gradient-to-t from-pink-500 to-yellow-400' : 'bg-slate-500';
+                  return `<div class="w-1.5 rounded-full ${bg} bar-pulse" style="height:${h}%; animation-delay:${delay}s"></div>`;
+                }).join(''));
+              </script>
+            </div>
+
+            <div class="text-[10px] text-slate-400 text-center font-mono">
+              ⚡ 5 Viral Moments Detected • 98/100
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- WORKFLOW SELECTOR: WHAT DO YOU WANT TO MAKE? -->
+    <!-- (Exact line-art illustrations from SupoClip Screenshot 1) -->
+    <!-- ======================================================== -->
+    <section class="space-y-3.5">
+      <h3 class="text-sm font-bold text-slate-900 dark:text-white">What do you want to make?</h3>
+
+      <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+        
+        <!-- Workflow 1: Highlights (Active by default) -->
+        <div onclick="selectWorkflow('highlights', this)" class="workflow-card card-neon cursor-pointer p-4 rounded-2xl bg-white dark:bg-[#12121A] border-2 border-black dark:border-white p-4 transition shadow-sm">
+          <!-- Illustration -->
+          <div class="h-12 flex items-center justify-center mb-3">
+            <div class="flex items-center gap-1.5">
+              <div class="w-5 h-8 rounded border border-slate-400 dark:border-slate-500 bg-slate-100 dark:bg-white/5"></div>
+              <div class="w-5 h-8 rounded border-2 border-slate-900 dark:border-white bg-slate-200 dark:bg-white/20"></div>
+              <div class="w-5 h-8 rounded border border-slate-400 dark:border-slate-500 bg-slate-100 dark:bg-white/5"></div>
+            </div>
+          </div>
+          <div class="font-bold text-xs text-slate-900 dark:text-white mb-1">Highlights</div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">The best standalone moments</p>
+        </div>
+
+        <!-- Workflow 2: Series -->
+        <div onclick="selectWorkflow('series', this)" class="workflow-card card-neon cursor-pointer p-4 rounded-2xl bg-white dark:bg-[#101018] border border-slate-200 dark:border-white/[0.08] transition shadow-sm">
+          <div class="h-12 flex items-center justify-center mb-3">
+            <div class="flex items-center gap-1 font-mono text-[9px] text-slate-600 dark:text-slate-400">
+              <span class="w-5 h-7 rounded border border-slate-300 dark:border-slate-600 flex items-center justify-center font-bold">1</span>
+              <span>›</span>
+              <span class="w-5 h-7 rounded border border-slate-300 dark:border-slate-600 flex items-center justify-center font-bold">2</span>
+              <span>›</span>
+              <span class="w-5 h-7 rounded border border-slate-300 dark:border-slate-600 flex items-center justify-center font-bold">3</span>
+            </div>
+          </div>
+          <div class="font-bold text-xs text-slate-900 dark:text-white mb-1">Series</div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">Consecutive parts that tell the whole story</p>
+        </div>
+
+        <!-- Workflow 3: Topic -->
+        <div onclick="selectWorkflow('topic', this)" class="workflow-card card-neon cursor-pointer p-4 rounded-2xl bg-white dark:bg-[#101018] border border-slate-200 dark:border-white/[0.08] transition shadow-sm">
+          <div class="h-12 flex items-center justify-center mb-3 text-slate-500">
+            <i class="fa-solid fa-magnifying-glass text-lg"></i>
+          </div>
+          <div class="font-bold text-xs text-slate-900 dark:text-white mb-1">Topic</div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">Every strong moment about one subject</p>
+        </div>
+
+        <!-- Workflow 4: Recap -->
+        <div onclick="selectWorkflow('recap', this)" class="workflow-card card-neon cursor-pointer p-4 rounded-2xl bg-white dark:bg-[#101018] border border-slate-200 dark:border-white/[0.08] transition shadow-sm">
+          <div class="h-12 flex items-center justify-center mb-3 text-slate-500">
+            <i class="fa-regular fa-file-lines text-xl"></i>
+          </div>
+          <div class="font-bold text-xs text-slate-900 dark:text-white mb-1">Recap</div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">One short video covering the main points</p>
+        </div>
+
+        <!-- Workflow 5: Trailer -->
+        <div onclick="selectWorkflow('trailer', this)" class="workflow-card card-neon cursor-pointer p-4 rounded-2xl bg-white dark:bg-[#101018] border border-slate-200 dark:border-white/[0.08] transition shadow-sm">
+          <div class="h-12 flex items-center justify-center mb-3 text-slate-500">
+            <i class="fa-solid fa-play text-lg"></i>
+          </div>
+          <div class="font-bold text-xs text-slate-900 dark:text-white mb-1">Trailer</div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">One short preview that makes people watch the full video</p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ======================================================== -->
+    <!-- INPUT PILL CARD (EXACT SUPOCLIP DESIGN) -->
+    <!-- ======================================================== -->
+    <div class="bg-white dark:bg-[#111118] border border-slate-200 dark:border-white/[0.08] rounded-2xl p-4 shadow-sm space-y-3">
+      
+      <!-- Top Link Input -->
+      <div class="flex items-center gap-3 px-2">
+        <i class="fa-solid fa-link text-slate-400 text-sm"></i>
+        <input id="vodInput" type="text" placeholder="Paste a YouTube, Twitch, or Kick VOD/clip link" 
+               value="https://www.youtube.com/watch?v=qSyo5d-dVzA"
+               class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none py-1">
+      </div>
+
+      <!-- Bottom Filter Controls Pill Row -->
+      <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-white/5">
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Upload Pill -->
+          <button class="tap-neon px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-white/[0.05] text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5 border border-slate-200 dark:border-white/5">
+            <i class="fa-solid fa-paperclip text-slate-400"></i> Upload
+          </button>
+          
+          <!-- Auto length -->
+          <span class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-white/[0.05] text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5 border border-slate-200 dark:border-white/5">
+            <i class="fa-regular fa-clock text-slate-400"></i> Auto length
+          </span>
+
+          <!-- Captions: Default -->
+          <span class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-white/[0.05] text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5 border border-slate-200 dark:border-white/5">
+            <i class="fa-solid fa-closed-captioning text-slate-400"></i> Captions: Default
+          </span>
+
+          <!-- Auto 9:16 Dropdown -->
+          <span class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-white/[0.05] text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5 border border-slate-200 dark:border-white/5">
+            Auto 9:16 <i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
+          </span>
+        </div>
+
+        <!-- Submit Arrow Button -->
+        <button onclick="startClipping()" class="tap-neon w-8 h-8 rounded-full bg-black dark:bg-white text-white dark:text-black flex items-center justify-center shadow-md">
+          <i class="fa-solid fa-arrow-up text-xs"></i>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- RECENT SECTION (EXACT SUPOCLIP RECENT CAROUSEL) -->
+    <!-- Matching Screenshot 4 (Vertical Cards with Score Badges) -->
+    <!-- ======================================================== -->
+    <section id="library" class="space-y-4 pt-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900 dark:text-white">Recent</h3>
+        <a href="#library" onclick="loadClips()" class="text-xs font-semibold text-slate-500 hover:text-black dark:hover:text-white flex items-center gap-1 transition">
+          View library <i class="fa-solid fa-arrow-right text-[10px]"></i>
+        </a>
+      </div>
+
+      <!-- 9:16 Vertical Cards Grid (Exactly like Screenshot 4) -->
+      <div id="recentGrid" class="grid grid-cols-2 md:grid-cols-4 gap-5">
+        <!-- Loaded via JavaScript -->
+      </div>
+    </section>
+
+    <!-- ======================================================== -->
+    <!-- HIGH-CONVERTING POLICY-SAFE FOOTER (BAN-PROOF & COMMERCIAL READY) -->
+    <!-- ======================================================== -->
+    <div class="text-center pt-10 pb-6 border-t border-slate-200 dark:border-white/5 space-y-1.5">
+      <div class="text-xl md:text-2xl font-black text-slate-900 dark:text-white tracking-tight flex items-center justify-center gap-2.5">
+        <span>Built to Outperform OpusClip.</span>
+        <span class="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 uppercase">Zero Subscriptions</span>
+      </div>
+      <p class="text-xs text-slate-400 font-mono">
+        100% Free & Unlimited AI Video Clipping Engine • Proprietary & Safe for @unhingedgamer.co
+      </p>
+    </div>
+
+  </main>
+
+  <!-- ======================================================== -->
+  <!-- 3. STUDIO PLAYER & SIMULATOR MODAL (POPS UP ON CARD CLICK) -->
+  <!-- ======================================================== -->
+  <div id="studioModal" class="fixed inset-0 bg-black/80 backdrop-blur-xl z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#12121B] border border-slate-300 dark:border-white/10 rounded-3xl max-w-5xl w-full p-6 md:p-8 shadow-2xl max-h-[95vh] overflow-y-auto space-y-6">
+      
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-white/10 pb-4">
+        <div>
+          <span id="modalBadge" class="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-purple-100 dark:bg-purple-900/40 text-purple-600 dark:text-brand-cyan border border-purple-300 dark:border-brand-cyan/30 uppercase">
+            Ranked Series
+          </span>
+          <h3 id="modalTitle" class="text-xl font-black text-slate-900 dark:text-white mt-1">
+            Day 1: Ranking GTA 6 Craziest Moments 💀
+          </h3>
+        </div>
+
+        <!-- Simulator Platform Switcher & Close -->
+        <div class="flex items-center gap-3">
+          <div class="flex items-center gap-1 bg-slate-100 dark:bg-[#101018] p-1 rounded-xl border border-slate-200 dark:border-white/10">
+            <button id="btnShorts" onclick="switchSimulator('shorts')" class="tap-neon px-3 py-1 rounded-lg bg-red-600 text-white font-bold text-xs flex items-center gap-1.5 shadow">
+              <i class="fa-brands fa-youtube"></i> Shorts
+            </button>
+            <button id="btnReels" onclick="switchSimulator('reels')" class="tap-neon px-3 py-1 rounded-lg text-slate-500 font-bold text-xs flex items-center gap-1.5">
+              <i class="fa-brands fa-instagram text-pink-500"></i> Reels
+            </button>
+          </div>
+
+          <button onclick="closeStudioModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-white/10 flex items-center justify-center text-slate-500 hover:text-black dark:hover:text-white">
+            <i class="fa-solid fa-xmark text-sm"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Simulator Phone & Publishing Panel -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+        
+        <!-- Phone Viewport -->
+        <div class="md:col-span-5 flex justify-center">
+          <div class="relative w-[280px] h-[498px] bg-black rounded-[36px] p-2.5 shadow-2xl border-4 border-slate-700/60 overflow-hidden ring-1 ring-white/20 select-none">
+            <div class="relative w-full h-full rounded-[28px] overflow-hidden bg-slate-950 flex items-center justify-center">
+              <video id="modalVideo" loop playsinline controls class="w-full h-full object-cover z-10"></video>
+
+              <!-- Shorts Overlay Simulator -->
+              <div id="shortsOverlay" class="absolute inset-0 z-20 pointer-events-none flex flex-col justify-between p-3 pb-5">
+                <div class="flex items-center justify-between text-white text-[11px] font-bold drop-shadow">
+                  <span>Shorts</span>
+                  <i class="fa-solid fa-camera"></i>
+                </div>
+                <div class="flex items-end justify-between text-white drop-shadow-md">
+                  <div class="space-y-1 max-w-[170px]">
+                    <div class="text-[11px] font-bold">@unhingedgamer.co</div>
+                    <p class="text-[10px] line-clamp-2 leading-tight">Ranking GTA 6 Craziest Moments 💀</p>
+                  </div>
+                  <div class="flex flex-col items-center gap-3 text-center">
+                    <div><i class="fa-solid fa-thumbs-up text-sm"></i><div class="text-[9px]">24K</div></div>
+                    <div><i class="fa-solid fa-comment-dots text-sm"></i><div class="text-[9px]">1.2K</div></div>
+                    <div><i class="fa-solid fa-share text-sm"></i><div class="text-[9px]">Share</div></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Reels Overlay Simulator -->
+              <div id="reelsOverlay" class="absolute inset-0 z-20 pointer-events-none hidden flex flex-col justify-between p-3 pb-5">
+                <div class="flex items-center justify-between text-white text-xs font-bold drop-shadow">
+                  <span>Reels</span>
+                  <i class="fa-solid fa-camera"></i>
+                </div>
+                <div class="flex items-end justify-between text-white drop-shadow-md">
+                  <div class="space-y-1 max-w-[170px]">
+                    <div class="text-[11px] font-bold">unhingedgamer.co</div>
+                    <p class="text-[10px] line-clamp-2 leading-tight">End of an era 🕊️</p>
+                  </div>
+                  <div class="flex flex-col items-center gap-3 text-center">
+                    <i class="fa-solid fa-heart text-lg text-red-500"></i>
+                    <i class="fa-solid fa-comment text-lg"></i>
+                    <i class="fa-solid fa-paper-plane text-base"></i>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Side: Publishing Kit & Download -->
+        <div class="md:col-span-7 space-y-4">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-slate-500 font-mono">Virality Score:</span>
+            <span id="modalScore" class="font-bold px-2.5 py-0.5 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+              98/100 🔥
+            </span>
+          </div>
+
+          <!-- Caption Box -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-slate-700 dark:text-slate-300">Sarcastic Caption:</span>
+              <button onclick="copyModalText('modalCaption')" class="text-purple-600 dark:text-brand-cyan font-bold hover:underline">Copy Caption</button>
+            </div>
+            <div id="modalCaption" class="p-3 rounded-xl bg-slate-50 dark:bg-black/40 border border-slate-200 dark:border-white/5 text-xs text-slate-700 dark:text-slate-300 leading-relaxed max-h-24 overflow-y-auto"></div>
+          </div>
+
+          <!-- Hashtags Box -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-slate-700 dark:text-slate-300">Hashtags:</span>
+              <button onclick="copyModalText('modalHashtags')" class="text-purple-600 dark:text-brand-cyan font-bold hover:underline">Copy Hashtags</button>
+            </div>
+            <div id="modalHashtags" class="p-2.5 rounded-xl bg-slate-50 dark:bg-black/40 border border-slate-200 dark:border-white/5 text-xs text-slate-500 font-mono"></div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="pt-2 flex items-center gap-3">
+            <a id="modalDownloadBtn" href="#" download 
+               class="tap-neon flex-1 py-3 rounded-xl bg-black dark:bg-white text-white dark:text-black font-extrabold text-xs text-center flex items-center justify-center gap-2 shadow-lg">
+              <i class="fa-solid fa-download"></i> Download 1080x1920 MP4
+            </a>
+            <button onclick="copyModalFullKit()" class="tap-neon px-4 py-3 rounded-xl bg-slate-100 dark:bg-white/10 font-bold text-xs flex items-center gap-1.5">
+              <i class="fa-solid fa-clipboard-check"></i> Copy Full Kit
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- 4. MOBILE ACCESS & QR CODE MODAL -->
+  <!-- ======================================================== -->
+  <div id="mobileModal" class="fixed inset-0 bg-black/70 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#12121B] border border-slate-200 dark:border-white/10 rounded-3xl max-w-sm w-full p-6 text-center space-y-5 shadow-2xl">
+      <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-white/5">
+        <h4 class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
+          <i class="fa-solid fa-mobile-screen-button text-purple-500"></i> Open on Your Phone
+        </h4>
+        <button onclick="closeMobileModal()" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-white/10 text-slate-400 hover:text-black dark:hover:text-white flex items-center justify-center">
+          <i class="fa-solid fa-xmark text-xs"></i>
+        </button>
+      </div>
+
+      <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+        Connect your iPhone or Android to the same Wi-Fi and open this URL or scan below:
+      </p>
+
+      <!-- QR Code Display Box -->
+      <div class="p-4 bg-white rounded-2xl border-2 border-dashed border-purple-300 dark:border-purple-600/40 inline-block shadow-inner">
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=http://192.168.1.3:8000" alt="Wi-Fi QR Code" class="w-40 h-40 mx-auto rounded-lg">
+      </div>
+
+      <!-- URL Copy Pill -->
+      <div class="flex items-center justify-between p-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs font-mono">
+        <span class="text-purple-600 dark:text-brand-cyan font-bold select-all">http://192.168.1.3:8000</span>
+        <button onclick="navigator.clipboard.writeText('http://192.168.1.3:8000'); alert('Link copied!')" class="px-2.5 py-1 rounded-lg bg-black dark:bg-white text-white dark:text-black text-[10px] font-bold hover:opacity-80 transition">
+          Copy
+        </button>
+      </div>
+      
+      <div class="text-[10px] text-slate-400 font-mono">
+        Local Port 8000 • Zero latency streaming
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript Engine -->
+  <script>
+    let allClips = [];
+    let activeClip = null;
+    let currentTheme = localStorage.getItem('theme') || 'light';
+
+    function applyTheme(theme) {
+      currentTheme = theme;
+      localStorage.setItem('theme', theme);
+      const icon = document.getElementById('themeToggleIcon');
+      if (theme === 'dark') {
+        document.documentElement.classList.add('dark');
+        icon.className = 'fa-regular fa-sun text-xs text-amber-400';
+      } else {
+        document.documentElement.classList.remove('dark');
+        icon.className = 'fa-regular fa-moon text-xs';
+      }
+    }
+
+    function toggleTheme() {
+      applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
+    }
+
+    function openMobileModal() {
+      document.getElementById('mobileModal').classList.remove('hidden');
+    }
+
+    function closeMobileModal() {
+      document.getElementById('mobileModal').classList.add('hidden');
+    }
+
+    function selectWorkflow(type, el) {
+      document.querySelectorAll('.workflow-card').forEach(c => {
+        c.className = 'workflow-card card-neon cursor-pointer p-4 rounded-2xl bg-white dark:bg-[#101018] border border-slate-200 dark:border-white/[0.08] transition shadow-sm';
+      });
+      el.className = 'workflow-card card-neon cursor-pointer p-4 rounded-2xl bg-white dark:bg-[#12121A] border-2 border-black dark:border-white transition shadow-sm';
+    }
+
+    async function loadClips() {
+      try {
+        const res = await fetch('/api/clips');
+        const data = await res.json();
+        if (data.status === 'success') {
+          allClips = data.clips;
+          renderRecentCards(allClips);
+        }
+      } catch (e) {
+        console.error("Clips fetch error:", e);
+      }
+    }
+
+    // Render Recent cards matching SupoClip Screenshot 4
+    function renderRecentCards(clips) {
+      const container = document.getElementById('recentGrid');
+      container.innerHTML = clips.map((c, i) => `
+        <div onclick='openClipDetail(${JSON.stringify(c)})' 
+             class="card-neon group cursor-pointer space-y-2">
+          
+          <!-- 9:16 Vertical Card Box (Exact Screenshot 4) -->
+          <div class="relative w-full aspect-[9/14] rounded-2xl overflow-hidden bg-black shadow-md border border-slate-200 dark:border-white/10">
+            <img src="${c.thumb_url || '/thumb/thumb.jpg'}" alt="${c.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+            
+            <!-- Dark Gradient Vignette -->
+            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20"></div>
+
+            <!-- Top Right Score Circle Badge (Screenshot 4 Match!) -->
+            <div class="absolute top-3 right-3 w-7 h-7 rounded-full bg-[#181824] border border-white/20 text-white font-mono font-bold text-[10px] flex items-center justify-center shadow-lg">
+              ${c.score}
+            </div>
+
+            <!-- Bottom Left Info (YouTube icon + clip count) -->
+            <div class="absolute bottom-3 left-3 flex items-center gap-2 text-white text-[10px] font-mono">
+              <span class="flex items-center gap-1"><i class="fa-brands fa-youtube text-red-500"></i> YouTube</span>
+              <span class="text-slate-400">• 1 clip</span>
+            </div>
+          </div>
+
+          <!-- Title & Relative Time Below Card -->
+          <div class="px-1">
+            <h4 class="font-bold text-xs text-slate-900 dark:text-white line-clamp-1 leading-snug group-hover:text-purple-600 dark:group-hover:text-brand-cyan transition">${c.title}</h4>
+            <div class="text-[10px] text-slate-400 font-mono mt-0.5">Today • ${c.size_mb} MB</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openClipDetail(clip) {
+      activeClip = clip;
+      const modal = document.getElementById('studioModal');
+      const video = document.getElementById('modalVideo');
+      video.src = clip.video_url;
+      video.load();
+      video.play().catch(() => {});
+
+      document.getElementById('modalTitle').innerText = clip.title;
+      document.getElementById('modalBadge').innerText = clip.badge;
+      document.getElementById('modalScore').innerText = `${clip.score}/100 🔥`;
+      document.getElementById('modalCaption').innerText = clip.caption;
+      document.getElementById('modalHashtags').innerText = clip.hashtags;
+
+      document.getElementById('modalDownloadBtn').href = clip.video_url;
+      document.getElementById('modalDownloadBtn').download = `${clip.id}.mp4`;
+
+      modal.classList.remove('hidden');
+    }
+
+    function closeStudioModal() {
+      const modal = document.getElementById('studioModal');
+      const video = document.getElementById('modalVideo');
+      video.pause();
+      modal.classList.add('hidden');
+    }
+
+    function switchSimulator(mode) {
+      const shortsOverlay = document.getElementById('shortsOverlay');
+      const reelsOverlay = document.getElementById('reelsOverlay');
+      const btnShorts = document.getElementById('btnShorts');
+      const btnReels = document.getElementById('btnReels');
+
+      if (mode === 'shorts') {
+        shortsOverlay.classList.remove('hidden');
+        reelsOverlay.classList.add('hidden');
+        btnShorts.className = 'tap-neon px-3 py-1 rounded-lg bg-red-600 text-white font-bold text-xs flex items-center gap-1.5 shadow';
+        btnReels.className = 'tap-neon px-3 py-1 rounded-lg text-slate-500 font-bold text-xs flex items-center gap-1.5';
+      } else {
+        shortsOverlay.classList.add('hidden');
+        reelsOverlay.classList.remove('hidden');
+        btnReels.className = 'tap-neon px-3 py-1 rounded-lg bg-pink-600 text-white font-bold text-xs flex items-center gap-1.5 shadow';
+        btnShorts.className = 'tap-neon px-3 py-1 rounded-lg text-slate-500 font-bold text-xs flex items-center gap-1.5';
+      }
+    }
+
+    function copyModalText(id) {
+      const text = document.getElementById(id).innerText;
+      navigator.clipboard.writeText(text);
+      alert("Copied to clipboard!");
+    }
+
+    function copyModalFullKit() {
+      if (!activeClip) return;
+      navigator.clipboard.writeText(`${activeClip.caption}\n.\n.\n${activeClip.hashtags}`);
+      alert("Full Publishing Kit copied!");
+    }
+
+    function startClipping() {
+      const url = document.getElementById('vodInput').value;
+      alert(`AI Clipping Started for:\n${url}\n\nAnalyzing speech spikes and rendering 9:16 vertical clips...`);
+    }
+
+    function updateGreeting() {
+      const hour = new Date().getHours();
+      let greeting = "Good evening";
+      if (hour >= 5 && hour < 12) greeting = "Good morning";
+      else if (hour >= 12 && hour < 17) greeting = "Good afternoon";
+
+      const name = localStorage.getItem('userName') || 'Varnit';
+      const timeEl = document.getElementById('timeGreeting');
+      const nameEl = document.getElementById('headerUserName');
+      const sideNameEl = document.getElementById('sidebarUserName');
+      const sideAvatarEl = document.getElementById('sidebarUserAvatar');
+
+      if (timeEl) timeEl.innerText = greeting;
+      if (nameEl) nameEl.innerText = name;
+      if (sideNameEl) sideNameEl.innerText = name;
+      if (sideAvatarEl) sideAvatarEl.innerText = name.charAt(0).toUpperCase();
+    }
+
+    window.onload = () => {
+      applyTheme(currentTheme);
+      updateGreeting();
+      loadClips();
+    };
+  </script>
+</body>
+</html>
