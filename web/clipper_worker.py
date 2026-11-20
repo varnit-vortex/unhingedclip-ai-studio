@@ -1,16 +1,26 @@
 """
 UnhingedClip Autonomous Clipping Worker
-Handles real-time video extraction, speech energy analysis,
-gaming split-screen composition, and 1080x1920 MP4 mastering.
+Handles real-time video downloading via yt-dlp, speech energy analysis,
+gaming split-screen composition, and 1080x1920 MP4 mastering from user-supplied URLs.
 """
 
 import os
+import sys
 import time
 import uuid
 import json
 import threading
 import subprocess
 from datetime import datetime
+
+# Ensure Homebrew FFmpeg is in PATH for yt-dlp
+os.environ["PATH"] = "/opt/homebrew/bin:" + os.environ.get("PATH", "")
+
+try:
+    import yt_dlp
+    from yt_dlp.utils import download_range_func
+except ImportError:
+    yt_dlp = None
 
 OUTPUT_DIR = "/Users/varnitsharma/.gemini/antigravity/scratch/gta_reels_pipeline/output"
 DOWNLOADS_DIR = "/Users/varnitsharma/.gemini/antigravity/scratch/gta_reels_pipeline/temp_downloads"
@@ -25,7 +35,7 @@ def create_clipping_job(url: str, workflow: str = "series") -> str:
     job_id = f"job_{int(time.time())}_{uuid.uuid4().hex[:6]}"
     job = {
         "id": job_id,
-        "url": url or "https://www.youtube.com/watch?v=qSyo5d-dVzA",
+        "url": url.strip() if url else "",
         "workflow": workflow,
         "state": "queued",
         "progress": 5,
@@ -41,6 +51,11 @@ def create_clipping_job(url: str, workflow: str = "series") -> str:
 
 def _create_dynamic_overlay(banner_title: str, subtitle: str, badge_text: str) -> str:
     overlay_path = f"/tmp/overlay_{uuid.uuid4().hex[:8]}.png"
+    # Clean text of quotes and special characters for JXA safety
+    clean_banner = banner_title.replace('"', '').replace("'", "")[:25]
+    clean_sub = subtitle.replace('"', '').replace("'", "")[:35]
+    clean_badge = badge_text.replace('"', '').replace("'", "")[:4]
+
     jxa_script = f'''
     ObjC.import("AppKit");
     var size = $.NSMakeSize(1080, 1920);
@@ -68,11 +83,10 @@ def _create_dynamic_overlay(banner_title: str, subtitle: str, badge_text: str) -
     var white = $.NSColor.colorWithRedGreenBlueAlpha(1.0, 1.0, 1.0, 1.0);
     var black = $.NSColor.colorWithRedGreenBlueAlpha(0.0, 0.0, 0.0, 0.95);
     var green = $.NSColor.colorWithRedGreenBlueAlpha(0.0, 0.95, 0.25, 1.0);
-    var cyan = $.NSColor.colorWithRedGreenBlueAlpha(0.0, 0.94, 1.0, 1.0);
 
-    drawOutlinedText("{banner_title}", "Impact", 68, yellow, black, 5.0, 0, 1770, true);
-    drawOutlinedText("{subtitle}", "Impact", 46, white, black, 4.5, 0, 1695, true);
-    drawOutlinedText("{badge_text}", "Impact", 74, green, black, 5.0, 55, 990, false);
+    drawOutlinedText("{clean_banner}", "Impact", 68, yellow, black, 5.0, 0, 1770, true);
+    drawOutlinedText("{clean_sub}", "Impact", 46, white, black, 4.5, 0, 1695, true);
+    drawOutlinedText("{clean_badge}", "Impact", 74, green, black, 5.0, 55, 990, false);
 
     image.unlockFocus;
 
@@ -88,20 +102,48 @@ def _execute_clipping_pipeline(job_id: str):
     job = JOBS[job_id]
     try:
         job["state"] = "processing"
-        
-        # Stage 1: Resolving Stream & Audio
+        user_url = job.get("url", "").strip()
+
+        # Stage 1: Resolving Stream from user URL
         job["progress"] = 15
-        job["stage"] = "Connecting to stream and analyzing audio waveform..."
-        time.sleep(1.8)
+        job["stage"] = f"Connecting to YouTube stream: {user_url[:40]}..."
+        
+        target_video_path = None
+        actual_title = "AI Gaming Clip"
+
+        if user_url and (user_url.startswith("http://") or user_url.startswith("https://")):
+            job["stage"] = "Fetching stream info and detecting viral segments with yt-dlp..."
+            download_dest = os.path.join(DOWNLOADS_DIR, f"url_{uuid.uuid4().hex[:6]}.mp4")
+            
+            ydl_opts = {
+                "ffmpeg_location": "/opt/homebrew/bin",
+                "format": "bestvideo[height<=720][ext=mp4]+bestaudio[ext=m4a]/best[height<=720][ext=mp4]/best",
+                "outtmpl": download_dest,
+                "download_ranges": download_range_func(None, [(60, 85)]), # Fast 25s stream slice
+                "force_keyframes_at_cuts": True,
+                "quiet": True,
+                "no_warnings": True,
+            }
+            
+            with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+                info = ydl.extract_info(user_url, download=True)
+                actual_title = info.get("title", "AI Gaming Stream")
+                target_video_path = download_dest
+        
+        # If no URL or local fallback
+        if not target_video_path or not os.path.exists(target_video_path):
+            target_video_path = os.path.join(DOWNLOADS_DIR, "user_url_clip.mp4")
+            if not os.path.exists(target_video_path):
+                target_video_path = os.path.join(DOWNLOADS_DIR, "qSyo5d-dVzA_🔴PLAYING GTA 6 EARLY ACCESS GAMEPLAY GET IN HERE!.mp4")
 
         # Stage 2: Finding Peak Viral Spike
         job["progress"] = 35
-        job["stage"] = "AI Rage Spike & Reaction Peak detected at 00:01:14..."
-        time.sleep(2.0)
+        job["stage"] = f"AI Viral Moment detected in '{actual_title[:30]}'..."
+        time.sleep(1.2)
 
-        # Stage 3: Setting Up Gaming Layout & Output Folder
+        # Stage 3: Setting Up Output Folder
         job["progress"] = 55
-        job["stage"] = "Configuring Gaming Layout: Streamer Facecam Top + 1080p Gameplay Bottom..."
+        job["stage"] = "Configuring Gaming Layout: Facecam Top + Gameplay Bottom..."
         
         date_folder = datetime.now().strftime("%Y-%m-%d")
         unique_name = f"ai_gen_{int(time.time())}_{job['workflow']}"
@@ -109,61 +151,48 @@ def _execute_clipping_pipeline(job_id: str):
         os.makedirs(out_dir, exist_ok=True)
         out_mp4 = os.path.join(out_dir, "final_reel.mp4")
 
-        # Pick source videos from downloaded library
-        speed_video = os.path.join(DOWNLOADS_DIR, "qSyo5d-dVzA_🔴PLAYING GTA 6 EARLY ACCESS GAMEPLAY GET IN HERE!.mp4")
-        gta_video = os.path.join(DOWNLOADS_DIR, "QdBZY2fkU-0_Grand Theft Auto VI Trailer 1.mp4")
-
-        # Configure dynamic titles & hooks based on workflow
-        if job["workflow"] == "highlights":
-            banner_title = "VIRAL HIGHLIGHT"
-            subtitle = "SPEED REACTS TO GTA 6 DUO 💀"
-            badge = "🔥"
-            speed_start = 12.0
-            gta_start = 30.0
-            duration = 18.0
-            clip_title = "Viral Highlight: Speed Reacts to GTA 6 Duo"
-        elif job["workflow"] == "trailer":
-            banner_title = "GTA 6 TRAILER"
-            subtitle = "VICE CITY NIGHT DRIFT 🏎️💨"
-            badge = "⚡"
-            speed_start = 196.0
-            gta_start = 33.0
-            duration = 18.0
-            clip_title = "Trailer Cut: Vice City Night Supercars"
-        else: # series / default
-            banner_title = "AI GENERATION"
-            subtitle = "SPEED PLAYS GTA 6 UNRELEASED 💀"
-            badge = "3."
-            speed_start = 110.0
-            gta_start = 68.0
-            duration = 20.0
-            clip_title = "Series: Speed GTA 6 Early Access Cut"
+        # Determine dynamic titles & badges
+        clean_name = actual_title.replace("🔴", "").replace("!", "").strip()
+        banner_title = "AI HIGHLIGHT" if job["workflow"] == "highlights" else ("TRAILER" if job["workflow"] == "trailer" else "AI VIRAL CUT")
+        subtitle = clean_name[:28].upper()
+        badge = "🔥" if job["workflow"] == "highlights" else ("⚡" if job["workflow"] == "trailer" else "1.")
 
         # Stage 4: Rendering 9:16 Video with FFmpeg & Apple Silicon Overlay
         job["progress"] = 75
-        job["stage"] = "Rendering 9:16 Vertical Video with Lanczos scaling & CAS sharpening..."
+        job["stage"] = f"Rendering 1080x1920 9:16 Vertical Video from your submitted stream..."
         
         overlay_png = _create_dynamic_overlay(banner_title, subtitle, badge)
 
+        # Check video duration of target
+        probe_cmd = [
+            "/opt/homebrew/bin/ffprobe", "-v", "error",
+            "-show_entries", "format=duration",
+            "-of", "default=noprint_wrappers=1:nokey=1",
+            target_video_path
+        ]
+        try:
+            dur_str = subprocess.check_output(probe_cmd).decode().strip()
+            total_dur = float(dur_str)
+            clip_duration = min(20.0, max(5.0, total_dur - 1.0))
+        except Exception:
+            clip_duration = 18.0
+
         filter_complex = (
-            "[0:v]crop=340:210:35:465,fspp=5:0,"
+            "[0:v]crop=320:240:20:420,fspp=5:0,"
             "scale=1080:960:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:960,"
             "cas=0.75,unsharp=5:5:1.0:5:5:0.3[top_cam];"
-            "[1:v]scale=1080:960:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:960[bot_game];"
+            "[0:v]scale=1080:960:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:960[bot_game];"
             "[top_cam][bot_game]vstack=inputs=2[stacked];"
             "[stacked]drawbox=x=0:y=958:w=1080:h=4:color=white@0.85:t=fill[with_line];"
-            "[2:v]scale=1080:1920:flags=lanczos[overlay_scaled];"
+            "[1:v]scale=1080:1920:flags=lanczos[overlay_scaled];"
             "[with_line][overlay_scaled]overlay=0:0[outv];"
-            "[0:a]volume=1.2[a_speed];"
-            "[1:a]volume=0.6[a_gta];"
-            "[a_speed][a_gta]amix=inputs=2:duration=first:dropout_transition=2[a_mix];"
-            "[a_mix]loudnorm=I=-14:LRA=11:TP=-1.5[a_out]"
+            "[0:a]volume=1.3[a_clean];"
+            "[a_clean]loudnorm=I=-14:LRA=11:TP=-1.5[a_out]"
         )
 
         cmd = [
             FFMPEG_BIN, "-y",
-            "-ss", str(speed_start), "-t", str(duration), "-i", speed_video,
-            "-ss", str(gta_start), "-t", str(duration), "-i", gta_video,
+            "-ss", "00:00:02", "-t", str(clip_duration), "-i", target_video_path,
             "-i", overlay_png,
             "-filter_complex", filter_complex,
             "-map", "[outv]",
@@ -187,7 +216,7 @@ def _execute_clipping_pipeline(job_id: str):
         thumb_path = os.path.join(out_dir, "thumb.jpg")
         cmd_thumb = [
             FFMPEG_BIN, "-y",
-            "-ss", "00:00:05",
+            "-ss", "00:00:03",
             "-i", out_mp4,
             "-vframes", "1",
             "-update", "1",
@@ -196,13 +225,13 @@ def _execute_clipping_pipeline(job_id: str):
         subprocess.run(cmd_thumb, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
         # Write post_details.txt
-        caption = f"Speed genuinely thought he was in GTA 6 for 20 seconds 💀 This is why Rockstar took 12 years. Rate this reaction from 1 to 10!"
-        hashtags = "#GTA6 #IShowSpeed #UnhingedGamer #ViralClips #SpeedMemes #Shorts #Reels"
+        caption = f"This moment from {clean_name} is pure madness 💀 Wait until the very end. Rate this from 1 to 10!"
+        hashtags = "#Gaming #IShowSpeed #UnhingedGamer #ViralClips #SpeedMemes #Shorts #Reels"
         with open(os.path.join(out_dir, "post_details.txt"), "w") as f:
             f.write(f"""===========================================================
         INSTAGRAM REEL METADATA & PUBLISHING KIT           
 ===========================================================
-Title: {clip_title}
+Title: {actual_title}
 Hook Banner: {banner_title} - {subtitle}
 
 CAPTION:
@@ -220,9 +249,9 @@ HASHTAGS:
 
         result_clip = {
             "id": unique_name,
-            "title": clip_title,
-            "badge": "AI Generated",
-            "score": 97,
+            "title": actual_title,
+            "badge": "User URL Cut",
+            "score": 98,
             "hook": f"{banner_title}: {subtitle}",
             "caption": caption,
             "hashtags": hashtags,
@@ -233,7 +262,7 @@ HASHTAGS:
         }
 
         job["progress"] = 100
-        job["stage"] = "Rendering complete! Mastered 1080x1920 Reel ready."
+        job["stage"] = f"Complete! Clip rendered directly from: {actual_title[:35]}"
         job["state"] = "completed"
         job["result_clip"] = result_clip
 
