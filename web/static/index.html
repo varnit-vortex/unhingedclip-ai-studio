@@ -360,25 +360,54 @@
       <!-- Bottom Filter Controls Pill Row -->
       <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-white/5">
         <div class="flex flex-wrap items-center gap-2">
+          <!-- Hidden file input for Upload -->
+          <input id="localVideoUpload" type="file" accept="video/mp4,video/quicktime,video/mkv,video/*" class="hidden" onchange="handleFileUpload(this)">
+
           <!-- Upload Pill -->
-          <button class="tap-neon px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-white/[0.05] text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5 border border-slate-200 dark:border-white/5">
-            <i class="fa-solid fa-paperclip text-slate-400"></i> Upload
+          <button onclick="document.getElementById('localVideoUpload').click()" class="tap-neon px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-white/[0.05] hover:bg-slate-200 dark:hover:bg-white/10 text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5 border border-slate-200 dark:border-white/5 cursor-pointer">
+            <i class="fa-solid fa-paperclip text-purple-500"></i> <span id="uploadButtonLabel">Upload</span>
           </button>
           
-          <!-- Auto length -->
-          <span class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-white/[0.05] text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5 border border-slate-200 dark:border-white/5">
-            <i class="fa-regular fa-clock text-slate-400"></i> Auto length
-          </span>
+          <!-- Auto length Dropdown -->
+          <div class="relative">
+            <button onclick="toggleDropdown('lengthDropdown')" class="tap-neon px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-white/[0.05] hover:bg-slate-200 dark:hover:bg-white/10 text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5 border border-slate-200 dark:border-white/5 cursor-pointer">
+              <i class="fa-regular fa-clock text-amber-500"></i> <span id="lengthLabel">Auto length</span> <i class="fa-solid fa-chevron-down text-[9px] text-slate-400"></i>
+            </button>
+            <div id="lengthDropdown" class="hidden absolute top-9 left-0 z-40 w-44 bg-white dark:bg-[#12121B] border border-slate-200 dark:border-white/10 rounded-xl p-1.5 shadow-xl text-xs space-y-1">
+              <div onclick="selectLength('Auto (15-30s)')" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-white/5 cursor-pointer font-bold text-purple-600 dark:text-brand-cyan flex items-center justify-between">Auto (15-30s) <i class="fa-solid fa-check text-[10px]"></i></div>
+              <div onclick="selectLength('Short (< 15s)')" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-white/5 cursor-pointer text-slate-700 dark:text-slate-300">Short (< 15s)</div>
+              <div onclick="selectLength('Medium (30-60s)')" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-white/5 cursor-pointer text-slate-700 dark:text-slate-300">Medium (30-60s)</div>
+              <div onclick="selectLength('Long (60-90s)')" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-white/5 cursor-pointer text-slate-700 dark:text-slate-300">Long (60-90s)</div>
+            </div>
+          </div>
 
-          <!-- Captions: Default -->
-          <span class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-white/[0.05] text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5 border border-slate-200 dark:border-white/5">
-            <i class="fa-solid fa-closed-captioning text-slate-400"></i> Captions: Default
-          </span>
+          <!-- Captions Dropdown -->
+          <div class="relative">
+            <button onclick="toggleDropdown('captionDropdown')" class="tap-neon px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-white/[0.05] hover:bg-slate-200 dark:hover:bg-white/10 text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5 border border-slate-200 dark:border-white/5 cursor-pointer">
+              <i class="fa-solid fa-closed-captioning text-pink-500"></i> <span id="captionLabel">Captions: Default</span> <i class="fa-solid fa-chevron-down text-[9px] text-slate-400"></i>
+            </button>
+            <div id="captionDropdown" class="hidden absolute top-9 left-0 z-40 w-48 bg-white dark:bg-[#12121B] border border-slate-200 dark:border-white/10 rounded-xl p-1.5 shadow-xl text-xs space-y-1">
+              <div onclick="selectCaption('Default (Impact)')" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-white/5 cursor-pointer font-bold text-purple-600 dark:text-brand-cyan flex items-center justify-between">Default (Impact) <i class="fa-solid fa-check text-[10px]"></i></div>
+              <div onclick="selectCaption('MrBeast Yellow')" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-white/5 cursor-pointer text-slate-700 dark:text-slate-300">MrBeast Yellow</div>
+              <div onclick="selectCaption('Word Karaoke')" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-white/5 cursor-pointer text-slate-700 dark:text-slate-300">Word Karaoke</div>
+              <div onclick="selectCaption('Clean Minimal')" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-white/5 cursor-pointer text-slate-700 dark:text-slate-300">Clean Minimal</div>
+              <div onclick="selectCaption('No Captions')" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-white/5 cursor-pointer text-slate-700 dark:text-slate-300">No Captions</div>
+            </div>
+          </div>
 
-          <!-- Auto 9:16 Dropdown -->
-          <span class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-white/[0.05] text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5 border border-slate-200 dark:border-white/5">
-            Auto 9:16 <i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
-          </span>
+          <!-- Framing & Layout Dropdown -->
+          <div class="relative">
+            <button onclick="toggleDropdown('layoutDropdown')" class="tap-neon px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-white/[0.05] hover:bg-slate-200 dark:hover:bg-white/10 text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5 border border-slate-200 dark:border-white/5 cursor-pointer">
+              <i class="fa-solid fa-crop text-brand-cyan"></i> <span id="layoutLabel">Auto 9:16</span> <i class="fa-solid fa-chevron-down text-[9px] text-slate-400"></i>
+            </button>
+            <div id="layoutDropdown" class="hidden absolute top-9 left-0 z-40 w-56 bg-white dark:bg-[#12121B] border border-slate-200 dark:border-white/10 rounded-xl p-1.5 shadow-xl text-xs space-y-1">
+              <div onclick="selectLayout('Auto 9:16 (Vertical)')" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-white/5 cursor-pointer font-bold text-purple-600 dark:text-brand-cyan flex items-center justify-between">Auto 9:16 (Vertical) <i class="fa-solid fa-check text-[10px]"></i></div>
+              <div onclick="selectLayout('Comparison Split (2013 vs 2026)')" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-white/5 cursor-pointer text-slate-700 dark:text-slate-300">Comparison Split (2013 vs 2026)</div>
+              <div onclick="selectLayout('Gaming Stack (Facecam Top)')" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-white/5 cursor-pointer text-slate-700 dark:text-slate-300">Gaming Stack (Facecam Top)</div>
+              <div onclick="selectLayout('1:1 Square (Feed)')" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-white/5 cursor-pointer text-slate-700 dark:text-slate-300">1:1 Square (Feed)</div>
+              <div onclick="selectLayout('16:9 Full (Original)')" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-white/5 cursor-pointer text-slate-700 dark:text-slate-300">16:9 Full (Original)</div>
+            </div>
+          </div>
         </div>
 
         <!-- Submit Arrow Button -->
@@ -997,6 +1026,49 @@
 
     function toggleTheme() {
       applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
+    }
+
+    let selectedLength = 'Auto (15-30s)';
+    let selectedCaption = 'Default (Impact)';
+    let selectedLayout = 'Auto 9:16 (Vertical)';
+
+    function toggleDropdown(id) {
+      const el = document.getElementById(id);
+      const isHidden = el.classList.contains('hidden');
+      document.querySelectorAll('#lengthDropdown, #captionDropdown, #layoutDropdown').forEach(d => d.classList.add('hidden'));
+      if (isHidden) el.classList.remove('hidden');
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.relative')) {
+        document.querySelectorAll('#lengthDropdown, #captionDropdown, #layoutDropdown').forEach(d => d.classList.add('hidden'));
+      }
+    });
+
+    function selectLength(val) {
+      selectedLength = val;
+      document.getElementById('lengthLabel').innerText = val;
+      document.getElementById('lengthDropdown').classList.add('hidden');
+    }
+
+    function selectCaption(val) {
+      selectedCaption = val;
+      document.getElementById('captionLabel').innerText = `Captions: ${val}`;
+      document.getElementById('captionDropdown').classList.add('hidden');
+    }
+
+    function selectLayout(val) {
+      selectedLayout = val;
+      document.getElementById('layoutLabel').innerText = val.split(' ')[0] + ' ' + (val.split(' ')[1] || '');
+      document.getElementById('layoutDropdown').classList.add('hidden');
+    }
+
+    function handleFileUpload(input) {
+      if (input.files && input.files[0]) {
+        const file = input.files[0];
+        document.getElementById('uploadButtonLabel').innerText = file.name.slice(0, 15) + '...';
+        document.getElementById('vodInput').value = `local://${file.name}`;
+      }
     }
 
     function openMobileModal() {
