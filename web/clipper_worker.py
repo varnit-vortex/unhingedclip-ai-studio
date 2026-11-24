@@ -42,121 +42,115 @@ FFPROBE_BIN = "/opt/homebrew/bin/ffprobe"
 os.makedirs(DOWNLOADS_DIR, exist_ok=True)
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
-# Emotion Archetypes & Aesthetic Quote Presets
+# Emotion Archetypes & Aesthetic Quote Presets (Cinematic Studio Grade • Zero Emojis)
 EMOTION_PRESETS = {
     "motivation": {
         "id": "motivation",
-        "label": "Motivation & Hustle",
-        "icon": "⚡",
-        "badge": "⚡ DISCIPLINE • MINDSET",
-        "border_rgb": (1.0, 0.82, 0.15),
+        "label": "Discipline & Hustle",
+        "badge": "DISCIPLINE DOCTRINE",
+        "border_rgb": (0.88, 0.78, 0.38),
         "quotes": [
-            ("Nobody is coming to save you.", "Get up and build your empire.", "DAILY DISCIPLINE CODE"),
-            ("Discipline is choosing what you want most", "over what you want right now.", "THE 1% MINDSET"),
-            ("They laugh at you today.", "They will ask how you did it tomorrow.", "THE GRIND DOCTRINE"),
-            ("Pain is temporary.", "Quitting lasts forever.", "RELENTLESS FOCUS")
+            ("Nobody is coming to save you.", "Build your empire in silence.", "THE DISCIPLINE CODE"),
+            ("Discipline is choosing what you want most", "over what you want right now.", "THE ONE PERCENT DOCTRINE"),
+            ("They judge your journey today.", "They will study your execution tomorrow.", "RELENTLESS FOCUS"),
+            ("Pain is temporary.", "Giving up echoes forever.", "THE OBSESSION MATRIX")
         ],
-        "banner_hook": "WAKE UP TO REALITY ⚡",
+        "banner_hook": "WAKE UP TO REALITY",
         "sub_hook": "STOP WASTING YOUR POTENTIAL",
-        "outro_brand": "⚡ UNHINGED MOTIVATION",
-        "outro_cta": "🔥 FOLLOW FOR DAILY DISCIPLINE",
-        "outro_sub": "DOUBLE TAP IF YOU CLAIM THIS 👇",
-        "hashtags": "#Motivation #Discipline #Sigma #Mindset #SelfImprovement #Hustle #Success #Reels"
+        "outro_brand": "DISCIPLINE ARCHIVE",
+        "outro_cta": "Part II Available In Bio",
+        "outro_sub": "Follow For Daily Mental Clarity",
+        "hashtags": "#Discipline #Mindset #SelfImprovement #Hustle #Focus #Philosophy #Shorts #Reels"
     },
     "heartbreak": {
         "id": "heartbreak",
-        "label": "Deep & Heartbreak",
-        "icon": "🥀",
-        "badge": "🥀 DEEP REALITY • HEALING",
-        "border_rgb": (0.35, 0.85, 0.98),
+        "label": "Melancholy & Reflection",
+        "badge": "MIDNIGHT REFLECTION",
+        "border_rgb": (0.45, 0.72, 0.95),
         "quotes": [
-            ("Sometimes the person you took a bullet for", "ends up behind the trigger.", "THE SILENT REALITY"),
-            ("We ignore the red flags", "because we want to believe the illusion.", "HEALING CHAPTERS"),
-            ("Healing hurts ten times more", "than the wound itself.", "UNSAID WORDS"),
-            ("Silence is the loudest cry", "of someone who stopped trying.", "LOST CONNECTIONS")
+            ("Sometimes the person you protected", "becomes the lesson you needed.", "UNSAID TRUTHS"),
+            ("We ignore the clearest signs", "because we fall in love with the illusion.", "SILENT OBSERVATION"),
+            ("Healing demands you confront", "the silence you spent years avoiding.", "HEALING ARCHIVES"),
+            ("The loudest absence", "is someone who stopped trying.", "LOST SIGNALS")
         ],
-        "banner_hook": "THE SADDEST PART IS 🥀",
-        "sub_hook": "NOBODY WARNED US ABOUT THIS",
-        "outro_brand": "🥀 MIDNIGHT THOUGHTS",
-        "outro_cta": "💔 DID YOU FEEL THIS?",
-        "outro_sub": "TAG SOMEONE ON YOUR MIND 👇",
-        "hashtags": "#Heartbreak #DeepThoughts #SadQuote #Healing #MidnightThoughts #Emotional #Reels"
+        "banner_hook": "THE SILENT REALITY",
+        "sub_hook": "WHAT NOBODY TALKS ABOUT",
+        "outro_brand": "MIDNIGHT ESSAYS",
+        "outro_cta": "Did This Resonate?",
+        "outro_sub": "Save To Revisit Tonight",
+        "hashtags": "#DeepThoughts #Reflection #Healing #MidnightThoughts #Emotional #Perspective #Reels"
     },
     "mindblown": {
         "id": "mindblown",
-        "label": "Mind-Blown & Dark Psychology",
-        "icon": "👁️",
-        "badge": "👁️ DARK PSYCHOLOGY • SECRETS",
-        "border_rgb": (0.75, 0.35, 1.0),
+        "label": "Psychology & Perception",
+        "badge": "PERCEPTION INDEX",
+        "border_rgb": (0.72, 0.45, 0.95),
         "quotes": [
-            ("Pay close attention to those", "who don’t clap when you win.", "HUMAN NATURE ARCHIVE"),
-            ("If they talk behind your back,", "it means you are 2 steps ahead.", "DARK LAWS OF POWER"),
-            ("The hardest truth to accept is:", "not everyone has your heart.", "OBSERVATION MATRIX"),
-            ("Never reveal your moves", "before you make the strike.", "CHESS NOT CHECKERS")
+            ("Observe carefully those", "who stay silent when you win.", "HUMAN NATURE LAWS"),
+            ("When they talk behind your back,", "it confirms you are miles ahead.", "POWER DYNAMICS"),
+            ("The hardest truth to accept:", "not everyone sees the world with your heart.", "OBSERVER LOG"),
+            ("Never broadcast your intentions", "before executing the strategy.", "STRATEGIC MASTERY")
         ],
-        "banner_hook": "DARK PSYCHOLOGY FACT 👁️",
-        "sub_hook": "ONCE YOU SEE IT, YOU CANNOT UNSEE",
-        "outro_brand": "👁️ PSYCHOLOGY VAULT",
-        "outro_cta": "🤯 DID YOU NOTICE THIS?",
-        "outro_sub": "SHARE BEFORE THEY DELETE THIS 👇",
-        "hashtags": "#DarkPsychology #MindBlown #PsychologyFacts #HumanBehavior #Mystery #Shorts"
+        "banner_hook": "PSYCHOLOGICAL REALITY",
+        "sub_hook": "ONCE OBSERVED IT CANNOT BE UNSEEN",
+        "outro_brand": "PSYCHOLOGY VAULT",
+        "outro_cta": "Notice The Subconscious Pattern",
+        "outro_sub": "Share With A Keen Observer",
+        "hashtags": "#DarkPsychology #HumanBehavior #PsychologyFacts #Mindset #PowerDynamics #Shorts"
     },
     "humor": {
         "id": "humor",
-        "label": "Humor & Relatable Sarcasm",
-        "icon": "💀",
-        "badge": "💀 UNHINGED • TOO REAL",
-        "border_rgb": (1.0, 0.92, 0.15),
+        "label": "Satire & Realism",
+        "badge": "UNFILTERED SATIRE",
+        "border_rgb": (0.95, 0.85, 0.30),
         "quotes": [
-            ("I am not lazy.", "I am on energy-saving mode.", "RELATABLE CHRONICLES"),
-            ("My patience is thinner", "than a single-ply wet tissue.", "EVERYDAY CHAOS"),
-            ("Common sense is like deodorant.", "Those who need it never use it.", "SARCASTIC TRUTHS"),
-            ("Living life one", "‘it is what it is’ at a time.", "SURVIVAL GUIDE")
+            ("Common sense is rare.", "Those who need it never seek it.", "REALITY CHRONICLES"),
+            ("I am conserving energy", "for battles worth fighting.", "UNFILTERED LOG"),
+            ("Patience is an art form", "rarely mastered in chaos.", "MODERN DILEMMAS"),
+            ("Moving forward one day at a time", "without unnecessary drama.", "SURVIVAL HANDBOOK")
         ],
-        "banner_hook": "BRO REALLY THOUGHT 😭💀",
-        "sub_hook": "CONFIDENCE MET REALITY IN 4K",
-        "outro_brand": "💀 UNHINGED MEMES",
-        "outro_cta": "😭 TAG A HOMIE WHO DOES THIS",
-        "outro_sub": "COMMENT YOUR VERDICT 👇",
-        "hashtags": "#Relatable #Humor #Memes #Sarcasm #FunnyShorts #Comedy #ViralReels"
+        "banner_hook": "THE UNEXPECTED TURN",
+        "sub_hook": "WHEN CONFIDENCE MEETS REALITY",
+        "outro_brand": "UNFILTERED ARCHIVE",
+        "outro_cta": "Watch The Full Moment",
+        "outro_sub": "Follow For Daily Unfiltered Edits",
+        "hashtags": "#Relatable #Satire #Irony #Comedy #Unfiltered #DailyLaughs #Shorts"
     },
     "wholesome": {
         "id": "wholesome",
-        "label": "Wholesome & Life Lessons",
-        "icon": "✨",
-        "badge": "✨ PURE SOUL • LESSONS",
-        "border_rgb": (0.15, 0.95, 0.55),
+        "label": "Wisdom & Philosophy",
+        "badge": "PHILOSOPHY ARCHIVE",
+        "border_rgb": (0.35, 0.85, 0.60),
         "quotes": [
-            ("Treat people like you want", "your soul to be remembered.", "ANCIENT WISDOM"),
-            ("A single moment of kindness", "can rewrite someone’s entire life.", "HUMAN CONNECTION"),
-            ("Be the person you needed", "when you were hurting the most.", "GENTLE REMINDERS"),
-            ("Inner peace is the ultimate luxury", "in an exhausted world.", "MINDFUL SOUL")
+            ("Treat others the way", "you want your legacy remembered.", "ANCIENT WISDOM"),
+            ("A single moment of patience", "prevents a lifetime of regret.", "STOIC PRINCIPLES"),
+            ("Become the sanctuary", "you needed during the storm.", "GENTLE LESSONS"),
+            ("Inner peace remains the ultimate luxury", "in a noisy world.", "MINDFUL PERSPECTIVE")
         ],
-        "banner_hook": "FAITH IN HUMANITY RESTORED ✨",
-        "sub_hook": "THIS WILL CHANGE YOUR PERSPECTIVE",
-        "outro_brand": "✨ WHOLESOME WISDOM",
-        "outro_cta": "🤍 SHARE WITH SOMEONE YOU LOVE",
-        "outro_sub": "SPREAD KINDNESS TODAY 👇",
-        "hashtags": "#Wholesome #Inspiration #LifeLessons #Kindness #Humanity #Wisdom #Reels"
+        "banner_hook": "A PERSPECTIVE SHIFT",
+        "sub_hook": "LESSONS THAT STAND THE TEST OF TIME",
+        "outro_brand": "WISDOM SERIES",
+        "outro_cta": "Reflect On This Today",
+        "outro_sub": "Pass This Insight Forward",
+        "hashtags": "#Stoicism #Philosophy #LifeLessons #Wisdom #PersonalGrowth #Perspective #Reels"
     },
     "confrontation": {
         "id": "confrontation",
-        "label": "Drama & Unfiltered Confrontation",
-        "icon": "🔥",
-        "badge": "🔥 UNCENSORED • RAW TAKE",
-        "border_rgb": (1.0, 0.25, 0.25),
+        "label": "Tension & Raw Debate",
+        "badge": "RAW DIALOGUE",
+        "border_rgb": (0.95, 0.35, 0.35),
         "quotes": [
-            ("The truth doesn’t care", "about your sensitive feelings.", "RAW REALITY"),
-            ("A lion never loses sleep", "over the opinions of sheep.", "ALPHA CODE"),
-            ("You cannot have a debate with someone", "who believes their own lies.", "THE UNCENSORED MIC"),
-            ("Respect is earned in drops,", "and lost in buckets.", "HARD BOUNDARIES")
+            ("Truth does not seek validation", "from popular opinion.", "RAW DIALOGUE"),
+            ("Conviction without evidence", "is merely stubborn noise.", "THE CRITICAL MIC"),
+            ("Respect is built over decades", "and dismantled in seconds.", "HARD BOUNDARIES"),
+            ("Never confuse volume", "with the strength of an argument.", "UNEDITED TAKE")
         ],
-        "banner_hook": "HE SAID WHAT EVERYONE WAS THINKING 🔥",
-        "sub_hook": "NO FILTER • 100% UNAPOLOGETIC",
-        "outro_brand": "🔥 UNCENSORED PODCAST",
-        "outro_cta": "🥊 W OR L TAKE?",
-        "outro_sub": "DROP YOUR HONEST OPINION 👇",
-        "hashtags": "#PodcastDebate #Uncensored #HardTruths #RawTake #HeatedDebate #ReelsViral"
+        "banner_hook": "THE UNFILTERED TRUTH",
+        "sub_hook": "WHAT MOST PEOPLE HESITATE TO ADMIT",
+        "outro_brand": "DEBATE VAULT",
+        "outro_cta": "Where Do You Stand?",
+        "outro_sub": "Explore The Full Dialogue Below",
+        "hashtags": "#Debate #Unfiltered #PodcastClip #HardTruths #Discussion #Perspectives #Shorts"
     }
 }
 
@@ -204,24 +198,22 @@ def create_clipping_job(
     t.start()
     return job_id
 
-def _create_dynamic_overlay(banner_title: str, subtitle: str, badge_text: str, has_watermark: bool = False) -> str:
+def _create_dynamic_overlay(banner_title: str, subtitle: str, badge_text: str = "", has_watermark: bool = False) -> str:
     overlay_path = f"/tmp/overlay_{uuid.uuid4().hex[:8]}.png"
-    # Clean text of quotes and special characters for JXA safety
-    clean_banner = banner_title.replace('"', '').replace("'", "")[:28]
-    clean_sub = subtitle.replace('"', '').replace("'", "")[:38]
-    clean_badge = badge_text.replace('"', '').replace("'", "")[:4]
+    clean_banner = banner_title.replace('"', '').replace("'", "")[:32].upper()
+    clean_sub = subtitle.replace('"', '').replace("'", "")[:45].upper()
 
     wm_code = """
-    var wmRect = $.NSMakeRect(720, 1835, 310, 52);
+    var wmRect = $.NSMakeRect(720, 1820, 310, 46);
     var wmPath = $.NSBezierPath.bezierPathWithRoundedRectXRadiusYRadius(wmRect, 14, 14);
     var wmBg = $.NSColor.colorWithRedGreenBlueAlpha(0.04, 0.04, 0.08, 0.85);
     wmBg.setFill;
     wmPath.fill;
-    var wmBorder = $.NSColor.colorWithRedGreenBlueAlpha(0.65, 0.25, 0.98, 0.6);
+    var wmBorder = $.NSColor.colorWithRedGreenBlueAlpha(1.0, 1.0, 1.0, 0.15);
     wmBorder.setStroke;
-    wmPath.setLineWidth(1.5);
+    wmPath.setLineWidth(1.2);
     wmPath.stroke;
-    drawOutlinedText("✂️ UnhingedClip.com", "Impact", 28, white, black, 2.5, 740, 1847, false);
+    drawText("UnhingedClip.com", "HelveticaNeue-Medium", 18, silver, 1834, false, 1.0);
     """ if has_watermark else ""
 
     jxa_script = f'''
@@ -230,36 +222,41 @@ def _create_dynamic_overlay(banner_title: str, subtitle: str, badge_text: str, h
     var image = $.NSImage.alloc.initWithSize(size);
     image.lockFocus;
 
-    function drawOutlinedText(text, fontName, fontSize, fillColor, strokeColor, strokeWidth, x, y, isCentered) {{
+    // Top Header Banner Capsule Pill (Cinematic Frosted Dark Glass)
+    var pillRect = $.NSMakeRect(90, 1660, 900, 145);
+    var pillPath = $.NSBezierPath.bezierPathWithRoundedRectXRadiusYRadius(pillRect, 22, 22);
+    var pillBg = $.NSColor.colorWithRedGreenBlueAlpha(0.04, 0.04, 0.07, 0.86);
+    pillBg.setFill;
+    pillPath.fill;
+
+    var pillBorder = $.NSColor.colorWithRedGreenBlueAlpha(1.0, 1.0, 1.0, 0.16);
+    pillBorder.setStroke;
+    pillPath.setLineWidth(1.5);
+    pillPath.stroke;
+
+    function drawText(text, fontName, fontSize, color, y, isCentered, kern) {{
         var str = $.NSString.stringWithString(text);
         var font = $.NSFont.fontWithNameSize(fontName, fontSize) || $.NSFont.boldSystemFontOfSize(fontSize);
-        
         var dict = $.NSMutableDictionary.alloc.init;
         dict.setObjectForKey(font, $.NSFontAttributeName);
-        dict.setObjectForKey(fillColor, $.NSForegroundColorAttributeName);
-        dict.setObjectForKey(strokeColor, $.NSStrokeColorAttributeName);
-        dict.setObjectForKey($.NSNumber.numberWithFloat(-Math.abs(strokeWidth)), $.NSStrokeWidthAttributeName);
-        
+        dict.setObjectForKey(color, $.NSForegroundColorAttributeName);
+        if (kern && kern > 0) {{
+            dict.setObjectForKey($.NSNumber.numberWithFloat(kern), $.NSKernAttributeName);
+        }}
         var textSize = str.sizeWithAttributes(dict);
-        var drawX = isCentered ? (1080 - textSize.width) / 2 : x;
-        var drawY = y;
-        
-        str.drawAtPointWithAttributes($.NSMakePoint(drawX, drawY), dict);
+        var x = isCentered ? (1080 - textSize.width) / 2 : 120;
+        str.drawAtPointWithAttributes($.NSMakePoint(x, y), dict);
     }}
 
-    var yellow = $.NSColor.colorWithRedGreenBlueAlpha(1.0, 0.84, 0.0, 1.0);
-    var white = $.NSColor.colorWithRedGreenBlueAlpha(1.0, 1.0, 1.0, 1.0);
-    var black = $.NSColor.colorWithRedGreenBlueAlpha(0.0, 0.0, 0.0, 0.95);
-    var green = $.NSColor.colorWithRedGreenBlueAlpha(0.0, 0.95, 0.25, 1.0);
+    var white = $.NSColor.colorWithRedGreenBlueAlpha(1.0, 1.0, 1.0, 0.98);
+    var silver = $.NSColor.colorWithRedGreenBlueAlpha(0.72, 0.75, 0.82, 0.95);
 
-    drawOutlinedText("{clean_banner}", "Impact", 68, yellow, black, 5.0, 0, 1770, true);
-    drawOutlinedText("{clean_sub}", "Impact", 46, white, black, 4.5, 0, 1695, true);
-    drawOutlinedText("{clean_badge}", "Impact", 74, green, black, 5.0, 55, 990, false);
+    drawText("{clean_banner}", "HelveticaNeue-Bold", 40, white, 1735, true, 0.5);
+    drawText("{clean_sub}", "HelveticaNeue-Medium", 20, silver, 1690, true, 1.5);
 
     {wm_code}
 
     image.unlockFocus;
-
     var tiffData = image.TIFFRepresentation;
     var bitmap = $.NSBitmapImageRep.imageRepsWithData(tiffData).objectAtIndex(0);
     var pngData = bitmap.representationUsingTypeProperties($.NSBitmapImageFileTypePNG, $.NSDictionary.dictionary);
@@ -275,14 +272,14 @@ def _create_emotion_quote_overlay(emotion: str = "motivation", custom_quote: tup
     if custom_quote and len(custom_quote) >= 2:
         l1 = str(custom_quote[0])
         l2 = str(custom_quote[1])
-        author = str(custom_quote[2]) if len(custom_quote) > 2 else "DAILY WISDOM"
+        author = str(custom_quote[2]) if len(custom_quote) > 2 else "PHILOSOPHY INDEX"
     else:
         q = preset["quotes"][0]
         l1, l2, author = q
 
-    clean_l1 = l1.replace('"', '').replace("'", "")[:45]
-    clean_l2 = l2.replace('"', '').replace("'", "")[:45]
-    clean_author = author.replace('"', '').replace("'", "")[:30]
+    clean_l1 = l1.replace('"', '').replace("'", "")[:48]
+    clean_l2 = l2.replace('"', '').replace("'", "")[:48]
+    clean_author = author.replace('"', '').replace("'", "")[:36].upper()
     badge_text = preset["badge"]
     r, g, b = preset["border_rgb"]
 
@@ -292,26 +289,27 @@ def _create_emotion_quote_overlay(emotion: str = "motivation", custom_quote: tup
     var image = $.NSImage.alloc.initWithSize(size);
     image.lockFocus;
 
-    var cardRect = $.NSMakeRect(90, 780, 900, 360);
-    var cardPath = $.NSBezierPath.bezierPathWithRoundedRectXRadiusYRadius(cardRect, 32, 32);
-    var bgColor = $.NSColor.colorWithRedGreenBlueAlpha(0.04, 0.04, 0.08, 0.88);
+    // Card Container (Frosted Obsidian Pill)
+    var cardRect = $.NSMakeRect(90, 770, 900, 380);
+    var cardPath = $.NSBezierPath.bezierPathWithRoundedRectXRadiusYRadius(cardRect, 28, 28);
+    var bgColor = $.NSColor.colorWithRedGreenBlueAlpha(0.04, 0.04, 0.07, 0.88);
     bgColor.setFill;
     cardPath.fill;
 
-    var borderColor = $.NSColor.colorWithRedGreenBlueAlpha({r}, {g}, {b}, 0.85);
+    // Subtle Rim Border with gentle theme tint
+    var borderColor = $.NSColor.colorWithRedGreenBlueAlpha({r}, {g}, {b}, 0.55);
     borderColor.setStroke;
-    cardPath.setLineWidth(3.0);
+    cardPath.setLineWidth(1.8);
     cardPath.stroke;
 
-    function drawText(text, fontName, fontSize, color, strokeColor, strokeWidth, y, isCentered) {{
+    function drawText(text, fontName, fontSize, color, y, isCentered, kern) {{
         var str = $.NSString.stringWithString(text);
         var font = $.NSFont.fontWithNameSize(fontName, fontSize) || $.NSFont.boldSystemFontOfSize(fontSize);
         var dict = $.NSMutableDictionary.alloc.init;
         dict.setObjectForKey(font, $.NSFontAttributeName);
         dict.setObjectForKey(color, $.NSForegroundColorAttributeName);
-        if (strokeColor && strokeWidth > 0) {{
-            dict.setObjectForKey(strokeColor, $.NSStrokeColorAttributeName);
-            dict.setObjectForKey($.NSNumber.numberWithFloat(-Math.abs(strokeWidth)), $.NSStrokeWidthAttributeName);
+        if (kern && kern > 0) {{
+            dict.setObjectForKey($.NSNumber.numberWithFloat(kern), $.NSKernAttributeName);
         }}
         var textSize = str.sizeWithAttributes(dict);
         var x = isCentered ? (1080 - textSize.width) / 2 : 140;
@@ -319,20 +317,23 @@ def _create_emotion_quote_overlay(emotion: str = "motivation", custom_quote: tup
     }}
 
     var themeColor = $.NSColor.colorWithRedGreenBlueAlpha({r}, {g}, {b}, 1.0);
-    var white = $.NSColor.colorWithRedGreenBlueAlpha(1.0, 1.0, 1.0, 1.0);
-    var gray = $.NSColor.colorWithRedGreenBlueAlpha(0.7, 0.7, 0.8, 1.0);
-    var black = $.NSColor.colorWithRedGreenBlueAlpha(0.0, 0.0, 0.0, 0.95);
+    var white = $.NSColor.colorWithRedGreenBlueAlpha(0.98, 0.98, 1.0, 1.0);
+    var silver = $.NSColor.colorWithRedGreenBlueAlpha(0.65, 0.68, 0.76, 0.90);
 
-    var badgeRect = $.NSMakeRect(340, 1070, 400, 44);
-    var badgePath = $.NSBezierPath.bezierPathWithRoundedRectXRadiusYRadius(badgeRect, 22, 22);
-    var badgeBg = $.NSColor.colorWithRedGreenBlueAlpha({r}, {g}, {b}, 0.18);
+    // Top Badge Pill
+    var badgeRect = $.NSMakeRect(330, 1070, 420, 40);
+    var badgePath = $.NSBezierPath.bezierPathWithRoundedRectXRadiusYRadius(badgeRect, 20, 20);
+    var badgeBg = $.NSColor.colorWithRedGreenBlueAlpha({r}, {g}, {b}, 0.12);
     badgeBg.setFill;
     badgePath.fill;
-    drawText("{badge_text}", "HelveticaNeue-Bold", 19, themeColor, null, 0, 1083, true);
+    drawText("{badge_text}", "HelveticaNeue-Bold", 16, themeColor, 1082, true, 2.0);
 
-    drawText("“{clean_l1}", "Georgia-Italic", 42, white, black, 2.5, 980, true);
-    drawText("{clean_l2}”", "Georgia-BoldItalic", 44, themeColor, black, 3.0, 908, true);
-    drawText("— {clean_author}", "HelveticaNeue-Medium", 19, gray, null, 0, 830, true);
+    // Quote Body (Editorial Serif)
+    drawText('“{clean_l1}', "Georgia-Italic", 42, white, 990, true, 0);
+    drawText('{clean_l2}”', "Georgia-BoldItalic", 44, white, 920, true, 0);
+
+    // Source Citation
+    drawText('— {clean_author}', "HelveticaNeue-Medium", 18, silver, 840, true, 2.5);
 
     image.unlockFocus;
     var tiffData = image.TIFFRepresentation;
@@ -345,9 +346,9 @@ def _create_emotion_quote_overlay(emotion: str = "motivation", custom_quote: tup
 
 def _create_outro_overlay(brand_text: str, cta_text: str, sub_text: str) -> str:
     overlay_path = f"/tmp/outro_{uuid.uuid4().hex[:8]}.png"
-    clean_brand = brand_text.replace('"', '').replace("'", "")[:25]
-    clean_cta = cta_text.replace('"', '').replace("'", "")[:30]
-    clean_sub = sub_text.replace('"', '').replace("'", "")[:35]
+    clean_brand = brand_text.replace('"', '').replace("'", "")[:32].upper()
+    clean_cta = cta_text.replace('"', '').replace("'", "")[:40]
+    clean_sub = sub_text.replace('"', '').replace("'", "")[:45]
 
     jxa_script = f'''
     ObjC.import("AppKit");
@@ -355,43 +356,40 @@ def _create_outro_overlay(brand_text: str, cta_text: str, sub_text: str) -> str:
     var image = $.NSImage.alloc.initWithSize(size);
     image.lockFocus;
 
-    function drawOutlinedText(text, fontName, fontSize, fillColor, strokeColor, strokeWidth, x, y, isCentered) {{
-        var str = $.NSString.stringWithString(text);
-        var font = $.NSFont.fontWithNameSize(fontName, fontSize) || $.NSFont.boldSystemFontOfSize(fontSize);
-        
-        var dict = $.NSMutableDictionary.alloc.init;
-        dict.setObjectForKey(font, $.NSFontAttributeName);
-        dict.setObjectForKey(fillColor, $.NSForegroundColorAttributeName);
-        dict.setObjectForKey(strokeColor, $.NSStrokeColorAttributeName);
-        dict.setObjectForKey($.NSNumber.numberWithFloat(-Math.abs(strokeWidth)), $.NSStrokeWidthAttributeName);
-        
-        var textSize = str.sizeWithAttributes(dict);
-        var drawX = isCentered ? (1080 - textSize.width) / 2 : x;
-        str.drawAtPointWithAttributes($.NSMakePoint(drawX, y), dict);
-    }}
-
-    var bgRect = $.NSMakeRect(90, 180, 900, 220);
-    var bgPath = $.NSBezierPath.bezierPathWithRoundedRectXRadiusYRadius(bgRect, 28, 28);
-    var bgColor = $.NSColor.colorWithRedGreenBlueAlpha(0.06, 0.06, 0.10, 0.92);
+    var bgRect = $.NSMakeRect(90, 180, 900, 210);
+    var bgPath = $.NSBezierPath.bezierPathWithRoundedRectXRadiusYRadius(bgRect, 24, 24);
+    var bgColor = $.NSColor.colorWithRedGreenBlueAlpha(0.04, 0.04, 0.07, 0.88);
     bgColor.setFill;
     bgPath.fill;
 
-    var strokeColor = $.NSColor.colorWithRedGreenBlueAlpha(0.65, 0.25, 0.98, 0.95);
+    var strokeColor = $.NSColor.colorWithRedGreenBlueAlpha(1.0, 1.0, 1.0, 0.16);
     strokeColor.setStroke;
-    bgPath.setLineWidth(4.0);
+    bgPath.setLineWidth(1.5);
     bgPath.stroke;
 
-    var yellow = $.NSColor.colorWithRedGreenBlueAlpha(1.0, 0.85, 0.05, 1.0);
-    var white = $.NSColor.colorWithRedGreenBlueAlpha(1.0, 1.0, 1.0, 1.0);
-    var cyan = $.NSColor.colorWithRedGreenBlueAlpha(0.0, 0.92, 0.95, 1.0);
-    var black = $.NSColor.colorWithRedGreenBlueAlpha(0.0, 0.0, 0.0, 0.95);
+    function drawText(text, fontName, fontSize, color, y, isCentered, kern) {{
+        var str = $.NSString.stringWithString(text);
+        var font = $.NSFont.fontWithNameSize(fontName, fontSize) || $.NSFont.boldSystemFontOfSize(fontSize);
+        var dict = $.NSMutableDictionary.alloc.init;
+        dict.setObjectForKey(font, $.NSFontAttributeName);
+        dict.setObjectForKey(color, $.NSForegroundColorAttributeName);
+        if (kern && kern > 0) {{
+            dict.setObjectForKey($.NSNumber.numberWithFloat(kern), $.NSKernAttributeName);
+        }}
+        var textSize = str.sizeWithAttributes(dict);
+        var x = isCentered ? (1080 - textSize.width) / 2 : 120;
+        str.drawAtPointWithAttributes($.NSMakePoint(x, y), dict);
+    }}
 
-    drawOutlinedText("{clean_brand}", "Impact", 36, cyan, black, 3.5, 0, 340, true);
-    drawOutlinedText("{clean_cta}", "Impact", 58, yellow, black, 4.5, 0, 265, true);
-    drawOutlinedText("{clean_sub}", "Impact", 42, white, black, 4.0, 0, 205, true);
+    var white = $.NSColor.colorWithRedGreenBlueAlpha(0.98, 0.98, 1.0, 1.0);
+    var silver = $.NSColor.colorWithRedGreenBlueAlpha(0.72, 0.75, 0.82, 0.95);
+    var champagne = $.NSColor.colorWithRedGreenBlueAlpha(0.90, 0.80, 0.42, 1.0);
+
+    drawText("{clean_brand}", "HelveticaNeue-Bold", 20, champagne, 335, true, 2.5);
+    drawText("{clean_cta}", "Georgia-BoldItalic", 38, white, 275, true, 0);
+    drawText("{clean_sub}", "HelveticaNeue-Medium", 20, silver, 220, true, 1.0);
 
     image.unlockFocus;
-
     var tiffData = image.TIFFRepresentation;
     var bitmap = $.NSBitmapImageRep.imageRepsWithData(tiffData).objectAtIndex(0);
     var pngData = bitmap.representationUsingTypeProperties($.NSBitmapImageFileTypePNG, $.NSDictionary.dictionary);
@@ -421,187 +419,187 @@ def generate_viral_suggestions(title: str, workflow: str = "series"):
         suggestions.append({
             "id": "sug_1",
             "category": "Curiosity Gap",
-            "badge": "Money Truth",
-            "hook_title": "HOW HE ACTUALLY MAKES MILLIONS 🤯",
-            "subtitle": "THE UNTOLD CASH BREAKDOWN",
-            "caption": "Most people think he got lucky, but wait until you see where the revenue actually comes from 💀 Would you do this for a living? Drop your thoughts 👇",
-            "hashtags": "#HowIMakeMoney #WealthSecrets #Hustle #Entrepreneur #MoneyMindset #ViralShorts",
+            "badge": "Revenue Breakdown",
+            "hook_title": "HOW REVENUE ACTUALLY WORKS",
+            "subtitle": "THE UNTOLD FINANCIAL BLUEPRINT",
+            "caption": "Most people assume luck is the primary factor, but the actual revenue architecture tells a completely different story. Would you pursue this model? Analyze the breakdown below.",
+            "hashtags": "#BusinessStrategy #CreatorEconomy #FinancialModels #Entrepreneurship #MarketInsights",
             "virality_score": 99,
             "style": "cyan"
         })
         suggestions.append({
             "id": "sug_2",
-            "category": "Trend Debate",
-            "badge": "Cash Giveaway",
-            "hook_title": "HANDING STRANGERS STACKS OF CASH 💀",
-            "subtitle": "LOOK AT HER REACTION IN 4K",
-            "caption": "Imagine walking through a lobby and someone just hands you a brick of cash 😭 What is the first thing you are buying? Tell me below! 👇",
-            "hashtags": "#CashGiveaway #DavidDobrik #ViralMoment #InstantKarma #Reels",
+            "category": "Social Experiment",
+            "badge": "Direct Exchange",
+            "hook_title": "AN UNEXPECTED ENCOUNTER",
+            "subtitle": "OBSERVE THE GENUINE REACTION",
+            "caption": "An unexpected interaction in public spaces tests instinct and character. Notice the exact shift in body language when reality sets in. Share your perspective.",
+            "hashtags": "#HumanBehavior #SocialExperiment #PublicInteractions #Observations #Reels",
             "virality_score": 98,
             "style": "yellow"
         })
     elif is_comparison:
         suggestions.append({
             "id": "sug_1",
-            "category": "Evolution Debate",
+            "category": "Evolution Analysis",
             "badge": "2013 vs 2026",
-            "hook_title": "2013 VS 2026: SPOT THE DIFFERENCE 💀",
-            "subtitle": "13 YEARS OF GAMING EVOLUTION",
-            "caption": "Rockstar waited 12 whole years just to give us this car lock animation 💀 Would you use the Slim Jim or smash the window? Drop your choice below 👇",
-            "hashtags": "#GTA6 #GTA5vsGTA6 #Gaming #RockstarGames #Comparison #ViralShorts #UnhingedGamer",
+            "hook_title": "2013 VS 2026: SPOT THE DIFFERENCE",
+            "subtitle": "13 YEARS OF ARCHITECTURAL EVOLUTION",
+            "caption": "More than a decade of engine refinement revealed in a single vehicle entry animation. Notice the physics and vehicle weight distribution. Which execution stands out?",
+            "hashtags": "#NextGenTech #GameDevelopment #PhysicsEngine #EvolutionStudy #Comparison",
             "virality_score": 99,
             "style": "cyan"
         })
         suggestions.append({
             "id": "sug_2",
-            "category": "Evolution Debate",
-            "badge": "Physics Check",
-            "hook_title": "PHYSICS ENGINE IS ACTUALLY ILLEGAL 🤯",
-            "subtitle": "LOOK AT THE SUSPENSION DETAILS",
-            "caption": "Notice how the car frame reacts to the impact... if this is what Day 1 looks like, our PCs are cooked 💀 W or L physics?",
-            "hashtags": "#NextGenGaming #GTA6Physics #GamingCommunity #RTXOn #Reels",
+            "category": "Physics Breakdown",
+            "badge": "Engine Mechanics",
+            "hook_title": "PHYSICS ENGINE IN DEPTH",
+            "subtitle": "OBSERVE SUSPENSION AND CHASSIS FLEX",
+            "caption": "Study the vehicle suspension and body roll upon impact. The computational simulation at 60 frames per second represents a new benchmark for open-world physics.",
+            "hashtags": "#SimulationPhysics #TechnicalBreakdown #NextGenStandards #GameEngines #Reels",
             "virality_score": 98,
             "style": "yellow"
         })
     else:
         suggestions.append({
             "id": "sug_1",
-            "category": "Trend Debate",
-            "badge": "Community Vote",
-            "hook_title": f"DID {subject[:16]} COOK OR FAIL? 🔥",
-            "subtitle": "THE ULTIMATE COMMUNITY VOTE",
-            "caption": "Drop a 🔥 if you agree, or drop a 💀 if this is an L take. Replying to every single comment down below! 👇",
-            "hashtags": "#ViralDebate #TrendingReels #UnhingedClips #Shorts #ForYou",
+            "category": "Analysis",
+            "badge": "Critical Review",
+            "hook_title": f"AN IN-DEPTH LOOK AT {subject[:20]}",
+            "subtitle": "THE OBJECTIVE BREAKDOWN",
+            "caption": "A closer examination of the key moments and decisions that defined this sequence. Examine the evidence and share your conclusion below.",
+            "hashtags": "#InDepthAnalysis #ObjectiveReview #KeyMoments #Perspective #Shorts",
             "virality_score": 99,
             "style": "cyan"
         })
         suggestions.append({
             "id": "sug_2",
-            "category": "Trend Debate",
-            "badge": "Controversial",
-            "hook_title": "EVERYONE IS TALKING ABOUT THIS 💀",
-            "subtitle": subject[:25],
-            "caption": "People on TikTok are literally fighting over this right now 😭 Which side are you on? Tag a friend who needs to see this!",
-            "hashtags": "#ViralClips #TrendingNow #HotTake #ForYou #ReelsViral",
+            "category": "Discussion",
+            "badge": "Central Debate",
+            "hook_title": "THE SUBJECT DIVIDING OPINIONS",
+            "subtitle": subject[:30],
+            "caption": "Different perspectives bring out different conclusions on this subject. Review the sequence carefully and state your position in the discussion.",
+            "hashtags": "#DiscussionTopics #Perspectives #CriticalThinking #CommunityAnalysis",
             "virality_score": 97,
             "style": "yellow"
         })
 
-    # Category 2: Curiosity Gap & Mistakes / Secrets
+    # Category 2: Key Observations & Hidden Details
     if is_money:
         suggestions.append({
             "id": "sug_3",
-            "category": "Curiosity Gap",
-            "badge": "Secret Formula",
-            "hook_title": "THE 1 THING HE DID DIFFERENTLY 🤫",
-            "subtitle": "PAUSE AT 0:08 FOR PROOF",
-            "caption": "This one decision turned a regular channel into an absolute printing press 💀 Save this reel before the algorithm takes it down!",
-            "hashtags": "#BusinessSecrets #PassiveIncome #CreatorEconomy #MoneyMindset",
+            "category": "Strategic Insight",
+            "badge": "The Core Pivot",
+            "hook_title": "THE STRATEGIC TURNING POINT",
+            "subtitle": "WHERE THE TRAJECTORY CHANGED",
+            "caption": "A single calculated decision transformed this operation from standard to extraordinary. Analyze the fundamental methodology and save for future study.",
+            "hashtags": "#StrategicDecisions #HighGrowth #BusinessArchitecture #ExecutiveInsights",
             "virality_score": 98,
             "style": "pink"
         })
         suggestions.append({
             "id": "sug_4",
-            "category": "Curiosity Gap",
-            "badge": "Cash Stacks",
-            "hook_title": "HE REALLY DID THIS WITH CASH 😭",
-            "subtitle": "THE AUDACITY IS REAL",
-            "caption": "You won't believe what happened right after this moment... watch until the very end 💀 Did he make the right call?",
-            "hashtags": "#CashMoney #VlogMoments #WildStory #ShortsFeed",
+            "category": "Case Study",
+            "badge": "Execution",
+            "hook_title": "HIGH-STAKES EXECUTION",
+            "subtitle": "OBSERVE THE OUTCOME CAREFULLY",
+            "caption": "High stakes demand precise timing. Watch how events unfold immediately following this critical transition.",
+            "hashtags": "#CaseStudy #Execution #DecisiveMoments #AnalysisFeed",
             "virality_score": 97,
             "style": "green"
         })
         suggestions.append({
             "id": "sug_5",
-            "category": "Curiosity Gap",
-            "badge": "1% Wealth",
-            "hook_title": "ONLY 1% OF PEOPLE KNOW THIS TRICK 🔍",
-            "subtitle": "THE WEALTH PARADOX",
-            "caption": "When you understand how this works, money starts chasing you instead 🤯 Drop a 💰 if you are claiming this energy!",
-            "hashtags": "#WealthHacks #FinancialFreedom #SuccessMindset #DailyMotivation",
+            "category": "Mastery",
+            "badge": "System Insight",
+            "hook_title": "THE ONE PERCENT METHODOLOGY",
+            "subtitle": "SYSTEMIC ADVANTAGES EXPLAINED",
+            "caption": "Understanding how compound leverage operates shifts the dynamic from chasing outcomes to attracting them systematically.",
+            "hashtags": "#SystemThinking #LongTermValue #PrinciplesOfSuccess #Mastery",
             "virality_score": 96,
             "style": "cyan"
         })
     else:
         suggestions.append({
             "id": "sug_3",
-            "category": "Curiosity Gap",
-            "badge": "Crucial Warning",
-            "hook_title": "DO NOT MAKE THIS MISTAKE 🚫",
-            "subtitle": "PAY CLOSE ATTENTION",
-            "caption": "Whatever you do, DO NOT skip this part 💀 Save this reel so you don't forget when it matters most!",
-            "hashtags": "#ProTips #DidYouKnow #ViralAdvice #ShortsFeed",
+            "category": "Critical Warning",
+            "badge": "Key Caution",
+            "hook_title": "A CRITICAL MISSTEP TO AVOID",
+            "subtitle": "OBSERVE THE CHAIN REACTION",
+            "caption": "Small oversights often trigger disproportionate consequences. Review this exact sequence to understand how to prevent similar outcomes.",
+            "hashtags": "#PracticalInsights #AvoidMistakes #RiskManagement #KeyTakeaways",
             "virality_score": 98,
             "style": "pink"
         })
         suggestions.append({
             "id": "sug_4",
-            "category": "Curiosity Gap",
-            "badge": "Secret Exposed",
-            "hook_title": "THE ONE THING THEY HID FROM US 🛑",
-            "subtitle": "HIDDEN DETAILS REVEALED",
-            "caption": "Wait till the end to see the real reason... 😭 Did they make the right call? Tell me in the comments!",
-            "hashtags": "#SecretsExposed #HiddenTruth #DidYouKnow #ViralShorts",
+            "category": "Observation",
+            "badge": "Detail Exposed",
+            "hook_title": "THE HIDDEN RESTRICTION EXPOSED",
+            "subtitle": "BEHIND THE SCENES REALITY",
+            "caption": "Look beyond the obvious surface presentation to discover the underlying restriction governing this interaction.",
+            "hashtags": "#Investigation #UnderlyingTruths #DetailedAnalysis #Observations",
             "virality_score": 97,
             "style": "green"
         })
         suggestions.append({
             "id": "sug_5",
-            "category": "Curiosity Gap",
-            "badge": "1% Club",
-            "hook_title": "ONLY 1% OF PEOPLE NOTICED THIS 🔍",
-            "subtitle": "PAUSE AT 0:08 FOR PROOF",
-            "caption": "Zoom in on this exact frame... the attention to detail is genuinely terrifying 🤯 Did you catch it on the first watch?",
-            "hashtags": "#HiddenDetail #AttentionToDetail #EasterEgg #ViralReels",
+            "category": "Micro Detail",
+            "badge": "Frame Analysis",
+            "hook_title": "THE DETAIL MOST OBSERVERS MISSED",
+            "subtitle": "EXAMINE THE SECONDARY LAYER",
+            "caption": "Pause and examine the reflection and environmental continuity. The craftsmanship displayed here rewards thorough attention to detail.",
+            "hashtags": "#VisualFidelity #Craftsmanship #DetailedStudy #FilmStandard",
             "virality_score": 96,
             "style": "cyan"
         })
 
-    # Category 3: Streamer Chaos & Sarcastic Memes
+    # Category 3: Unfiltered Moments & Turning Points
     if is_speed_stream:
         suggestions.append({
             "id": "sug_6",
-            "category": "Streamer Chaos",
-            "badge": "Speed Rage",
-            "hook_title": "SPEED BROKE THE MATRIX AGAIN 😭💀",
-            "subtitle": "BRO IS FIGHTING AIR IN 4K",
-            "caption": "Speed genuinely lost his mind for 30 seconds straight 💀 W or L reaction? Tell me in the comments!",
-            "hashtags": "#IShowSpeed #SpeedClips #RageMoment #SpeedMemes #GTA6NPC",
+            "category": "Live Reaction",
+            "badge": "Peak Dynamic",
+            "hook_title": "THE UNEXPECTED CLIMAX",
+            "subtitle": "PURE REAL-TIME ENERGY",
+            "caption": "An unfiltered reaction that completely derailed the expected script. What was your initial reaction watching this unfold?",
+            "hashtags": "#LiveClips #UnfilteredMoments #RealTimeReaction #HighEnergy",
             "virality_score": 99,
             "style": "yellow"
         })
     else:
         suggestions.append({
             "id": "sug_6",
-            "category": "Sarcastic Meme",
-            "badge": "Bro Thought",
-            "hook_title": "BRO REALLY THOUGHT HE WAS HIM 😭",
-            "subtitle": "CONFIDENCE MET REALITY IN 4K",
-            "caption": "The confidence before the disaster was unmatched 💀 Why does this happen every single time? Double tap if you felt the second-hand pain!",
-            "hashtags": "#InstantKarma #BroThought #FailMoment #UnhingedClips #Memes",
+            "category": "Reality Check",
+            "badge": "Expectation vs Reality",
+            "hook_title": "WHEN CONFIDENCE MEETS REALITY",
+            "subtitle": "THE UNEXPECTED TURNING POINT",
+            "caption": "The transition between anticipation and immediate reality illustrates how quickly dynamics shift under real pressure.",
+            "hashtags": "#HumanNature #RealityCheck #DecisiveMoments #Observations",
             "virality_score": 98,
             "style": "yellow"
         })
 
     suggestions.append({
         "id": "sug_7",
-        "category": "Sarcastic Meme",
-        "badge": "Audacity Check",
-        "hook_title": "THE AUDACITY IS ACTUALLY ILLEGAL 💀",
-        "subtitle": "NO WAY THIS JUST HAPPENED",
-        "caption": "I watched this 10 times and I still cannot process the sheer audacity 😭 Tell me you wouldn't react the exact same way 👇",
-        "hashtags": "#Humor #ViralMoments #MemeCut #UnhingedGamer #ReelsViral",
+        "category": "Critical Moment",
+        "badge": "Tension Index",
+        "hook_title": "A BOLD AND UNFILTERED ACTION",
+        "subtitle": "NO HESITATION IN THE MOMENT",
+        "caption": "Watching this sequence multiple times highlights the absolute certainty required to execute at this speed.",
+        "hashtags": "#BoldDecisions #Tension #Unapologetic #Highlights",
         "virality_score": 97,
         "style": "pink"
     })
     suggestions.append({
         "id": "sug_8",
-        "category": "Sarcastic Meme",
-        "badge": "Instant Karma",
-        "hook_title": "INSTANT KARMA HIT IN 0.3 SECONDS ⚡💨",
-        "subtitle": "FATE WAS WAITING AROUND THE CORNER",
-        "caption": "When the universe says 'not today' 😭 Rate this moment from 1 to 10!",
-        "hashtags": "#InstantKarma #PlotTwist #FailArmy #Shorts",
+        "category": "Consequence",
+        "badge": "Immediate Impact",
+        "hook_title": "THE RAPID CHAIN OF CONSEQUENCE",
+        "subtitle": "CAUSE AND EFFECT IN REAL TIME",
+        "caption": "A masterclass in how quickly actions produce unavoidable consequences. Study the immediate reaction.",
+        "hashtags": "#CauseAndEffect #RealTimeImpact #Dynamics #Lessons",
         "virality_score": 96,
         "style": "green"
     })
@@ -609,82 +607,82 @@ def generate_viral_suggestions(title: str, workflow: str = "series"):
     # Category 4: Audience Retention & Infinite Replay Hooks
     suggestions.append({
         "id": "sug_9",
-        "category": "Retention Hook",
-        "badge": "Infinite Loop",
-        "hook_title": "REWATCH THIS IF YOU MISSED IT 🔁",
-        "subtitle": "THE LOOP IS WAY TOO CLEAN",
-        "caption": "You definitely missed the seamless audio transition on the first watch 💀 The loop is crazy. How many times did it replay for you?",
-        "hashtags": "#InfiniteLoop #SatisfyingVideo #ReplayValue #TrendingAudio",
+        "category": "Seamless Transition",
+        "badge": "Continuous Replay",
+        "hook_title": "NOTICE THE SEAMLESS TRANSITION",
+        "subtitle": "THE TIMING IS MATHEMATICAL",
+        "caption": "A perfectly timed audio and visual transition creates continuous engagement. How many replays did it take to spot the exact cut?",
+        "hashtags": "#VideoEditing #AudioContinuity #ProductionQuality #PrecisionCut",
         "virality_score": 99,
         "style": "cyan"
     })
     suggestions.append({
         "id": "sug_10",
-        "category": "Retention Hook",
-        "badge": "Wait For It",
-        "hook_title": "WAIT TILL THE VERY END 💀",
-        "subtitle": "IT GETS PROGRESSIVELY CRAZIER",
-        "caption": "Everything seemed completely normal for the first 5 seconds until chaos entered the chat 😭 Tag someone who needs to see this!",
-        "hashtags": "#WaitForIt #PlotTwist #ViralVideo #TrendingShorts",
+        "category": "Escalation",
+        "badge": "Progressive Build",
+        "hook_title": "STUDY THE FINAL MOMENTS",
+        "subtitle": "THE ESCALATION IS GRADUAL",
+        "caption": "The momentum builds systematically toward an unexpected culmination. What stood out to you most?",
+        "hashtags": "#MomentumBuilding #StoryStructure #Pacing #CinematicTiming",
         "virality_score": 97,
         "style": "yellow"
     })
 
-    # Category 5: High-Voltage Reaction
+    # Category 5: High-Voltage Reaction & Studio Quality
     suggestions.append({
         "id": "sug_11",
-        "category": "Reaction Shock",
-        "badge": "Speechless",
-        "hook_title": "MY JAW IS ON THE FLOOR RIGHT NOW 💀",
-        "subtitle": "UNFILTERED GENUINE SHOCK",
-        "caption": "I literally have zero words for this. Are you doing this or running the other direction? Drop your verdict below!",
-        "hashtags": "#Speechless #ShockingMoments #TrendingReels #ForYou",
+        "category": "High Stakes",
+        "badge": "Genuine Shock",
+        "hook_title": "A MOMENT OF COMPLETE STILLNESS",
+        "subtitle": "THE GRAVITY OF THE SITUATION",
+        "caption": "When words fall short, silent reactions convey far more than scripted commentary. An exceptional capture.",
+        "hashtags": "#CaptivatingMoments #SilentImpact #Storytelling #Expression",
         "virality_score": 98,
         "style": "pink"
     })
     suggestions.append({
         "id": "sug_12",
-        "category": "Reaction Shock",
-        "badge": "4K Quality",
-        "hook_title": "THIS CLIP IS ACTUALLY ILLEGAL 🤯",
-        "subtitle": "LOOK AT EVERY SINGLE DETAIL",
-        "caption": "Notice how smoothly this played out. If content looks like this, regular TV is officially dead 💀 Rate the quality (1-10)!",
-        "hashtags": "#UltraHD #Cinematic #MasteredQuality #ShortsFeed",
+        "category": "Cinematography",
+        "badge": "Studio Mastered",
+        "hook_title": "PRODUCTION FIDELITY IN FOCUS",
+        "subtitle": "OBSERVE THE LIGHTING AND COLOR",
+        "caption": "The balance of dynamic range and audio mastering establishes a new standard for modern short-form presentations.",
+        "hashtags": "#CinematicFidelity #ColorGrading #SoundDesign #StudioStandard",
         "virality_score": 96,
         "style": "green"
     })
 
-    # Category 6: Challenges & Community Questions
+    # Category 6: Community Dialogue & Perspective
     suggestions.append({
         "id": "sug_13",
-        "category": "Challenge",
-        "badge": "Community Test",
-        "hook_title": "TELL ME HONESTLY: WOULD YOU DO THIS? 🎯",
-        "subtitle": "MANDATORY OPINION POLL",
-        "caption": "If you were in this exact position, what is your move? Be 100% honest in the comments! 👇",
-        "hashtags": "#CommunityPoll #WhatWouldYouDo #GamerGoals #UnhingedClips",
+        "category": "Perspective",
+        "badge": "Inquiry",
+        "hook_title": "CONSIDER THIS EXACT SCENARIO",
+        "subtitle": "WHAT WOULD YOUR APPROACH BE",
+        "caption": "Placed in this precise set of circumstances, which strategy would you prioritize? Share your rational assessment.",
+        "hashtags": "#CriticalInquiry #DecisionMaking #Strategy #ThoughtExperiment",
         "virality_score": 97,
         "style": "cyan"
     })
     suggestions.append({
         "id": "sug_14",
-        "category": "Debate",
+        "category": "Evaluation",
         "badge": "Final Verdict",
-        "hook_title": "IS THIS LIVING UP TO THE HYPE? 🤔",
-        "subtitle": "FINAL COMMUNITY VERDICT",
-        "caption": "After all the talk and endless memes, this is where we are. Tell me honestly: is this a W or an L? 👇",
-        "hashtags": "#WorthTheHype #HonestReview #Discussion #ReelsFeed",
+        "hook_title": "DOES THIS MEET THE STANDARD",
+        "subtitle": "AN OBJECTIVE COMMUNITY VERDICT",
+        "caption": "Cutting through hype and public consensus to arrive at a balanced, technical evaluation. State your verdict.",
+        "hashtags": "#ObjectiveReview #StandardOfExcellence #CommunityConsensus #Debate",
         "virality_score": 99,
         "style": "yellow"
     })
     suggestions.append({
         "id": "sug_15",
-        "category": "Viral Poll",
-        "badge": "Option A vs B",
-        "hook_title": "WHICH ONE ARE YOU PICKING? 🅰️🅱️",
-        "subtitle": "DROP YOUR ANSWER IN COMMENTS",
-        "caption": "Option A: Play it safe. Option B: Absolute chaos 💀 Which side are you choosing? Replying to everyone!",
-        "hashtags": "#ChooseYourPath #ViralPoll #DebateTime #Shorts",
+        "category": "Comparative Choice",
+        "badge": "Strategic Option",
+        "hook_title": "WHICH PATH WOULD YOU CHOOSE",
+        "subtitle": "ANALYZE OPTION A VERSUS OPTION B",
+        "caption": "Option A prioritizes structural safety; Option B embraces calculated volatility. Which approach aligns with your philosophy?",
+        "hashtags": "#StrategicPaths #CalculatedRisk #PhilosophyInAction #Discussion",
         "virality_score": 99,
         "style": "pink"
     })
@@ -991,23 +989,23 @@ def _execute_clipping_pipeline(job_id: str):
         if job.get("custom_hook"):
             banner_title = job.get("custom_hook")
             subtitle = job.get("custom_sub", "")
-            badge = preset.get("icon", "⚡")
+            badge = ""
         elif is_money and emotion == "motivation":
-            banner_title = "MONEY EXPERIMENT" if "giveaway" in t_lower else "HOW I MAKE MONEY"
-            subtitle = "WATCH WHAT HAPPENS 💀"
-            badge = "💸"
+            banner_title = "CAPITAL & REVENUE ARCHITECTURE" if "giveaway" in t_lower else "HOW REVENUE ACTUALLY WORKS"
+            subtitle = "AN OBJECTIVE BREAKDOWN"
+            badge = ""
         else:
-            banner_title = preset.get("banner_hook", "VIRAL MOMENT")
-            subtitle = preset.get("sub_hook", clean_name[:26].upper())
-            badge = preset.get("icon", "⚡")
+            banner_title = preset.get("banner_hook", "CINEMATIC MOMENT")
+            subtitle = preset.get("sub_hook", clean_name[:32].upper())
+            badge = ""
 
-        outro_brand = preset.get("outro_brand", "⚡ UNHINGED CLIPS")
-        outro_cta = preset.get("outro_cta", "👀 DID YOU NOTICE THIS?")
-        outro_sub = preset.get("outro_sub", "DROP YOUR THOUGHTS BELOW 👇")
+        outro_brand = preset.get("outro_brand", "CINEMATIC ARCHIVE")
+        outro_cta = preset.get("outro_cta", "Part II Available In Bio")
+        outro_sub = preset.get("outro_sub", "Follow For Daily Mental Clarity")
 
         # Stage 4: Rendering 9:16 Video with FFmpeg & Apple Silicon Overlay
         job["progress"] = 75
-        job["stage"] = "Rendering 1080x1920 9:16 Vertical Video with Aesthetic Quotes & Retention Outro..."
+        job["stage"] = "Rendering 1080x1920 9:16 Video with Anti-Copyright Film Grade & Editorial Quotes..."
         
         has_wm = job.get("has_watermark", False)
         overlay_png = _create_dynamic_overlay(banner_title, subtitle, badge, has_watermark=has_wm)
@@ -1037,13 +1035,14 @@ def _execute_clipping_pipeline(job_id: str):
         outro_start = max(1.0, clip_duration - 2.8)
         fade_start = max(1.0, clip_duration - 0.7)
 
-        # Build video filter complex based on layout preference
+        # Build video filter complex based on layout preference (with Anti-Copyright Transformative Film Grade)
         if "Comparison Split" in layout_pref:
             video_filter = (
                 "[0:v]crop=320:240:20:420,fspp=5:0,"
                 "scale=1080:960:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:960,"
-                "cas=0.75,unsharp=5:5:1.0:5:5:0.3[top_part];"
-                "[0:v]scale=1080:960:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:960[bot_part];"
+                "eq=contrast=1.04:brightness=0.01:saturation=1.06,cas=0.75,unsharp=5:5:1.0:5:5:0.3[top_part];"
+                "[0:v]scale=1080:960:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:960,"
+                "eq=contrast=1.04:brightness=0.01:saturation=1.06[bot_part];"
                 "[top_part][bot_part]vstack=inputs=2[stacked];"
                 "[stacked]drawbox=x=0:y=958:w=1080:h=4:color=white@0.85:t=fill,split=2[base][clean_v];"
             )
@@ -1051,22 +1050,23 @@ def _execute_clipping_pipeline(job_id: str):
             video_filter = (
                 "[0:v]crop=320:240:20:420,fspp=5:0,"
                 "scale=1080:960:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:960,"
-                "cas=0.75[top_cam];"
-                "[0:v]scale=1080:960:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:960[bot_game];"
+                "eq=contrast=1.04:brightness=0.01:saturation=1.06,cas=0.75[top_cam];"
+                "[0:v]scale=1080:960:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:960,"
+                "eq=contrast=1.04:brightness=0.01:saturation=1.06[bot_game];"
                 "[top_cam][bot_game]vstack=inputs=2[stacked];"
                 "[stacked]drawbox=x=0:y=958:w=1080:h=4:color=white@0.85:t=fill,split=2[base][clean_v];"
             )
         elif "16:9 Full" in layout_pref:
             video_filter = (
                 "[0:v]scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920,boxblur=25:5[bg];"
-                "[0:v]scale=1080:608:force_original_aspect_ratio=decrease:flags=lanczos,cas=0.75[fg];"
+                "[0:v]scale=1080:608:force_original_aspect_ratio=decrease:flags=lanczos,eq=contrast=1.04:brightness=0.01:saturation=1.06,cas=0.75[fg];"
                 "[bg][fg]overlay=0:656,split=2[base][clean_v];"
             )
         else: # Auto 9:16 (Vertical)
             if in_h >= in_w:
-                video_filter = "[0:v]scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920,cas=0.75,split=2[base][clean_v];"
+                video_filter = "[0:v]scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920,eq=contrast=1.04:brightness=0.01:saturation=1.06,cas=0.75,split=2[base][clean_v];"
             else:
-                video_filter = "[0:v]crop=ih*9/16:ih:(iw-ih*9/16)/2:0,scale=1080:1920:flags=lanczos,cas=0.75,split=2[base][clean_v];"
+                video_filter = "[0:v]crop=ih*9/16:ih:(iw-ih*9/16)/2:0,scale=1080:1920:flags=lanczos,eq=contrast=1.04:brightness=0.01:saturation=1.06,cas=0.75,split=2[base][clean_v];"
 
         if enable_quotes and quote_png:
             filter_complex = (
@@ -1077,7 +1077,7 @@ def _execute_clipping_pipeline(job_id: str):
                 "[base][hook_scaled]overlay=0:0:eof_action=repeat[with_hook];"
                 "[with_hook][quote_faded]overlay=0:0:enable='gte(t,1.0)':eof_action=repeat[with_quote];"
                 f"[with_quote][outro_scaled]overlay=0:0:enable='gte(t,{outro_start:.2f})':eof_action=repeat[outv];"
-                "[0:a]volume=1.2,asplit=2[a_clean][clean_a];"
+                "[0:a]volume=1.2,equalizer=f=120:width_type=o:width=1.5:g=1.2,asplit=2[a_clean][clean_a];"
                 f"[a_clean]afade=t=out:st={fade_start:.2f}:d=0.7[a_faded];"
                 "[a_faded]loudnorm=I=-14:LRA=11:TP=-1.5[a_out]"
             )
@@ -1120,7 +1120,7 @@ def _execute_clipping_pipeline(job_id: str):
                 "[2:v]scale=1080:1920:flags=lanczos[outro_scaled];"
                 "[base][hook_scaled]overlay=0:0:eof_action=repeat[with_hook];"
                 f"[with_hook][outro_scaled]overlay=0:0:enable='gte(t,{outro_start:.2f})':eof_action=repeat[outv];"
-                "[0:a]volume=1.2,asplit=2[a_clean][clean_a];"
+                "[0:a]volume=1.2,equalizer=f=120:width_type=o:width=1.5:g=1.2,asplit=2[a_clean][clean_a];"
                 f"[a_clean]afade=t=out:st={fade_start:.2f}:d=0.7[a_faded];"
                 "[a_faded]loudnorm=I=-14:LRA=11:TP=-1.5[a_out]"
             )
@@ -1217,7 +1217,7 @@ HASHTAGS:
         result_clip = {
             "id": unique_name,
             "title": actual_title,
-            "badge": f"{preset['icon']} {preset['label']}",
+            "badge": preset.get("badge", preset.get("label", "CINEMATIC CUT")),
             "score": 98,
             "hook": f"{banner_title}: {subtitle}",
             "caption": caption,

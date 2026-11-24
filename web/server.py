@@ -313,10 +313,10 @@ class ClipAppHandler(BaseHTTPRequestHandler):
 
                     score = 99 if "day2" in folder_name else (98 if "day1" in folder_name else (95 if "legal" in folder_name else (92 if "finale" in folder_name else 89)))
                     if "day2_ranking" in folder_name:
-                        title = "Day 2: Ranking GTA 6 Craziest Moments 💀"
+                        title = "Day 2: Ranking GTA 6 Craziest Moments"
                         badge_label = "Ranked Series"
                     elif "day1_ranking" in folder_name:
-                        title = "Day 1: Ranking GTA 6 Craziest Moments 💀"
+                        title = "Day 1: Ranking GTA 6 Craziest Moments"
                         badge_label = "Ranked Series"
                     elif "speed_gta6_legal_warning" in folder_name:
                         title = "Speed Traumatized by GTA 6 Legal Warning"
