@@ -9,6 +9,8 @@ import sys
 import time
 import uuid
 import json
+import re
+import urllib.parse
 import threading
 import subprocess
 from datetime import datetime
@@ -208,6 +210,41 @@ def parse_url_time(url: str):
         pass
     return None
 
+def clean_youtube_url(raw_url: str) -> str:
+    """Normalize YouTube URLs: strip playlist mix wrappers and tracking parameters to avoid download timeouts."""
+    if not raw_url:
+        return ""
+    raw_url = raw_url.strip()
+    # Normalize YouTube mix playlist links (e.g. playlist?list=RDrXLcHtVbtJE...)
+    if "playlist?list=RD" in raw_url:
+        m = re.search(r'list=RD([a-zA-Z0-9_-]{11})', raw_url)
+        if m:
+            return f"https://www.youtube.com/watch?v={m.group(1)}"
+    
+    parsed = urllib.parse.urlparse(raw_url)
+    if any(h in parsed.netloc for h in ["youtube.com", "youtu.be", "m.youtube.com"]):
+        q = urllib.parse.parse_qs(parsed.query)
+        if "v" in q:
+            video_id = q["v"][0]
+            clean = f"https://www.youtube.com/watch?v={video_id}"
+            if "t" in q:
+                clean += f"&t={q['t'][0]}"
+            return clean
+        if "/live/" in parsed.path:
+            v_id = parsed.path.split("/live/")[1].split("/")[0].split("?")[0]
+            clean = f"https://www.youtube.com/watch?v={v_id}"
+            if "t" in q:
+                clean += f"&t={q['t'][0]}"
+            return clean
+        if "youtu.be" in parsed.netloc:
+            v_id = parsed.path.lstrip("/").split("?")[0]
+            if v_id:
+                clean = f"https://www.youtube.com/watch?v={v_id}"
+                if "t" in q:
+                    clean += f"&t={q['t'][0]}"
+                return clean
+    return raw_url
+
 def create_clipping_job(
     url: str,
     workflow: str = "series",
@@ -222,10 +259,11 @@ def create_clipping_job(
     custom_quote: tuple = None,
     content_type: str = "all"
 ) -> str:
+    cleaned_url = clean_youtube_url(url)
     job_id = f"job_{int(time.time())}_{uuid.uuid4().hex[:6]}"
     job = {
         "id": job_id,
-        "url": url.strip() if url else "",
+        "url": cleaned_url,
         "workflow": workflow,
         "emotion": emotion,
         "enable_quotes": enable_quotes,
@@ -1005,7 +1043,8 @@ def _execute_clipping_pipeline(job_id: str):
     job = JOBS[job_id]
     try:
         job["state"] = "processing"
-        user_url = job.get("url", "").strip()
+        raw_user_url = job.get("url", "").strip()
+        user_url = clean_youtube_url(raw_user_url)
         layout_pref = job.get("layout", "Auto 9:16 (Vertical)")
         length_pref = job.get("length", "Auto (15-30s)")
 
@@ -1020,7 +1059,7 @@ def _execute_clipping_pipeline(job_id: str):
             job["stage"] = "Analyzing stream metadata and duration with yt-dlp..."
             download_dest = os.path.join(DOWNLOADS_DIR, f"url_{uuid.uuid4().hex[:6]}.mp4")
             
-            # Fetch video info (duration & title)
+            # Fetch video info (duration & title) with playlist limit to avoid hanging
             info = None
             try:
                 env = os.environ.copy()
@@ -1031,10 +1070,11 @@ def _execute_clipping_pipeline(job_id: str):
                     "/Users/varnitsharma/.gemini/antigravity/scratch/gta_reels_pipeline/venv/bin/yt-dlp",
                     "--dump-json",
                     "--no-playlist",
+                    "--playlist-items", "1",
                     user_url
                 ]
-                res = subprocess.check_output(cmd_info, env=env, stderr=subprocess.DEVNULL, timeout=40)
-                info = json.loads(res.decode())
+                res = subprocess.check_output(cmd_info, env=env, stderr=subprocess.DEVNULL, timeout=20)
+                info = json.loads(res.decode().splitlines()[0])
             except Exception as e_info:
                 print(f"Info extract notice: {e_info}")
 
@@ -1088,16 +1128,18 @@ def _execute_clipping_pipeline(job_id: str):
                 start_sec = 0
                 end_sec = min(total_dur, desired_len)
 
+            job["progress"] = 28
             job["stage"] = f"Downloading '{actual_title[:28]}' ({int(end_sec - start_sec)}s HD slice)..."
             
-            # Download slice with best format matching both vertical & horizontal videos
+            # Fast slice download (capped at 1080p, single video, merge mp4)
             dl_cmd = [
                 "/Users/varnitsharma/.gemini/antigravity/scratch/gta_reels_pipeline/venv/bin/yt-dlp",
                 "--download-sections", f"*{int(start_sec)}-{int(end_sec)}",
                 "--ffmpeg-location", "/opt/homebrew/bin",
-                "-f", "bv*[ext=mp4]+ba*[ext=m4a]/bv*+ba/b",
+                "--no-playlist",
+                "--playlist-items", "1",
+                "-f", "bestvideo[height<=1080][ext=mp4]+bestaudio[ext=m4a]/best[height<=1080]/best",
                 "--merge-output-format", "mp4",
-                "--force-keyframes-at-cuts",
                 "-o", download_dest,
                 user_url
             ]
@@ -1106,21 +1148,26 @@ def _execute_clipping_pipeline(job_id: str):
                 env["SSL_CERT_FILE"] = certifi.where()
 
             try:
-                subprocess.run(dl_cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env, timeout=90, check=True)
-            except Exception:
-                # Fallback: download whole video then cut
+                subprocess.run(dl_cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env, timeout=45, check=True)
+            except Exception as dl_err:
+                print(f"Slice download notice: {dl_err}, trying direct stream cut...")
+                # Fast fallback: download single stream
                 dl_cmd_fallback = [
                     "/Users/varnitsharma/.gemini/antigravity/scratch/gta_reels_pipeline/venv/bin/yt-dlp",
+                    "--download-sections", f"*{int(start_sec)}-{int(end_sec)}",
                     "--ffmpeg-location", "/opt/homebrew/bin",
-                    "-f", "bv*[ext=mp4]+ba*[ext=m4a]/bv*+ba/b",
+                    "--no-playlist",
+                    "--playlist-items", "1",
+                    "-f", "best[height<=720]/best",
                     "--merge-output-format", "mp4",
                     "-o", download_dest,
                     user_url
                 ]
-                subprocess.run(dl_cmd_fallback, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env, timeout=120, check=True)
+                subprocess.run(dl_cmd_fallback, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env, timeout=50, check=True)
 
             if os.path.exists(download_dest) and os.path.getsize(download_dest) > 10000:
                 target_video_path = download_dest
+                job["progress"] = 45
             else:
                 raise RuntimeError(f"Could not download slice from {user_url}")
 
