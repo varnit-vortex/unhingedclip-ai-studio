@@ -245,6 +245,115 @@ def clean_youtube_url(raw_url: str) -> str:
                 return clean
     return raw_url
 
+def detect_creator_intelligence(title: str, channel: str = "", description: str = "") -> dict:
+    """Analyze video metadata to identify creator archetype, viral angle, and recommended hook/hashtag kit."""
+    full_text = f"{title} {channel} {description}".lower()
+    
+    # 1. IShowSpeed
+    if any(k in full_text for k in ["ishowspeed", "speed", "darren watkins", "speed live", "speedy"]):
+        return {
+            "creator": "IShowSpeed",
+            "niche": "High-Energy IRL & Stream Crashout",
+            "viral_signature": "Sudden Decibel Spike & Emotional Reaction",
+            "slice_heuristic": "audio_peak",
+            "recommended_emotion": "funny",
+            "banner_hook": "BRO ACTUALLY LOST HIS MIND",
+            "subtitle": "THE UNHINGED STREAM MOMENT",
+            "hashtags": "#IShowSpeed #SpeedRage #UnhingedGamer #SpeedMemes #ViralClips #Shorts #Reels",
+            "quote": ("He genuinely thought nobody would notice,", "until the stream chat saw it in 4K.", "STREAMER CHRONICLES")
+        }
+    # 2. Kai Cenat & AMP
+    elif any(k in full_text for k in ["kai cenat", "kaicenat", "amp", "agent00", "fanum", "duke dennis"]):
+        return {
+            "creator": "Kai Cenat & AMP",
+            "niche": "Chaotic Room Banter & Stream Raids",
+            "viral_signature": "Group Laugh Spike & Rapid Banter",
+            "slice_heuristic": "speech_energy",
+            "recommended_emotion": "funny",
+            "banner_hook": "THE ENTIRE ROOM BROKE DOWN",
+            "subtitle": "UNFILTERED STREAM CHAOS",
+            "hashtags": "#KaiCenat #AMPHouse #ViralStream #FunnyMoments #StreamerLife #Shorts #Reels",
+            "quote": ("The entire dynamic changed in one sentence.", "You cannot script timing this chaotic.", "AMP ARCHIVE")
+        }
+    # 3. Joe Rogan (JRE)
+    elif any(k in full_text for k in ["joe rogan", "jre", "powerfuljre", "rogan podcast"]):
+        return {
+            "creator": "Joe Rogan",
+            "niche": "Deep Consciousness & Mind-Blowing Realities",
+            "viral_signature": "Dramatic Conversational Pause & Insight",
+            "slice_heuristic": "dramatic_pause",
+            "recommended_emotion": "podcast",
+            "banner_hook": "THE SCARY TRUTH ABOUT REALITY",
+            "subtitle": "WHAT NOBODY TALKS ABOUT",
+            "hashtags": "#JoeRogan #JRE #MindBlown #Philosophy #DeepTalks #LifeTruth #Shorts #Reels",
+            "quote": ("The moment you realize how fragile reality is,", "everything you worry about disappears.", "JRE VAULT")
+        }
+    # 4. Andrew Huberman / Education / Science
+    elif any(k in full_text for k in ["huberman", "stanford", "neuroscience", "dopamine", "veritasium", "kurzgesagt"]):
+        return {
+            "creator": "Dr. Andrew Huberman",
+            "niche": "Neuroscience & High-Performance Protocols",
+            "viral_signature": "Actionable Insight Mechanism",
+            "slice_heuristic": "education_cadence",
+            "recommended_emotion": "teaching",
+            "banner_hook": "STOP DOING THIS EVERY MORNING",
+            "subtitle": "NEUROSCIENTIST REVEALS THE TRUTH",
+            "hashtags": "#HubermanLab #Neuroscience #Dopamine #Focus #Biohacking #LifeProtocols #Reels",
+            "quote": ("The mind once expanded by a clear truth", "never regains its old limitations.", "NEUROSCIENCE PROTOCOL")
+        }
+    # 5. Samay Raina / Standup / Chess
+    elif any(k in full_text for k in ["samay raina", "samay", "india got latent", "latent", "standup comedy"]):
+        return {
+            "creator": "Samay Raina",
+            "niche": "Unfiltered Dark Humor & Panel Roasts",
+            "viral_signature": "Deadpan Setup to Brutal Punchline",
+            "slice_heuristic": "comedy_punchline",
+            "recommended_emotion": "funny",
+            "banner_hook": "HE REALLY SAID THAT OUT LOUD",
+            "subtitle": "ZERO FILTER MOMENT",
+            "hashtags": "#SamayRaina #IndiaGotLatent #DarkHumor #Roast #ComedyGold #Shorts #Reels",
+            "quote": ("Bro took a calculated risk,", "and the math was completely unhinged.", "LATENT COMEDY VAULT")
+        }
+    # 6. Cricket & Sports (Virat Kohli, Dhoni, IPL, Champions League, Football)
+    elif any(k in full_text for k in ["virat kohli", "kohli", "dhoni", "rohit sharma", "ipl", "cricket", "ronaldo", "messi", "clutch", "match highlights"]):
+        return {
+            "creator": "Elite Sports & Match Climax",
+            "niche": "High-Adrenaline Clutch & Adrenaline",
+            "viral_signature": "Stadium Energy & Climax Finish",
+            "slice_heuristic": "stadium_climax",
+            "recommended_emotion": "hype",
+            "banner_hook": "THE MOMENT THE STADIUM WENT SILENT",
+            "subtitle": "CLUTCH MASTERCLASS",
+            "hashtags": "#Cricket #ViratKohli #Clutch #MatchWinner #Adrenaline #ChampionsLeague #Shorts #Reels",
+            "quote": ("Pressure breaks ordinary minds.", "It turns masters into immortal legends.", "CLUTCH ARCHIVE")
+        }
+    # 7. Wealth / Business (Hormozi, Nikhil Kamath, Raj Shamani, GaryVee)
+    elif any(k in full_text for k in ["hormozi", "kamath", "raj shamani", "money", "millionaire", "business", "wealth", "founder", "giveaway"]):
+        return {
+            "creator": "Wealth & Business Strategy",
+            "niche": "Harsh Financial Truths & Money Architecture",
+            "viral_signature": "Contrarian Financial Reality",
+            "slice_heuristic": "wealth_truth",
+            "recommended_emotion": "motivation",
+            "banner_hook": "WHY 99% OF PEOPLE STAY BROKE",
+            "subtitle": "THE UNTOLD WEALTH REALITY",
+            "hashtags": "#WealthSecrets #BusinessMindset #MoneyTruth #Hustle #Entrepreneur #Shorts #Reels",
+            "quote": ("Nobody is coming to save you.", "Build your financial empire in silence.", "WEALTH BLUEPRINT")
+        }
+    # Default Viral Streamer / Video Cut
+    else:
+        return {
+            "creator": "Trending Viral Creator",
+            "niche": "Short-Form Attention Grabber",
+            "viral_signature": "High-Retention Visual & Audio Hook",
+            "slice_heuristic": "heatmap_peak",
+            "recommended_emotion": "funny",
+            "banner_hook": "HE GENUINELY THOUGHT THIS WOULD WORK",
+            "subtitle": "THE AUDACITY OF THIS MOMENT",
+            "hashtags": "#ViralClips #Trending #MustWatch #Meme #Shorts #Reels #ForYou",
+            "quote": ("Bro thought he was the main character,", "until reality intervened.", "VIRAL ARCHIVE")
+        }
+
 def create_clipping_job(
     url: str,
     workflow: str = "series",
@@ -257,7 +366,8 @@ def create_clipping_job(
     custom_hook: str = None,
     custom_sub: str = None,
     custom_quote: tuple = None,
-    content_type: str = "all"
+    content_type: str = "all",
+    audio_fx: str = "none"
 ) -> str:
     cleaned_url = clean_youtube_url(url)
     job_id = f"job_{int(time.time())}_{uuid.uuid4().hex[:6]}"
@@ -275,6 +385,7 @@ def create_clipping_job(
         "custom_sub": custom_sub,
         "custom_quote": custom_quote,
         "content_type": content_type,
+        "audio_fx": audio_fx,
         "state": "queued",
         "progress": 5,
         "stage": "Queued in Unhinged AI Pipeline...",
@@ -302,7 +413,7 @@ def _create_dynamic_overlay(banner_title: str, subtitle: str, badge_text: str = 
     wmBorder.setStroke;
     wmPath.setLineWidth(1.2);
     wmPath.stroke;
-    drawText("UnhingedClip.com", "HelveticaNeue-Medium", 18, silver, 1834, false, 1.0);
+    drawText("UnhingedClip.com", "HelveticaNeue-Medium", 18, silver, 1834, false, 1.0, false);
     """ if has_watermark else ""
 
     jxa_script = f'''
@@ -311,19 +422,22 @@ def _create_dynamic_overlay(banner_title: str, subtitle: str, badge_text: str = 
     var image = $.NSImage.alloc.initWithSize(size);
     image.lockFocus;
 
-    // Top Header Banner Capsule Pill (Cinematic Frosted Dark Glass)
-    var pillRect = $.NSMakeRect(90, 1660, 900, 145);
-    var pillPath = $.NSBezierPath.bezierPathWithRoundedRectXRadiusYRadius(pillRect, 22, 22);
-    var pillBg = $.NSColor.colorWithRedGreenBlueAlpha(0.04, 0.04, 0.07, 0.86);
+    // Sleek Top Header Banner (Translucent Frosted Obsidian Pill)
+    var pillRect = $.NSMakeRect(140, 1690, 800, 120);
+    var pillPath = $.NSBezierPath.bezierPathWithRoundedRectXRadiusYRadius(pillRect, 20, 20);
+
+    // Translucent frosted glass (0.52 alpha - non-obstructive)
+    var pillBg = $.NSColor.colorWithRedGreenBlueAlpha(0.03, 0.03, 0.06, 0.52);
     pillBg.setFill;
     pillPath.fill;
 
-    var pillBorder = $.NSColor.colorWithRedGreenBlueAlpha(1.0, 1.0, 1.0, 0.16);
+    // Delicate border
+    var pillBorder = $.NSColor.colorWithRedGreenBlueAlpha(1.0, 1.0, 1.0, 0.18);
     pillBorder.setStroke;
-    pillPath.setLineWidth(1.5);
+    pillPath.setLineWidth(1.2);
     pillPath.stroke;
 
-    function drawText(text, fontName, fontSize, color, y, isCentered, kern) {{
+    function drawText(text, fontName, fontSize, color, y, isCentered, kern, withShadow) {{
         var str = $.NSString.stringWithString(text);
         var font = $.NSFont.fontWithNameSize(fontName, fontSize) || $.NSFont.boldSystemFontOfSize(fontSize);
         var dict = $.NSMutableDictionary.alloc.init;
@@ -332,16 +446,23 @@ def _create_dynamic_overlay(banner_title: str, subtitle: str, badge_text: str = 
         if (kern && kern > 0) {{
             dict.setObjectForKey($.NSNumber.numberWithFloat(kern), $.NSKernAttributeName);
         }}
+        if (withShadow) {{
+            var shadow = $.NSShadow.alloc.init;
+            shadow.shadowColor = $.NSColor.colorWithRedGreenBlueAlpha(0, 0, 0, 0.85);
+            shadow.shadowOffset = $.NSMakeSize(0, -2);
+            shadow.shadowBlurRadius = 6;
+            dict.setObjectForKey(shadow, $.NSShadowAttributeName);
+        }}
         var textSize = str.sizeWithAttributes(dict);
         var x = isCentered ? (1080 - textSize.width) / 2 : 120;
         str.drawAtPointWithAttributes($.NSMakePoint(x, y), dict);
     }}
 
     var white = $.NSColor.colorWithRedGreenBlueAlpha(1.0, 1.0, 1.0, 0.98);
-    var silver = $.NSColor.colorWithRedGreenBlueAlpha(0.72, 0.75, 0.82, 0.95);
+    var silver = $.NSColor.colorWithRedGreenBlueAlpha(0.72, 0.76, 0.85, 0.92);
 
-    drawText("{clean_banner}", "HelveticaNeue-Bold", 40, white, 1735, true, 0.5);
-    drawText("{clean_sub}", "HelveticaNeue-Medium", 20, silver, 1690, true, 1.5);
+    drawText("{clean_banner}", "HelveticaNeue-Bold", 34, white, 1752, true, 0.5, true);
+    drawText("{clean_sub}", "HelveticaNeue-Medium", 17, silver, 1714, true, 1.8, false);
 
     {wm_code}
 
@@ -378,20 +499,31 @@ def _create_emotion_quote_overlay(emotion: str = "motivation", custom_quote: tup
     var image = $.NSImage.alloc.initWithSize(size);
     image.lockFocus;
 
-    // Card Container (Frosted Obsidian Pill)
-    var cardRect = $.NSMakeRect(90, 770, 900, 380);
-    var cardPath = $.NSBezierPath.bezierPathWithRoundedRectXRadiusYRadius(cardRect, 28, 28);
-    var bgColor = $.NSColor.colorWithRedGreenBlueAlpha(0.04, 0.04, 0.07, 0.88);
+    // Sleek Lower-Third Floating Card (Safe-zone y: 320 to 580 - never obstructs face/chest)
+    var cardRect = $.NSMakeRect(110, 320, 860, 260);
+    var cardPath = $.NSBezierPath.bezierPathWithRoundedRectXRadiusYRadius(cardRect, 22, 22);
+
+    // Translucent Frosted Glass (0.48 alpha - content stays 100% visible)
+    var bgColor = $.NSColor.colorWithRedGreenBlueAlpha(0.03, 0.03, 0.06, 0.48);
     bgColor.setFill;
     cardPath.fill;
 
-    // Subtle Rim Border with gentle theme tint
-    var borderColor = $.NSColor.colorWithRedGreenBlueAlpha({r}, {g}, {b}, 0.55);
+    // Delicate metallic rim hairline
+    var borderColor = $.NSColor.colorWithRedGreenBlueAlpha({r}, {g}, {b}, 0.35);
     borderColor.setStroke;
-    cardPath.setLineWidth(1.8);
+    cardPath.setLineWidth(1.2);
     cardPath.stroke;
 
-    function drawText(text, fontName, fontSize, color, y, isCentered, kern) {{
+    // Accent glow line at bottom of card
+    var accentPath = $.NSBezierPath.bezierPath;
+    accentPath.moveToPoint($.NSMakePoint(180, 322));
+    accentPath.lineToPoint($.NSMakePoint(900, 322));
+    var accentColor = $.NSColor.colorWithRedGreenBlueAlpha({r}, {g}, {b}, 0.60);
+    accentColor.setStroke;
+    accentPath.setLineWidth(2.0);
+    accentPath.stroke;
+
+    function drawText(text, fontName, fontSize, color, y, isCentered, kern, withShadow) {{
         var str = $.NSString.stringWithString(text);
         var font = $.NSFont.fontWithNameSize(fontName, fontSize) || $.NSFont.boldSystemFontOfSize(fontSize);
         var dict = $.NSMutableDictionary.alloc.init;
@@ -400,6 +532,13 @@ def _create_emotion_quote_overlay(emotion: str = "motivation", custom_quote: tup
         if (kern && kern > 0) {{
             dict.setObjectForKey($.NSNumber.numberWithFloat(kern), $.NSKernAttributeName);
         }}
+        if (withShadow) {{
+            var shadow = $.NSShadow.alloc.init;
+            shadow.shadowColor = $.NSColor.colorWithRedGreenBlueAlpha(0, 0, 0, 0.85);
+            shadow.shadowOffset = $.NSMakeSize(0, -2);
+            shadow.shadowBlurRadius = 8;
+            dict.setObjectForKey(shadow, $.NSShadowAttributeName);
+        }}
         var textSize = str.sizeWithAttributes(dict);
         var x = isCentered ? (1080 - textSize.width) / 2 : 140;
         str.drawAtPointWithAttributes($.NSMakePoint(x, y), dict);
@@ -407,22 +546,22 @@ def _create_emotion_quote_overlay(emotion: str = "motivation", custom_quote: tup
 
     var themeColor = $.NSColor.colorWithRedGreenBlueAlpha({r}, {g}, {b}, 1.0);
     var white = $.NSColor.colorWithRedGreenBlueAlpha(0.98, 0.98, 1.0, 1.0);
-    var silver = $.NSColor.colorWithRedGreenBlueAlpha(0.65, 0.68, 0.76, 0.90);
+    var silver = $.NSColor.colorWithRedGreenBlueAlpha(0.70, 0.74, 0.82, 0.90);
 
-    // Top Badge Pill
-    var badgeRect = $.NSMakeRect(330, 1070, 420, 40);
-    var badgePath = $.NSBezierPath.bezierPathWithRoundedRectXRadiusYRadius(badgeRect, 20, 20);
-    var badgeBg = $.NSColor.colorWithRedGreenBlueAlpha({r}, {g}, {b}, 0.12);
+    // Sleek Category Pill
+    var badgeRect = $.NSMakeRect(360, 528, 360, 32);
+    var badgePath = $.NSBezierPath.bezierPathWithRoundedRectXRadiusYRadius(badgeRect, 16, 16);
+    var badgeBg = $.NSColor.colorWithRedGreenBlueAlpha({r}, {g}, {b}, 0.15);
     badgeBg.setFill;
     badgePath.fill;
-    drawText("{badge_text}", "HelveticaNeue-Bold", 16, themeColor, 1082, true, 2.0);
+    drawText("{badge_text}", "HelveticaNeue-Bold", 13, themeColor, 537, true, 2.0, false);
 
-    // Quote Body (Editorial Serif)
-    drawText('“{clean_l1}', "Georgia-Italic", 42, white, 990, true, 0);
-    drawText('{clean_l2}”', "Georgia-BoldItalic", 44, white, 920, true, 0);
+    // Quote Body (Cinematic Serif with Subtle Shadow)
+    drawText('“{clean_l1}', "Georgia-Italic", 34, white, 465, true, 0, true);
+    drawText('{clean_l2}”', "Georgia-BoldItalic", 36, white, 412, true, 0, true);
 
     // Source Citation
-    drawText('— {clean_author}', "HelveticaNeue-Medium", 18, silver, 840, true, 2.5);
+    drawText('— {clean_author}', "HelveticaNeue-Medium", 15, silver, 355, true, 2.2, false);
 
     image.unlockFocus;
     var tiffData = image.TIFFRepresentation;
@@ -1081,8 +1220,17 @@ def _execute_clipping_pipeline(job_id: str):
             if info:
                 actual_title = info.get("title", "AI Viral Video")
                 total_dur = float(info.get("duration") or 60.0)
+                uploader = info.get("uploader", "")
+                desc = info.get("description", "")
             else:
                 total_dur = 60.0
+                uploader = ""
+                desc = ""
+
+            # Extract Creator Intelligence & Strategy
+            intel = detect_creator_intelligence(actual_title, uploader, desc)
+            job["creator_intelligence"] = intel
+            job["stage"] = f"Creator Intelligence: {intel['creator']} • Targeting {intel['niche']}..."
 
             # Calculate desired clip length
             desired_len = 22
@@ -1246,9 +1394,16 @@ def _execute_clipping_pipeline(job_id: str):
         t_lower = actual_title.lower()
         is_money = any(k in t_lower for k in ["money", "cash", "dollar", "rich", "giveaway", "pay", "earn"])
 
+        intel = job.get("creator_intelligence") or detect_creator_intelligence(actual_title)
+        job["creator_intelligence"] = intel
+
         if job.get("custom_hook"):
             banner_title = job.get("custom_hook")
             subtitle = job.get("custom_sub", "")
+            badge = ""
+        elif intel and intel.get("banner_hook"):
+            banner_title = intel["banner_hook"]
+            subtitle = intel.get("subtitle", clean_name[:32].upper())
             badge = ""
         elif is_money and emotion == "motivation":
             banner_title = "CAPITAL & REVENUE ARCHITECTURE" if "giveaway" in t_lower else "HOW REVENUE ACTUALLY WORKS"
@@ -1258,6 +1413,9 @@ def _execute_clipping_pipeline(job_id: str):
             banner_title = preset.get("banner_hook", "CINEMATIC MOMENT")
             subtitle = preset.get("sub_hook", clean_name[:32].upper())
             badge = ""
+
+        if not custom_quote and intel and intel.get("quote"):
+            custom_quote = intel["quote"]
 
         outro_brand = preset.get("outro_brand", "CINEMATIC ARCHIVE")
         outro_cta = preset.get("outro_cta", "Part II Available In Bio")
@@ -1294,6 +1452,21 @@ def _execute_clipping_pipeline(job_id: str):
 
         outro_start = max(1.0, clip_duration - 2.8)
         fade_start = max(1.0, clip_duration - 0.7)
+        fade_out_quote = min(outro_start - 0.5, 7.5)
+
+        # Audio FX Setup
+        audio_fx = job.get("audio_fx", "none").lower()
+        AUDIO_FX_DIR = "/Users/varnitsharma/.gemini/antigravity/scratch/gta_reels_pipeline/web/data/audio_fx"
+        amb_path = None
+        riser_path = None
+        if audio_fx == "cinematic":
+            amb_path = os.path.join(AUDIO_FX_DIR, "cinematic_suspense.m4a")
+            riser_path = os.path.join(AUDIO_FX_DIR, "hook_cinematic_riser.m4a")
+        elif audio_fx == "phonk":
+            amb_path = os.path.join(AUDIO_FX_DIR, "phonk_energy.m4a")
+            riser_path = os.path.join(AUDIO_FX_DIR, "hook_cinematic_riser.m4a")
+        elif audio_fx == "lofi":
+            amb_path = os.path.join(AUDIO_FX_DIR, "lofi_ambience.m4a")
 
         # Build video filter complex based on layout preference (with Anti-Copyright Transformative Film Grade)
         if "Comparison Split" in layout_pref:
@@ -1329,24 +1502,44 @@ def _execute_clipping_pipeline(job_id: str):
                 video_filter = "[0:v]crop=ih*9/16:ih:(iw-ih*9/16)/2:0,scale=1080:1920:flags=lanczos,eq=contrast=1.04:brightness=0.01:saturation=1.06,cas=0.75,split=2[base][clean_v];"
 
         if enable_quotes and quote_png:
+            if amb_path and riser_path and os.path.exists(amb_path) and os.path.exists(riser_path):
+                audio_mix_filters = (
+                    f"[4:a]volume=0.18,afade=t=in:st=0:d=1.0,afade=t=out:st={fade_start:.2f}:d=0.7[a_amb];"
+                    f"[5:a]volume=0.32[a_riser];"
+                    f"[a_faded][a_amb][a_riser]amix=inputs=3:duration=first:dropout_transition=2[a_mixed];"
+                    f"[a_mixed]loudnorm=I=-14:LRA=11:TP=-1.5[a_out]"
+                )
+                extra_audio_inputs = ["-i", amb_path, "-i", riser_path]
+            elif amb_path and os.path.exists(amb_path):
+                audio_mix_filters = (
+                    f"[4:a]volume=0.18,afade=t=in:st=0:d=1.0,afade=t=out:st={fade_start:.2f}:d=0.7[a_amb];"
+                    f"[a_faded][a_amb]amix=inputs=2:duration=first:dropout_transition=2[a_mixed];"
+                    f"[a_mixed]loudnorm=I=-14:LRA=11:TP=-1.5[a_out]"
+                )
+                extra_audio_inputs = ["-i", amb_path]
+            else:
+                audio_mix_filters = "[a_faded]loudnorm=I=-14:LRA=11:TP=-1.5[a_out]"
+                extra_audio_inputs = []
+
             filter_complex = (
                 video_filter +
                 "[1:v]scale=1080:1920:flags=lanczos[hook_scaled];"
                 "[2:v]scale=1080:1920:flags=lanczos[outro_scaled];"
-                "[3:v]loop=loop=-1:size=1:start=0,scale=1080:1920:flags=lanczos,fade=t=in:st=1.0:d=0.5:alpha=1[quote_faded];"
+                f"[3:v]loop=loop=-1:size=1:start=0,scale=1080:1920:flags=lanczos,fade=t=in:st=1.0:d=0.5:alpha=1,fade=t=out:st={fade_out_quote:.2f}:d=0.5:alpha=1[quote_faded];"
                 "[base][hook_scaled]overlay=0:0:eof_action=repeat[with_hook];"
                 "[with_hook][quote_faded]overlay=0:0:enable='gte(t,1.0)':eof_action=repeat[with_quote];"
                 f"[with_quote][outro_scaled]overlay=0:0:enable='gte(t,{outro_start:.2f})':eof_action=repeat[outv];"
                 "[0:a]volume=1.2,equalizer=f=120:width_type=o:width=1.5:g=1.2,asplit=2[a_clean][clean_a];"
-                f"[a_clean]afade=t=out:st={fade_start:.2f}:d=0.7[a_faded];"
-                "[a_faded]loudnorm=I=-14:LRA=11:TP=-1.5[a_out]"
+                f"[a_clean]afade=t=out:st={fade_start:.2f}:d=0.7[a_faded];" +
+                audio_mix_filters
             )
             cmd = [
                 FFMPEG_BIN, "-y",
                 "-i", target_video_path,
                 "-i", overlay_png,
                 "-i", outro_png,
-                "-i", quote_png,
+                "-i", quote_png
+            ] + extra_audio_inputs + [
                 "-filter_complex", filter_complex,
                 "-map", "[outv]",
                 "-map", "[a_out]",
@@ -1374,6 +1567,25 @@ def _execute_clipping_pipeline(job_id: str):
                 clean_base_mp4
             ]
         else:
+            if amb_path and riser_path and os.path.exists(amb_path) and os.path.exists(riser_path):
+                audio_mix_filters = (
+                    f"[3:a]volume=0.18,afade=t=in:st=0:d=1.0,afade=t=out:st={fade_start:.2f}:d=0.7[a_amb];"
+                    f"[4:a]volume=0.32[a_riser];"
+                    f"[a_faded][a_amb][a_riser]amix=inputs=3:duration=first:dropout_transition=2[a_mixed];"
+                    f"[a_mixed]loudnorm=I=-14:LRA=11:TP=-1.5[a_out]"
+                )
+                extra_audio_inputs = ["-i", amb_path, "-i", riser_path]
+            elif amb_path and os.path.exists(amb_path):
+                audio_mix_filters = (
+                    f"[3:a]volume=0.18,afade=t=in:st=0:d=1.0,afade=t=out:st={fade_start:.2f}:d=0.7[a_amb];"
+                    f"[a_faded][a_amb]amix=inputs=2:duration=first:dropout_transition=2[a_mixed];"
+                    f"[a_mixed]loudnorm=I=-14:LRA=11:TP=-1.5[a_out]"
+                )
+                extra_audio_inputs = ["-i", amb_path]
+            else:
+                audio_mix_filters = "[a_faded]loudnorm=I=-14:LRA=11:TP=-1.5[a_out]"
+                extra_audio_inputs = []
+
             filter_complex = (
                 video_filter +
                 "[1:v]scale=1080:1920:flags=lanczos[hook_scaled];"
@@ -1381,14 +1593,15 @@ def _execute_clipping_pipeline(job_id: str):
                 "[base][hook_scaled]overlay=0:0:eof_action=repeat[with_hook];"
                 f"[with_hook][outro_scaled]overlay=0:0:enable='gte(t,{outro_start:.2f})':eof_action=repeat[outv];"
                 "[0:a]volume=1.2,equalizer=f=120:width_type=o:width=1.5:g=1.2,asplit=2[a_clean][clean_a];"
-                f"[a_clean]afade=t=out:st={fade_start:.2f}:d=0.7[a_faded];"
-                "[a_faded]loudnorm=I=-14:LRA=11:TP=-1.5[a_out]"
+                f"[a_clean]afade=t=out:st={fade_start:.2f}:d=0.7[a_faded];" +
+                audio_mix_filters
             )
             cmd = [
                 FFMPEG_BIN, "-y",
                 "-i", target_video_path,
                 "-i", overlay_png,
-                "-i", outro_png,
+                "-i", outro_png
+            ] + extra_audio_inputs + [
                 "-filter_complex", filter_complex,
                 "-map", "[outv]",
                 "-map", "[a_out]",

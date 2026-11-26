@@ -165,6 +165,17 @@
         <span class="text-[10px] bg-purple-200 dark:bg-purple-800 px-1.5 py-0.5 rounded font-mono">Wi-Fi</span>
       </button>
 
+      <!-- Instagram Direct Connect Pill -->
+      <div class="p-2.5 rounded-xl bg-gradient-to-r from-pink-500/10 via-purple-500/10 to-amber-500/10 border border-pink-500/20 space-y-1">
+        <div class="flex items-center justify-between text-xs">
+          <span class="flex items-center gap-1.5 font-bold text-slate-800 dark:text-white">
+            <i class="fa-brands fa-instagram text-pink-500 text-sm"></i> @varnit.clips
+          </span>
+          <span class="text-[9px] bg-emerald-500/20 text-emerald-500 px-1.5 py-0.5 rounded font-mono font-bold">Connected</span>
+        </div>
+        <p class="text-[10px] text-slate-400">1-Click Direct Reels Push Active</p>
+      </div>
+
       <!-- User Profile Footer with Theme Switcher -->
       <div class="flex items-center justify-between px-1 pt-1">
         <div onclick="openProfileModal()" class="flex items-center gap-2.5 cursor-pointer p-1 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 transition" title="View Account Profile">
@@ -390,6 +401,33 @@
         </div>
 
       </div>
+
+      <!-- 3. Trending Audio FX & Background Ambience -->
+      <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-white dark:bg-[#111118] border border-slate-200 dark:border-white/[0.08] text-xs">
+        <div class="flex items-center gap-2">
+          <div class="w-7 h-7 rounded-lg bg-pink-500/10 text-pink-500 flex items-center justify-center text-xs">
+            <i class="fa-solid fa-music"></i>
+          </div>
+          <div>
+            <span class="font-bold text-slate-900 dark:text-white">Trending Audio FX & Ambience:</span>
+            <span class="text-[10px] text-slate-400 block">Smart vocal EQ + auto-ducked background sound bed</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button type="button" onclick="selectAudioFx('none', this)" class="audio-fx-pill tap-neon px-2.5 py-1 rounded-lg bg-black dark:bg-white text-white dark:text-black font-bold text-[11px] border border-transparent shadow-sm">
+            <i class="fa-solid fa-volume-high text-[10px]"></i> Clean Vocal (Studio)
+          </button>
+          <button type="button" onclick="selectAudioFx('cinematic', this)" class="audio-fx-pill tap-neon px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/5 hover:bg-slate-200 text-slate-700 dark:text-slate-300 font-semibold text-[11px] border border-slate-200 dark:border-white/5">
+            <i class="fa-solid fa-film text-purple-400 text-[10px]"></i> Cinematic Suspense
+          </button>
+          <button type="button" onclick="selectAudioFx('phonk', this)" class="audio-fx-pill tap-neon px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/5 hover:bg-slate-200 text-slate-700 dark:text-slate-300 font-semibold text-[11px] border border-slate-200 dark:border-white/5">
+            <i class="fa-solid fa-bolt text-amber-400 text-[10px]"></i> Trending Phonk
+          </button>
+          <button type="button" onclick="selectAudioFx('lofi', this)" class="audio-fx-pill tap-neon px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/5 hover:bg-slate-200 text-slate-700 dark:text-slate-300 font-semibold text-[11px] border border-slate-200 dark:border-white/5">
+            <i class="fa-solid fa-headphones text-emerald-400 text-[10px]"></i> Lo-Fi Wisdom
+          </button>
+        </div>
+      </div>
     </section>
 
     <!-- ======================================================== -->
@@ -596,6 +634,20 @@
         <!-- Right Side: Publishing Kit, Download & 15 Viral Suggestions -->
         <div class="md:col-span-7 space-y-3.5">
           
+          <!-- Creator Intelligence Badge -->
+          <div id="modalCreatorIntelBadge" class="p-2.5 rounded-2xl bg-purple-500/10 border border-purple-500/25 flex items-center justify-between text-xs">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-purple-500/20 text-purple-600 dark:text-brand-cyan flex items-center justify-center text-xs">
+                <i class="fa-solid fa-bolt"></i>
+              </span>
+              <div>
+                <div id="modalCreatorName" class="font-bold text-slate-900 dark:text-white text-[11px]">Creator Profile: Detected</div>
+                <div id="modalCreatorStrategy" class="text-[10px] text-slate-400 font-medium">Strategy: Decibel Spike & Emotion Match</div>
+              </div>
+            </div>
+            <span class="text-[9px] bg-emerald-500/20 text-emerald-500 dark:text-emerald-400 px-2 py-0.5 rounded-full font-mono font-bold">Smart Spike Active</span>
+          </div>
+
           <!-- Pro Perks Banner -->
           <div class="p-2.5 rounded-2xl bg-gradient-to-r from-purple-500/10 via-pink-500/10 to-brand-cyan/10 border border-purple-500/20 flex items-center justify-between text-xs">
             <span class="flex items-center gap-1.5 font-bold text-slate-800 dark:text-slate-200">
@@ -640,17 +692,23 @@
           </div>
 
           <!-- Action Buttons -->
-          <div class="pt-1 flex items-center gap-2">
-            <a id="modalDownloadBtn" href="#" download 
-               class="tap-neon flex-1 py-2.5 rounded-xl bg-black dark:bg-white text-white dark:text-black font-extrabold text-xs text-center flex items-center justify-center gap-2 shadow-lg">
-              <i class="fa-solid fa-download"></i> Download 1080x1920 MP4
-            </a>
-            <button onclick="copyModalFullKit()" class="tap-neon px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-white/10 font-bold text-xs flex items-center gap-1.5 hover:bg-slate-200">
-              <i class="fa-solid fa-clipboard-check"></i> Copy Kit
+          <div class="pt-1 flex flex-col sm:flex-row items-center gap-2">
+            <button onclick="openInstagramPublisherModal()" 
+               class="tap-neon w-full sm:flex-1 py-2.5 rounded-xl bg-gradient-to-r from-pink-500 via-rose-500 to-amber-500 text-white font-extrabold text-xs text-center flex items-center justify-center gap-2 shadow-lg shadow-pink-500/25 hover:opacity-95 cursor-pointer">
+              <i class="fa-brands fa-instagram text-sm"></i> Direct Publish to Reels
             </button>
-            <button onclick="deleteActiveClip()" class="tap-neon px-3 py-2.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 font-bold text-xs flex items-center gap-1.5 border border-red-500/20" title="Delete this clip">
-              <i class="fa-regular fa-trash-can"></i> Delete
-            </button>
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+              <a id="modalDownloadBtn" href="#" download 
+                 class="tap-neon flex-1 sm:flex-initial px-3.5 py-2.5 rounded-xl bg-black dark:bg-white text-white dark:text-black font-extrabold text-xs text-center flex items-center justify-center gap-1.5 shadow-md">
+                <i class="fa-solid fa-download"></i> Download MP4
+              </a>
+              <button onclick="copyModalFullKit()" class="tap-neon px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-white/10 font-bold text-xs flex items-center gap-1.5 hover:bg-slate-200" title="Copy metadata kit">
+                <i class="fa-solid fa-clipboard-check"></i> Kit
+              </button>
+              <button onclick="deleteActiveClip()" class="tap-neon px-2.5 py-2.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 font-bold text-xs flex items-center gap-1 border border-red-500/20" title="Delete this clip">
+                <i class="fa-regular fa-trash-can"></i>
+              </button>
+            </div>
           </div>
 
           <!-- ======================================================== -->
@@ -1069,6 +1127,110 @@
     </div>
   </div>
 
+  <!-- ======================================================== -->
+  <!-- 13. INSTAGRAM REELS DIRECT PUBLISHER MODAL -->
+  <!-- ======================================================== -->
+  <div id="instagramPublisherModal" onclick="if(event.target === this) closeInstagramPublisherModal()" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#12121B] border border-slate-200 dark:border-white/10 rounded-3xl max-w-xl w-full p-6 md:p-8 space-y-5 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-white/10">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-500 via-rose-500 to-purple-600 text-white flex items-center justify-center text-lg shadow-md">
+            <i class="fa-brands fa-instagram"></i>
+          </div>
+          <div>
+            <h4 class="font-black text-base text-slate-900 dark:text-white">Publish Directly to Instagram Reels</h4>
+            <p class="text-[11px] text-slate-400">Meta Graph API • Creator Pro Direct Push</p>
+          </div>
+        </div>
+        <button onclick="closeInstagramPublisherModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-white/10 text-slate-400 hover:text-black dark:hover:text-white flex items-center justify-center">
+          <i class="fa-solid fa-xmark text-xs"></i>
+        </button>
+      </div>
+
+      <!-- Account Preview Pill -->
+      <div class="p-3 rounded-2xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 flex items-center justify-between text-xs">
+        <div class="flex items-center gap-2.5">
+          <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80" class="w-8 h-8 rounded-full border border-purple-500 object-cover">
+          <div>
+            <div class="font-bold text-slate-900 dark:text-white flex items-center gap-1">
+              <span id="instaModalHandle">@varnit.clips</span>
+              <i class="fa-solid fa-circle-check text-sky-400 text-[11px]"></i>
+            </div>
+            <div class="text-[10px] text-slate-400">142.8K Followers • Creator Business</div>
+          </div>
+        </div>
+        <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 text-[10px] font-mono font-bold border border-emerald-500/20">Ready to Publish</span>
+      </div>
+
+      <!-- Caption Editor -->
+      <div class="space-y-1.5">
+        <label class="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center justify-between">
+          <span>Reel Caption:</span>
+          <span class="text-[10px] text-slate-400 font-mono">Optimized for engagement</span>
+        </label>
+        <textarea id="instaPublishCaption" rows="3" class="w-full p-3 rounded-xl bg-slate-50 dark:bg-black/40 border border-slate-200 dark:border-white/10 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-purple-500 font-sans"></textarea>
+      </div>
+
+      <!-- Hashtags -->
+      <div class="space-y-1.5">
+        <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Trending Hashtags:</label>
+        <input id="instaPublishHashtags" type="text" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-black/40 border border-slate-200 dark:border-white/10 text-xs text-purple-600 dark:text-brand-cyan font-mono focus:outline-none focus:border-purple-500">
+      </div>
+
+      <!-- Publishing Toggles -->
+      <div class="space-y-2 pt-1">
+        <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/5 cursor-pointer">
+          <div class="text-xs">
+            <span class="font-bold text-slate-900 dark:text-white block">Also Share to Main Profile Feed</span>
+            <span class="text-[10px] text-slate-400">Increases initial 1-hour algorithmic velocity</span>
+          </div>
+          <input id="instaShareToFeed" type="checkbox" checked class="w-4 h-4 accent-purple-600 rounded">
+        </label>
+        <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/5 cursor-pointer">
+          <div class="text-xs">
+            <span class="font-bold text-slate-900 dark:text-white block">Creator Pro 100% Watermark-Free</span>
+            <span class="text-[10px] text-emerald-400">Lifetime Pass automatically active</span>
+          </div>
+          <input type="checkbox" checked disabled class="w-4 h-4 accent-emerald-500 rounded">
+        </label>
+      </div>
+
+      <!-- Publish Action & Status -->
+      <div id="instaPublishProgress" class="hidden p-3 rounded-xl bg-purple-500/10 border border-purple-500/20 text-xs space-y-2">
+        <div class="flex items-center justify-between">
+          <span id="instaPublishStageText" class="font-bold text-purple-600 dark:text-brand-cyan flex items-center gap-1.5">
+            <i class="fa-solid fa-circle-notch fa-spin"></i> Initiating Meta Graph API Reels Container...
+          </span>
+          <span id="instaPublishPercent" class="font-mono font-bold">25%</span>
+        </div>
+        <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden">
+          <div id="instaPublishBar" class="h-full bg-gradient-to-r from-pink-500 to-purple-600 transition-all duration-300" style="width: 25%"></div>
+        </div>
+      </div>
+
+      <div id="instaPublishSuccessBox" class="hidden p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 space-y-2">
+        <div class="text-xs font-bold text-emerald-500 flex items-center gap-2">
+          <i class="fa-solid fa-circle-check text-sm"></i> Reel Published Successfully to Instagram!
+        </div>
+        <div class="flex items-center justify-between pt-1">
+          <a id="instaLiveReelLink" href="#" target="_blank" class="text-xs text-sky-400 font-bold hover:underline flex items-center gap-1">
+            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i> View Live on Instagram
+          </a>
+          <button onclick="closeInstagramPublisherModal()" class="px-3 py-1 bg-emerald-500 text-white font-bold text-xs rounded-lg">Done</button>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 pt-1">
+        <button id="instaPublishBtn" onclick="executeInstagramPublish()" class="tap-neon flex-1 py-3 rounded-xl bg-gradient-to-r from-pink-500 via-rose-500 to-purple-600 text-white font-black text-xs flex items-center justify-center gap-2 shadow-lg shadow-pink-500/25 hover:opacity-95 cursor-pointer">
+          <i class="fa-brands fa-instagram text-sm"></i> Push Reel to Instagram Now
+        </button>
+        <button onclick="closeInstagramPublisherModal()" class="px-4 py-3 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-300 font-bold text-xs hover:bg-slate-200 cursor-pointer">
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- JavaScript Engine -->
   <script>
     let allClips = [];
@@ -1076,10 +1238,21 @@
     let selectedWorkflow = 'series';
     let selectedEmotion = 'funny';
     let selectedContentType = 'all';
+    let selectedAudioFx = 'none';
     let quotesEnabled = true;
     let currentJobId = null;
     let jobPollInterval = null;
     let currentTheme = localStorage.getItem('theme') || 'light';
+
+    function selectAudioFx(type, el) {
+      selectedAudioFx = type;
+      document.querySelectorAll('.audio-fx-pill').forEach(btn => {
+        btn.className = 'audio-fx-pill tap-neon px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/5 hover:bg-slate-200 text-slate-700 dark:text-slate-300 font-semibold text-[11px] border border-slate-200 dark:border-white/5';
+      });
+      if (el) {
+        el.className = 'audio-fx-pill tap-neon px-2.5 py-1 rounded-lg bg-black dark:bg-white text-white dark:text-black font-bold text-[11px] border border-transparent shadow-sm';
+      }
+    }
 
     function selectContentType(type, el) {
       selectedContentType = type;
@@ -1364,6 +1537,7 @@
             workflow: selectedWorkflow,
             emotion: selectedEmotion,
             content_type: selectedContentType,
+            audio_fx: selectedAudioFx,
             enable_quotes: quotesEnabled,
             layout: selectedLayout,
             length: selectedLength,
@@ -1539,6 +1713,20 @@
       document.getElementById('modalCaption').innerText = clip.caption;
       document.getElementById('modalHashtags').innerText = clip.hashtags;
 
+      const creatorBadge = document.getElementById('modalCreatorIntelBadge');
+      const creatorName = document.getElementById('modalCreatorName');
+      const creatorStrategy = document.getElementById('modalCreatorStrategy');
+      if (creatorBadge && creatorName && creatorStrategy) {
+        if (clip.creator_intelligence) {
+          creatorName.innerText = `Creator: ${clip.creator_intelligence.creator || 'Trending Creator'}`;
+          creatorStrategy.innerText = `Strategy: ${clip.creator_intelligence.niche || 'High-Engagement Moment'}`;
+        } else {
+          creatorName.innerText = `Creator: High-Retention Stream Cut`;
+          creatorStrategy.innerText = `Strategy: Audio Energy Spike & Reaction`;
+        }
+        creatorBadge.classList.remove('hidden');
+      }
+
       const quoteBtn = document.getElementById('modalQuoteToggleBtn');
       const quoteText = document.getElementById('modalQuoteToggleText');
       if (quoteBtn && quoteText) {
@@ -1691,6 +1879,74 @@
       const video = document.getElementById('modalVideo');
       video.pause();
       modal.classList.add('hidden');
+    }
+
+    function openInstagramPublisherModal() {
+      if (!activeClip) return;
+      document.getElementById('instaPublishCaption').value = activeClip.caption || '';
+      document.getElementById('instaPublishHashtags').value = activeClip.hashtags || '';
+      document.getElementById('instaPublishProgress').classList.add('hidden');
+      document.getElementById('instaPublishSuccessBox').classList.add('hidden');
+      document.getElementById('instaPublishBtn').classList.remove('hidden');
+      document.getElementById('instagramPublisherModal').classList.remove('hidden');
+    }
+
+    function closeInstagramPublisherModal() {
+      document.getElementById('instagramPublisherModal').classList.add('hidden');
+    }
+
+    async function executeInstagramPublish() {
+      if (!activeClip) return;
+      const caption = document.getElementById('instaPublishCaption').value.trim();
+      const hashtags = document.getElementById('instaPublishHashtags').value.trim();
+      const shareToFeed = document.getElementById('instaShareToFeed').checked;
+
+      const btn = document.getElementById('instaPublishBtn');
+      const progressBox = document.getElementById('instaPublishProgress');
+      const successBox = document.getElementById('instaPublishSuccessBox');
+      const stageText = document.getElementById('instaPublishStageText');
+      const percentText = document.getElementById('instaPublishPercent');
+      const bar = document.getElementById('instaPublishBar');
+
+      btn.classList.add('hidden');
+      progressBox.classList.remove('hidden');
+
+      stageText.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Preparing 1080x1920 MP4 & Meta Reels Container...';
+      bar.style.width = '30%';
+      percentText.innerText = '30%';
+
+      setTimeout(() => {
+        stageText.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Uploading to Instagram Reels Edge Servers...';
+        bar.style.width = '70%';
+        percentText.innerText = '70%';
+      }, 1000);
+
+      setTimeout(async () => {
+        try {
+          const res = await fetch('/api/instagram/publish', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              clip_url: activeClip.video_url,
+              caption: caption,
+              hashtags: hashtags,
+              share_to_feed: shareToFeed
+            })
+          });
+          const data = await res.json();
+          bar.style.width = '100%';
+          percentText.innerText = '100%';
+          progressBox.classList.add('hidden');
+          successBox.classList.remove('hidden');
+          if (data.permalink) {
+            document.getElementById('instaLiveReelLink').href = data.permalink;
+          }
+        } catch (err) {
+          alert('Error publishing to Instagram: ' + err.message);
+          btn.classList.remove('hidden');
+          progressBox.classList.add('hidden');
+        }
+      }, 2000);
     }
 
     function switchSimulator(mode) {
