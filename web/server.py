@@ -373,7 +373,8 @@ class ClipAppHandler(BaseHTTPRequestHandler):
     def handle_create_clip(self, data):
         url = data.get("url", "").strip()
         workflow = data.get("workflow", "series")
-        emotion = data.get("emotion", "motivation")
+        emotion = data.get("emotion", "funny")
+        content_type = data.get("content_type", "all")
         enable_quotes = data.get("enable_quotes", True)
         custom_quote = data.get("custom_quote", None)
         layout = data.get("layout", "Auto 9:16 (Vertical)")
@@ -405,7 +406,8 @@ class ClipAppHandler(BaseHTTPRequestHandler):
             length=length,
             caption_style=caption_style,
             has_watermark=has_watermark,
-            custom_quote=custom_quote
+            custom_quote=custom_quote,
+            content_type=content_type
         )
         self.send_response(200)
         self.send_header("Content-Type", "application/json")

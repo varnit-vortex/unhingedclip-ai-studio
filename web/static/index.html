@@ -277,84 +277,115 @@
     </div>
 
     <!-- ======================================================== -->
-    <!-- CINEMATIC ARCHETYPES & AESTHETIC QUOTE PRESETS (ZERO EMOJIS) -->
+    <!-- CONTENT SOURCE & EMOTION FILTERS (STREAMS, MATCHES, PODCASTS, TEACHING) -->
     <!-- ======================================================== -->
     <section class="space-y-3.5">
-      <div class="flex items-center justify-between">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5">
         <div>
           <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <span>Choose Cinematic Archetype</span>
-            <span class="px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-600 dark:text-brand-cyan text-[10px] font-mono font-bold border border-purple-500/20">Studio Editorial & Kinetic Overlay • Anti-Copyright Shield</span>
+            <span>Target Emotion & Content Source Filter</span>
+            <span class="px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-600 dark:text-brand-cyan text-[10px] font-mono font-bold border border-purple-500/20">AI Spike Detection Active</span>
           </h3>
-          <p class="text-[11px] text-slate-400">Applies transformative color grade, acoustic EQ shift, and editorial typography</p>
+          <p class="text-[11px] text-slate-400">Extracts peak viral moments from Live Streams, Sports Matches, Podcasts, or Lectures with zero emojis</p>
         </div>
       </div>
 
-      <div class="grid grid-cols-2 md:grid-cols-6 gap-3">
+      <!-- 1. Content Source Mode Filter Pills -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="selectContentType('all', this)" class="content-source-pill tap-neon px-3 py-1.5 rounded-xl bg-black dark:bg-white text-white dark:text-black text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+          <i class="fa-solid fa-globe text-[11px]"></i> <span>All Sources</span>
+        </button>
+        <button onclick="selectContentType('streaming', this)" class="content-source-pill tap-neon px-3 py-1.5 rounded-xl bg-white dark:bg-[#12121A] text-slate-700 dark:text-slate-300 text-xs font-semibold border border-slate-200 dark:border-white/10 hover:border-purple-500 flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-gamepad text-purple-400 text-[11px]"></i> <span>Live Streaming</span>
+        </button>
+        <button onclick="selectContentType('sports', this)" class="content-source-pill tap-neon px-3 py-1.5 rounded-xl bg-white dark:bg-[#12121A] text-slate-700 dark:text-slate-300 text-xs font-semibold border border-slate-200 dark:border-white/10 hover:border-purple-500 flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-trophy text-amber-400 text-[11px]"></i> <span>Matches & Sports</span>
+        </button>
+        <button onclick="selectContentType('podcasts', this)" class="content-source-pill tap-neon px-3 py-1.5 rounded-xl bg-white dark:bg-[#12121A] text-slate-700 dark:text-slate-300 text-xs font-semibold border border-slate-200 dark:border-white/10 hover:border-purple-500 flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-microphone-lines text-emerald-400 text-[11px]"></i> <span>Podcasts & Talks</span>
+        </button>
+        <button onclick="selectContentType('teaching', this)" class="content-source-pill tap-neon px-3 py-1.5 rounded-xl bg-white dark:bg-[#12121A] text-slate-700 dark:text-slate-300 text-xs font-semibold border border-slate-200 dark:border-white/10 hover:border-purple-500 flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-graduation-cap text-sky-400 text-[11px]"></i> <span>Teaching & Education</span>
+        </button>
+      </div>
+
+      <!-- 2. Emotion Archetype Cards Grid (Funny as Flagship Option 1) -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-7 gap-2.5">
         
-        <!-- Emotion 1: Discipline & Hustle (Active Default) -->
-        <div onclick="selectEmotion('motivation', this)" class="emotion-card card-neon cursor-pointer p-3.5 rounded-2xl bg-slate-50 dark:bg-[#151522] border-2 border-black dark:border-white ring-2 ring-purple-500/50 transition shadow-sm space-y-2">
+        <!-- Emotion 1: Funny & Comedy (ACTIVE DEFAULT) -->
+        <div onclick="selectEmotion('funny', this)" class="emotion-card card-neon cursor-pointer p-3 rounded-2xl bg-slate-50 dark:bg-[#151522] border-2 border-black dark:border-white ring-2 ring-purple-500/50 transition shadow-sm space-y-2">
+          <div class="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-500 flex items-center justify-center text-sm">
+            <i class="fa-solid fa-face-laugh-squint"></i>
+          </div>
+          <div>
+            <div class="font-bold text-xs text-slate-900 dark:text-white">Funny & Comedy</div>
+            <p class="text-[9px] text-slate-500 dark:text-slate-400 leading-tight mt-0.5 font-medium">Streams • Fails • Roasts</p>
+          </div>
+        </div>
+
+        <!-- Emotion 2: Hype & Clutch (Matches & Sports) -->
+        <div onclick="selectEmotion('hype', this)" class="emotion-card card-neon cursor-pointer p-3 rounded-2xl bg-white dark:bg-[#101018] border border-slate-200 dark:border-white/[0.08] transition shadow-sm space-y-2">
+          <div class="w-8 h-8 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center text-sm">
+            <i class="fa-solid fa-fire-flame-curved"></i>
+          </div>
+          <div>
+            <div class="font-bold text-xs text-slate-900 dark:text-white">Hype & Clutch</div>
+            <p class="text-[9px] text-slate-500 dark:text-slate-400 leading-tight mt-0.5 font-medium">Matches • Sports • Goals</p>
+          </div>
+        </div>
+
+        <!-- Emotion 3: Teaching & Knowledge -->
+        <div onclick="selectEmotion('teaching', this)" class="emotion-card card-neon cursor-pointer p-3 rounded-2xl bg-white dark:bg-[#101018] border border-slate-200 dark:border-white/[0.08] transition shadow-sm space-y-2">
+          <div class="w-8 h-8 rounded-xl bg-sky-500/15 border border-sky-500/30 text-sky-400 flex items-center justify-center text-sm">
+            <i class="fa-solid fa-graduation-cap"></i>
+          </div>
+          <div>
+            <div class="font-bold text-xs text-slate-900 dark:text-white">Teaching</div>
+            <p class="text-[9px] text-slate-500 dark:text-slate-400 leading-tight mt-0.5 font-medium">Lectures • Mental Models</p>
+          </div>
+        </div>
+
+        <!-- Emotion 4: Podcast Wisdom -->
+        <div onclick="selectEmotion('podcast', this)" class="emotion-card card-neon cursor-pointer p-3 rounded-2xl bg-white dark:bg-[#101018] border border-slate-200 dark:border-white/[0.08] transition shadow-sm space-y-2">
+          <div class="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center text-sm">
+            <i class="fa-solid fa-microphone-lines"></i>
+          </div>
+          <div>
+            <div class="font-bold text-xs text-slate-900 dark:text-white">Podcast Truth</div>
+            <p class="text-[9px] text-slate-500 dark:text-slate-400 leading-tight mt-0.5 font-medium">Interviews • Deep Talks</p>
+          </div>
+        </div>
+
+        <!-- Emotion 5: Discipline & Hustle -->
+        <div onclick="selectEmotion('motivation', this)" class="emotion-card card-neon cursor-pointer p-3 rounded-2xl bg-white dark:bg-[#101018] border border-slate-200 dark:border-white/[0.08] transition shadow-sm space-y-2">
           <div class="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-500 flex items-center justify-center text-sm">
             <i class="fa-solid fa-arrow-trend-up"></i>
           </div>
           <div>
             <div class="font-bold text-xs text-slate-900 dark:text-white">Discipline</div>
-            <p class="text-[10px] text-slate-500 dark:text-slate-400 leading-tight mt-0.5 font-medium">Hustle & Doctrine</p>
+            <p class="text-[9px] text-slate-500 dark:text-slate-400 leading-tight mt-0.5 font-medium">Grind & Execution</p>
           </div>
         </div>
 
-        <!-- Emotion 2: Deep Reflection -->
-        <div onclick="selectEmotion('heartbreak', this)" class="emotion-card card-neon cursor-pointer p-3.5 rounded-2xl bg-white dark:bg-[#101018] border border-slate-200 dark:border-white/[0.08] transition shadow-sm space-y-2">
-          <div class="w-8 h-8 rounded-xl bg-sky-500/15 border border-sky-500/30 text-sky-400 flex items-center justify-center text-sm">
+        <!-- Emotion 6: Deep Reflection -->
+        <div onclick="selectEmotion('heartbreak', this)" class="emotion-card card-neon cursor-pointer p-3 rounded-2xl bg-white dark:bg-[#101018] border border-slate-200 dark:border-white/[0.08] transition shadow-sm space-y-2">
+          <div class="w-8 h-8 rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-400 flex items-center justify-center text-sm">
             <i class="fa-regular fa-moon"></i>
           </div>
           <div>
             <div class="font-bold text-xs text-slate-900 dark:text-white">Reflection</div>
-            <p class="text-[10px] text-slate-500 dark:text-slate-400 leading-tight mt-0.5 font-medium">Midnight Thoughts</p>
+            <p class="text-[9px] text-slate-500 dark:text-slate-400 leading-tight mt-0.5 font-medium">Midnight Thoughts</p>
           </div>
         </div>
 
-        <!-- Emotion 3: Mind & Psychology -->
-        <div onclick="selectEmotion('mindblown', this)" class="emotion-card card-neon cursor-pointer p-3.5 rounded-2xl bg-white dark:bg-[#101018] border border-slate-200 dark:border-white/[0.08] transition shadow-sm space-y-2">
-          <div class="w-8 h-8 rounded-xl bg-purple-500/15 border border-purple-500/30 text-purple-400 flex items-center justify-center text-sm">
-            <i class="fa-solid fa-brain"></i>
-          </div>
-          <div>
-            <div class="font-bold text-xs text-slate-900 dark:text-white">Psychology</div>
-            <p class="text-[10px] text-slate-500 dark:text-slate-400 leading-tight mt-0.5 font-medium">Perception Index</p>
-          </div>
-        </div>
-
-        <!-- Emotion 4: Humor & Satire -->
-        <div onclick="selectEmotion('humor', this)" class="emotion-card card-neon cursor-pointer p-3.5 rounded-2xl bg-white dark:bg-[#101018] border border-slate-200 dark:border-white/[0.08] transition shadow-sm space-y-2">
-          <div class="w-8 h-8 rounded-xl bg-yellow-500/15 border border-yellow-500/30 text-yellow-400 flex items-center justify-center text-sm">
-            <i class="fa-solid fa-bolt-lightning"></i>
-          </div>
-          <div>
-            <div class="font-bold text-xs text-slate-900 dark:text-white">Satire</div>
-            <p class="text-[10px] text-slate-500 dark:text-slate-400 leading-tight mt-0.5 font-medium">Unfiltered Realism</p>
-          </div>
-        </div>
-
-        <!-- Emotion 5: Philosophy & Wisdom -->
-        <div onclick="selectEmotion('wholesome', this)" class="emotion-card card-neon cursor-pointer p-3.5 rounded-2xl bg-white dark:bg-[#101018] border border-slate-200 dark:border-white/[0.08] transition shadow-sm space-y-2">
-          <div class="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center text-sm">
-            <i class="fa-solid fa-infinity"></i>
-          </div>
-          <div>
-            <div class="font-bold text-xs text-slate-900 dark:text-white">Philosophy</div>
-            <p class="text-[10px] text-slate-500 dark:text-slate-400 leading-tight mt-0.5 font-medium">Wisdom Archive</p>
-          </div>
-        </div>
-
-        <!-- Emotion 6: Raw Dialogue & Debate -->
-        <div onclick="selectEmotion('confrontation', this)" class="emotion-card card-neon cursor-pointer p-3.5 rounded-2xl bg-white dark:bg-[#101018] border border-slate-200 dark:border-white/[0.08] transition shadow-sm space-y-2">
-          <div class="w-8 h-8 rounded-xl bg-orange-500/15 border border-orange-500/30 text-orange-400 flex items-center justify-center text-sm">
+        <!-- Emotion 7: Raw Dialogue & Debate -->
+        <div onclick="selectEmotion('confrontation', this)" class="emotion-card card-neon cursor-pointer p-3 rounded-2xl bg-white dark:bg-[#101018] border border-slate-200 dark:border-white/[0.08] transition shadow-sm space-y-2">
+          <div class="w-8 h-8 rounded-xl bg-red-500/15 border border-red-500/30 text-red-400 flex items-center justify-center text-sm">
             <i class="fa-solid fa-scale-balanced"></i>
           </div>
           <div>
-            <div class="font-bold text-xs text-slate-900 dark:text-white">Raw Dialogue</div>
-            <p class="text-[10px] text-slate-500 dark:text-slate-400 leading-tight mt-0.5 font-medium">Tension & Debate</p>
+            <div class="font-bold text-xs text-slate-900 dark:text-white">Raw Debate</div>
+            <p class="text-[9px] text-slate-500 dark:text-slate-400 leading-tight mt-0.5 font-medium">Streamer Rage • Tension</p>
           </div>
         </div>
 
@@ -1043,19 +1074,43 @@
     let allClips = [];
     let activeClip = null;
     let selectedWorkflow = 'series';
-    let selectedEmotion = 'motivation';
+    let selectedEmotion = 'funny';
+    let selectedContentType = 'all';
     let quotesEnabled = true;
     let currentJobId = null;
     let jobPollInterval = null;
     let currentTheme = localStorage.getItem('theme') || 'light';
 
+    function selectContentType(type, el) {
+      selectedContentType = type;
+      document.querySelectorAll('.content-source-pill').forEach(btn => {
+        btn.className = 'content-source-pill tap-neon px-3 py-1.5 rounded-xl bg-white dark:bg-[#12121A] text-slate-700 dark:text-slate-300 text-xs font-semibold border border-slate-200 dark:border-white/10 hover:border-purple-500 flex items-center gap-1.5 transition';
+      });
+      if (el) {
+        el.className = 'content-source-pill tap-neon px-3 py-1.5 rounded-xl bg-black dark:bg-white text-white dark:text-black text-xs font-bold flex items-center gap-1.5 shadow-sm transition';
+      }
+      if (type === 'streaming') {
+        const funnyCard = document.querySelector(".emotion-card[onclick*='funny']");
+        if (funnyCard) selectEmotion('funny', funnyCard);
+      } else if (type === 'sports') {
+        const hypeCard = document.querySelector(".emotion-card[onclick*='hype']");
+        if (hypeCard) selectEmotion('hype', hypeCard);
+      } else if (type === 'podcasts') {
+        const podCard = document.querySelector(".emotion-card[onclick*='podcast']");
+        if (podCard) selectEmotion('podcast', podCard);
+      } else if (type === 'teaching') {
+        const teachCard = document.querySelector(".emotion-card[onclick*='teaching']");
+        if (teachCard) selectEmotion('teaching', teachCard);
+      }
+    }
+
     function selectEmotion(emo, el) {
       selectedEmotion = emo;
       document.querySelectorAll('.emotion-card').forEach(c => {
-        c.className = 'emotion-card card-neon cursor-pointer p-3.5 rounded-2xl bg-white dark:bg-[#101018] border border-slate-200 dark:border-white/[0.08] transition shadow-sm space-y-2';
+        c.className = 'emotion-card card-neon cursor-pointer p-3 rounded-2xl bg-white dark:bg-[#101018] border border-slate-200 dark:border-white/[0.08] transition shadow-sm space-y-2';
       });
       if (el) {
-        el.className = 'emotion-card card-neon cursor-pointer p-3.5 rounded-2xl bg-slate-50 dark:bg-[#151522] border-2 border-black dark:border-white ring-2 ring-purple-500/50 transition shadow-sm space-y-2';
+        el.className = 'emotion-card card-neon cursor-pointer p-3 rounded-2xl bg-slate-50 dark:bg-[#151522] border-2 border-black dark:border-white ring-2 ring-purple-500/50 transition shadow-sm space-y-2';
       }
     }
 
@@ -1308,6 +1363,7 @@
             url: url,
             workflow: selectedWorkflow,
             emotion: selectedEmotion,
+            content_type: selectedContentType,
             enable_quotes: quotesEnabled,
             layout: selectedLayout,
             length: selectedLength,

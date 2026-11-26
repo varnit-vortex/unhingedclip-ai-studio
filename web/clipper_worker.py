@@ -44,6 +44,78 @@ os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 # Emotion Archetypes & Aesthetic Quote Presets (Cinematic Studio Grade • Zero Emojis)
 EMOTION_PRESETS = {
+    "funny": {
+        "id": "funny",
+        "label": "Funny & Comedy",
+        "badge": "COMEDY ARCHIVE",
+        "border_rgb": (0.98, 0.82, 0.25),
+        "quotes": [
+            ("Bro thought he was the main character,", "until reality intervened.", "UNFILTERED COMEDY"),
+            ("Confidence is silent.", "This mistake was loud.", "INSTANT REGRET ARCHIVE"),
+            ("There was a strategic attempt made.", "A completely disastrous attempt.", "COMEDY CHRONICLES"),
+            ("Calculated risk,", "terrible math.", "THE COMEDY VAULT")
+        ],
+        "banner_hook": "HE GENUINELY THOUGHT THIS WOULD WORK",
+        "sub_hook": "THE AUDACITY OF THIS MOMENT",
+        "outro_brand": "COMEDY ARCHIVE",
+        "outro_cta": "Rate This Reaction (1-10)",
+        "outro_sub": "Follow For Daily Unfiltered Laughs",
+        "hashtags": "#Funny #Comedy #Hilarious #InstantRegret #Fails #Meme #Shorts #Reels"
+    },
+    "hype": {
+        "id": "hype",
+        "label": "Hype & Clutch",
+        "badge": "PEAK CLUTCH",
+        "border_rgb": (0.98, 0.32, 0.38),
+        "quotes": [
+            ("Pressure breaks ordinary minds.", "It turns masters into legends.", "CHAMPIONSHIP MENTALITY"),
+            ("Never count them out", "until the final second expires.", "CLUTCH CHRONICLES"),
+            ("Ice in the veins,", "greatness in execution.", "PEAK PERFORMANCE"),
+            ("They said it was impossible.", "Then history happened.", "IMPOSSIBLE ODDS")
+        ],
+        "banner_hook": "THE MOMENT HISTORY WAS WRITTEN",
+        "sub_hook": "AGAINST ALL STATISTICAL ODDS",
+        "outro_brand": "CLUTCH ARCHIVE",
+        "outro_cta": "Did You Expect This Outcome?",
+        "outro_sub": "Follow For High-Stakes Sports & Match Moments",
+        "hashtags": "#Sports #Clutch #Hype #Comeback #ImpossibleOdds #PeakMoment #Reels"
+    },
+    "teaching": {
+        "id": "teaching",
+        "label": "Teaching & Knowledge",
+        "badge": "GENIUS INSIGHT",
+        "border_rgb": (0.20, 0.75, 0.95),
+        "quotes": [
+            ("Simplicity is the ultimate sophistication", "behind complex truths.", "KNOWLEDGE ARCHIVE"),
+            ("The mind once expanded by a new idea", "never regains its original dimensions.", "EDUCATION MATRIX"),
+            ("Most people see the symptom.", "Masters understand the root cause.", "DEEP PRINCIPLES"),
+            ("If you cannot explain it simply,", "you do not understand it well enough.", "INTELLECT VAULT")
+        ],
+        "banner_hook": "WHAT SCHOOL FORGOT TO TEACH YOU",
+        "sub_hook": "THE PRINCIPLE THAT CHANGES EVERYTHING",
+        "outro_brand": "INTELLECT ARCHIVE",
+        "outro_cta": "Save This Lesson For Later",
+        "outro_sub": "Follow For Daily Mental Models & Insights",
+        "hashtags": "#Education #Knowledge #MentalModels #LifeLessons #DidYouKnow #Teaching #Shorts"
+    },
+    "podcast": {
+        "id": "podcast",
+        "label": "Podcast Wisdom",
+        "badge": "UNFILTERED TRUTH",
+        "border_rgb": (0.30, 0.85, 0.55),
+        "quotes": [
+            ("Most people listen to reply,", "rarely do they listen to understand.", "PODCAST ARCHIVES"),
+            ("Your circle should discuss strategy,", "not people and drama.", "UNFILTERED DIALOGUE"),
+            ("The greatest danger is not aiming too high,", "it is aiming too low and hitting it.", "DEEP CONVERSATIONS"),
+            ("Character is what you do", "when nobody is watching.", "AUTHENTIC DIALOGUE")
+        ],
+        "banner_hook": "THE BRUTAL TRUTH NOBODY SAYS",
+        "sub_hook": "THIS CONVERSATION HITS DIFFERENT",
+        "outro_brand": "PODCAST ARCHIVE",
+        "outro_cta": "Where Do You Stand On This?",
+        "outro_sub": "Follow For Deep Dialogue & Unfiltered Truths",
+        "hashtags": "#Podcast #Interview #DeepTalk #Unfiltered #LifeLessons #Perspective #Reels"
+    },
     "motivation": {
         "id": "motivation",
         "label": "Discipline & Hustle",
@@ -80,60 +152,6 @@ EMOTION_PRESETS = {
         "outro_sub": "Save To Revisit Tonight",
         "hashtags": "#DeepThoughts #Reflection #Healing #MidnightThoughts #Emotional #Perspective #Reels"
     },
-    "mindblown": {
-        "id": "mindblown",
-        "label": "Psychology & Perception",
-        "badge": "PERCEPTION INDEX",
-        "border_rgb": (0.72, 0.45, 0.95),
-        "quotes": [
-            ("Observe carefully those", "who stay silent when you win.", "HUMAN NATURE LAWS"),
-            ("When they talk behind your back,", "it confirms you are miles ahead.", "POWER DYNAMICS"),
-            ("The hardest truth to accept:", "not everyone sees the world with your heart.", "OBSERVER LOG"),
-            ("Never broadcast your intentions", "before executing the strategy.", "STRATEGIC MASTERY")
-        ],
-        "banner_hook": "PSYCHOLOGICAL REALITY",
-        "sub_hook": "ONCE OBSERVED IT CANNOT BE UNSEEN",
-        "outro_brand": "PSYCHOLOGY VAULT",
-        "outro_cta": "Notice The Subconscious Pattern",
-        "outro_sub": "Share With A Keen Observer",
-        "hashtags": "#DarkPsychology #HumanBehavior #PsychologyFacts #Mindset #PowerDynamics #Shorts"
-    },
-    "humor": {
-        "id": "humor",
-        "label": "Satire & Realism",
-        "badge": "UNFILTERED SATIRE",
-        "border_rgb": (0.95, 0.85, 0.30),
-        "quotes": [
-            ("Common sense is rare.", "Those who need it never seek it.", "REALITY CHRONICLES"),
-            ("I am conserving energy", "for battles worth fighting.", "UNFILTERED LOG"),
-            ("Patience is an art form", "rarely mastered in chaos.", "MODERN DILEMMAS"),
-            ("Moving forward one day at a time", "without unnecessary drama.", "SURVIVAL HANDBOOK")
-        ],
-        "banner_hook": "THE UNEXPECTED TURN",
-        "sub_hook": "WHEN CONFIDENCE MEETS REALITY",
-        "outro_brand": "UNFILTERED ARCHIVE",
-        "outro_cta": "Watch The Full Moment",
-        "outro_sub": "Follow For Daily Unfiltered Edits",
-        "hashtags": "#Relatable #Satire #Irony #Comedy #Unfiltered #DailyLaughs #Shorts"
-    },
-    "wholesome": {
-        "id": "wholesome",
-        "label": "Wisdom & Philosophy",
-        "badge": "PHILOSOPHY ARCHIVE",
-        "border_rgb": (0.35, 0.85, 0.60),
-        "quotes": [
-            ("Treat others the way", "you want your legacy remembered.", "ANCIENT WISDOM"),
-            ("A single moment of patience", "prevents a lifetime of regret.", "STOIC PRINCIPLES"),
-            ("Become the sanctuary", "you needed during the storm.", "GENTLE LESSONS"),
-            ("Inner peace remains the ultimate luxury", "in a noisy world.", "MINDFUL PERSPECTIVE")
-        ],
-        "banner_hook": "A PERSPECTIVE SHIFT",
-        "sub_hook": "LESSONS THAT STAND THE TEST OF TIME",
-        "outro_brand": "WISDOM SERIES",
-        "outro_cta": "Reflect On This Today",
-        "outro_sub": "Pass This Insight Forward",
-        "hashtags": "#Stoicism #Philosophy #LifeLessons #Wisdom #PersonalGrowth #Perspective #Reels"
-    },
     "confrontation": {
         "id": "confrontation",
         "label": "Tension & Raw Debate",
@@ -154,15 +172,46 @@ EMOTION_PRESETS = {
     }
 }
 
+# Aliases for backward compatibility and flexible mapping
+EMOTION_PRESETS["humor"] = EMOTION_PRESETS["funny"]
+EMOTION_PRESETS["comedy"] = EMOTION_PRESETS["funny"]
+EMOTION_PRESETS["clutch"] = EMOTION_PRESETS["hype"]
+EMOTION_PRESETS["sports"] = EMOTION_PRESETS["hype"]
+EMOTION_PRESETS["mindblown"] = EMOTION_PRESETS["teaching"]
+EMOTION_PRESETS["education"] = EMOTION_PRESETS["teaching"]
+EMOTION_PRESETS["wholesome"] = EMOTION_PRESETS["podcast"]
+EMOTION_PRESETS["wisdom"] = EMOTION_PRESETS["podcast"]
+
 JOBS = {}
 
 def get_job(job_id: str):
     return JOBS.get(job_id)
 
+def parse_url_time(url: str):
+    """Extract starting timestamp from YouTube/video URLs (e.g. ?t=120 or &t=2m30s)."""
+    try:
+        parsed = urllib.parse.urlparse(url)
+        q = urllib.parse.parse_qs(parsed.query)
+        t_val = q.get('t', [None])[0]
+        if not t_val and parsed.fragment:
+            f_q = urllib.parse.parse_qs(parsed.fragment)
+            t_val = f_q.get('t', [None])[0]
+        if t_val:
+            m = re.match(r'^(?:(?:(\d+)h)?(\d+)m)?(\d+)(?:s)?$', t_val)
+            if m:
+                h = int(m.group(1) or 0)
+                m_min = int(m.group(2) or 0)
+                s = int(m.group(3) or 0)
+                return h * 3600 + m_min * 60 + s
+            return float(t_val.rstrip('s'))
+    except Exception:
+        pass
+    return None
+
 def create_clipping_job(
     url: str,
     workflow: str = "series",
-    emotion: str = "motivation",
+    emotion: str = "funny",
     enable_quotes: bool = True,
     layout: str = "Auto 9:16 (Vertical)",
     length: str = "Auto (15-30s)",
@@ -170,7 +219,8 @@ def create_clipping_job(
     has_watermark: bool = False,
     custom_hook: str = None,
     custom_sub: str = None,
-    custom_quote: tuple = None
+    custom_quote: tuple = None,
+    content_type: str = "all"
 ) -> str:
     job_id = f"job_{int(time.time())}_{uuid.uuid4().hex[:6]}"
     job = {
@@ -186,6 +236,7 @@ def create_clipping_job(
         "custom_hook": custom_hook,
         "custom_sub": custom_sub,
         "custom_quote": custom_quote,
+        "content_type": content_type,
         "state": "queued",
         "progress": 5,
         "stage": "Queued in Unhinged AI Pipeline...",
@@ -400,19 +451,155 @@ def _create_outro_overlay(brand_text: str, cta_text: str, sub_text: str) -> str:
 
 import re
 
-def generate_viral_suggestions(title: str, workflow: str = "series"):
+def generate_viral_suggestions(title: str, workflow: str = "series", emotion: str = "funny", content_type: str = "all"):
     t_lower = title.lower()
     clean_t = re.sub(r"[^\w\s]", "", title).strip()
     words = clean_t.split()
     subject = " ".join(words[:4]).upper() if words else "THIS MOMENT"
+    emo = emotion.lower()
+    src = content_type.lower()
     
     is_comparison = any(k in t_lower for k in ["vs", "comparison", "2013", "2026", "evolution", "graphics", "old", "new"])
     is_speed_stream = any(k in t_lower for k in ["speed", "ishowspeed", "stream", "kai", "rage", "npc", "reaction", "vod"])
     is_money = any(k in t_lower for k in ["money", "cash", "dollar", "rich", "millionaire", "business", "earn", "wealth", "paid", "crypto", "buy", "spent", "giveaway", "job", "hustle"])
     is_guide_secret = any(k in t_lower for k in ["mistake", "dont", "do not", "secret", "hidden", "cant", "can not", "never", "tips", "truth"])
-    is_podcast = any(k in t_lower for k in ["podcast", "interview", "debate", "talk", "rogan", "huberman", "life"])
+    is_podcast = any(k in t_lower for k in ["podcast", "interview", "debate", "talk", "rogan", "huberman", "life"]) or src == "podcasts"
+    is_sports = any(k in t_lower for k in ["match", "vs", "goal", "cricket", "football", "clutch", "tournament", "esports", "ufc"]) or src == "sports"
+    is_teaching = any(k in t_lower for k in ["lecture", "explain", "lesson", "how to", "tutorial", "science", "physics", "math", "history"]) or src == "teaching"
 
     suggestions = []
+
+    # Dedicated Category: Primary Emotion / Content Source Hooks
+    if emo in ("funny", "comedy"):
+        suggestions.append({
+            "id": "sug_fun_1",
+            "category": "Peak Comedy",
+            "badge": "Instant Regret",
+            "hook_title": "HE THOUGHT HE WAS THE MAIN CHARACTER",
+            "subtitle": "UNTIL REALITY INTERVENED",
+            "quote_l1": "Confidence is silent.",
+            "quote_l2": "This mistake was loud.",
+            "quote_author": "INSTANT REGRET ARCHIVE",
+            "caption": f"Watch the exact split-second where full confidence turns into immediate regret in {clean_t[:25]}. Rate this reaction from 1 to 10!",
+            "hashtags": "#Funny #Comedy #InstantRegret #Fails #Meme #Relatable #Shorts #Reels",
+            "virality_score": 99,
+            "style": "yellow"
+        })
+        suggestions.append({
+            "id": "sug_fun_2",
+            "category": "Chaotic Banter",
+            "badge": "Unfiltered Laughs",
+            "hook_title": "BRO FORGOT THE CAMERA WAS ROLLING",
+            "subtitle": "THE AUDACITY OF THIS MOMENT",
+            "quote_l1": "Bro thought he was invincible,",
+            "quote_l2": "then this happened.",
+            "quote_author": "UNFILTERED COMEDY",
+            "caption": f"The entire dynamic changed in one sentence. You genuinely cannot script timing this chaotic in {clean_t[:25]}!",
+            "hashtags": "#Humor #ComedyGold #StreamerMoments #FunnyClips #ViralLaughs #Reels",
+            "virality_score": 98,
+            "style": "cyan"
+        })
+        suggestions.append({
+            "id": "sug_fun_3",
+            "category": "Meme Timing",
+            "badge": "Comedy Gold",
+            "hook_title": "THE TIMING WAS TOO ACCIDENTAL",
+            "subtitle": "CALCULATED RISK TERRIBLE MATH",
+            "quote_l1": "Calculated risk,",
+            "quote_l2": "terrible execution.",
+            "quote_author": "THE COMEDY VAULT",
+            "caption": f"Out of millions of possible outcomes, this was by far the funniest one possible. Did anyone else notice this detail?",
+            "hashtags": "#TimingIsEverything #AccidentalComedy #Laughs #TrendingReels #Shorts",
+            "virality_score": 97,
+            "style": "pink"
+        })
+    elif emo in ("hype", "clutch") or is_sports:
+        suggestions.append({
+            "id": "sug_hype_1",
+            "category": "Championship Clutch",
+            "badge": "Final Seconds",
+            "hook_title": "THE COMEBACK THAT DEFIED ALL ODDS",
+            "subtitle": "WHEN PURE INSTINCT TAKES OVER",
+            "quote_l1": "Pressure breaks ordinary minds.",
+            "quote_l2": "It turns masters into legends.",
+            "quote_author": "CHAMPIONSHIP MENTALITY",
+            "caption": f"With almost zero statistical probability remaining, watch how pure composure produced history in {clean_t[:25]}.",
+            "hashtags": "#Clutch #SportsHighlights #EpicComeback #HypeMoments #Victory #Reels",
+            "virality_score": 99,
+            "style": "cyan"
+        })
+        suggestions.append({
+            "id": "sug_hype_2",
+            "category": "Adrenaline Index",
+            "badge": "Peak Performance",
+            "hook_title": "ICE IN THE VEINS UNDER PRESSURE",
+            "subtitle": "AGAINST ALL STATISTICAL PROBABILITY",
+            "quote_l1": "Never count them out",
+            "quote_l2": "until the final second expires.",
+            "quote_author": "CLUTCH CHRONICLES",
+            "caption": f"Absolute silence before the decisive execution. Rate this play from 1 to 10!",
+            "hashtags": "#GameWinner #IceInVeins #MatchClimax #UnbelievablePlays #Shorts",
+            "virality_score": 98,
+            "style": "pink"
+        })
+    elif emo in ("teaching", "education") or is_teaching:
+        suggestions.append({
+            "id": "sug_teach_1",
+            "category": "Mental Model",
+            "badge": "Genius Insight",
+            "hook_title": "WHAT SCHOOL FORGOT TO TEACH YOU",
+            "subtitle": "THE PRINCIPLE BEHIND REALITY",
+            "quote_l1": "Simplicity is the ultimate sophistication",
+            "quote_l2": "behind complex truths.",
+            "quote_author": "KNOWLEDGE ARCHIVE",
+            "caption": f"A single 60-second explanation that changes how you view this fundamental concept in {clean_t[:25]}. Save this for later review.",
+            "hashtags": "#Education #MentalModels #DeepThinking #LifeHacks #ScienceFacts #Learning #Shorts",
+            "virality_score": 99,
+            "style": "cyan"
+        })
+        suggestions.append({
+            "id": "sug_teach_2",
+            "category": "Hidden Truth",
+            "badge": "Core Concept",
+            "hook_title": "WHY 99 PERCENT OF PEOPLE MISUNDERSTAND THIS",
+            "subtitle": "OBSERVE THE PATTERN CAREFULLY",
+            "quote_l1": "Most people see the symptom.",
+            "quote_l2": "Masters understand the root cause.",
+            "quote_author": "DEEP PRINCIPLES",
+            "caption": f"The hidden rule governing everyday outcomes that few people ever articulate. Share with someone who loves deep learning.",
+            "hashtags": "#KnowledgeBomb #DidYouKnow #MindsetShift #EducationReels #Insightful",
+            "virality_score": 98,
+            "style": "yellow"
+        })
+    elif emo in ("podcast", "wholesome") or is_podcast:
+        suggestions.append({
+            "id": "sug_pod_1",
+            "category": "Unfiltered Dialogue",
+            "badge": "Podcast Climax",
+            "hook_title": "THE HARDEST TRUTH HE HAS EVER ADMITTED",
+            "subtitle": "THIS CONVERSATION HITS DIFFERENT",
+            "quote_l1": "Most people listen to reply,",
+            "quote_l2": "rarely do they listen to understand.",
+            "quote_author": "PODCAST ARCHIVES",
+            "caption": f"Notice how the tone shifted the exact second this reality was brought up in {clean_t[:25]}. Where do you stand on this?",
+            "hashtags": "#PodcastClips #DeepConversations #HardTruths #LifeLessons #RealTalk #Reels",
+            "virality_score": 99,
+            "style": "cyan"
+        })
+        suggestions.append({
+            "id": "sug_pod_2",
+            "category": "Human Nature",
+            "badge": "Deep Revelation",
+            "hook_title": "THE BRUTAL REALITY NOBODY TALKS ABOUT",
+            "subtitle": "LISTEN CAREFULLY TO WHAT WAS UNSAID",
+            "quote_l1": "Character is what you do",
+            "quote_l2": "when nobody is watching.",
+            "quote_author": "AUTHENTIC DIALOGUE",
+            "caption": f"An insight that takes decades of life experience to understand. Save to reflect on tonight.",
+            "hashtags": "#WisdomDaily #PerspectiveShift #UnfilteredTruth #SelfAwareness #Shorts",
+            "virality_score": 98,
+            "style": "pink"
+        })
 
     # Category 1: Trend Debates & Comparisons
     if is_money:
@@ -866,10 +1053,36 @@ def _execute_clipping_pipeline(job_id: str):
             elif "Long" in length_pref:
                 desired_len = 55
 
-            start_sec = 0
-            if total_dur > desired_len + 15:
-                # Start after initial pre-roll / intro
-                start_sec = min(30, int(total_dur * 0.12))
+            # Smart Moment Detection: Timestamp -> Heatmap -> Emotion Heuristic
+            parsed_time = parse_url_time(user_url)
+            emotion = job.get("emotion", "funny").lower()
+            content_type = job.get("content_type", "all").lower()
+
+            if parsed_time is not None and parsed_time < total_dur:
+                start_sec = max(0, parsed_time - 2)
+                job["stage"] = f"Targeting specific timestamp: {int(parsed_time)}s from URL..."
+            elif info and info.get("heatmap"):
+                try:
+                    heatmap = info["heatmap"]
+                    peak = max(heatmap, key=lambda x: x.get("value", 0))
+                    start_sec = max(0, float(peak.get("start_time", 0)) - 1.5)
+                    job["stage"] = f"AI Heatmap viral spike detected at {int(start_sec)}s..."
+                except Exception:
+                    start_sec = 0
+            else:
+                if emotion in ("funny", "comedy"):
+                    start_sec = min(35, int(total_dur * 0.28))
+                elif emotion in ("hype", "clutch") or content_type == "sports":
+                    start_sec = max(10, int(total_dur * 0.72))
+                elif content_type == "podcasts" or emotion == "podcast":
+                    start_sec = min(60, int(total_dur * 0.38))
+                elif content_type == "teaching" or emotion == "teaching":
+                    start_sec = min(40, int(total_dur * 0.24))
+                elif total_dur > desired_len + 15:
+                    start_sec = min(30, int(total_dur * 0.12))
+                else:
+                    start_sec = 0
+
             end_sec = min(total_dur, start_sec + desired_len)
             if end_sec <= start_sec or (end_sec - start_sec) < 4:
                 start_sec = 0
@@ -1178,12 +1391,15 @@ def _execute_clipping_pipeline(job_id: str):
         ]
         subprocess.run(cmd_thumb, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
-        # Write post_details.txt
+        # Write post_details.txt (Zero Emojis)
         if is_money:
-            caption = f"This moment from {clean_name} is pure madness 💀 Handing stacks of cash like it's nothing! Rate this from 1 to 10!"
+            caption = f"This moment from {clean_name} is pure madness. Handing stacks of cash like it's nothing! Rate this from 1 to 10."
             hashtags = "#HowIMakeMoney #CashGiveaway #ViralClips #Shorts #Reels #Hustle #DailyMotivation"
+        elif emotion in ("funny", "comedy"):
+            caption = f"He genuinely thought nobody would notice. The timing in {clean_name} was way too accidental. Rate this reaction from 1 to 10!"
+            hashtags = "#Funny #Comedy #Hilarious #InstantRegret #Fails #Meme #Shorts #Reels"
         else:
-            caption = f"{banner_title} 💀 {clean_name}! Wait until the very end. Rate this from 1 to 10!"
+            caption = f"{banner_title}: {clean_name}. Wait until the very end. Rate this execution from 1 to 10."
             hashtags = preset.get("hashtags", "#ViralClips #Shorts #Reels #Trending")
 
         with open(os.path.join(out_dir, "post_details.txt"), "w") as f:
@@ -1207,7 +1423,7 @@ HASHTAGS:
         thumb_url = f"/thumb/{rel_path}/thumb.jpg"
         stat = os.stat(out_mp4)
 
-        suggestions = generate_viral_suggestions(actual_title, job["workflow"])
+        suggestions = generate_viral_suggestions(actual_title, job["workflow"], emotion=emotion, content_type=job.get("content_type", "all"))
         try:
             with open(os.path.join(out_dir, "suggestions.json"), "w") as f:
                 json.dump(suggestions, f, indent=2)
