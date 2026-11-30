@@ -1,15 +1,36 @@
+"""
+=============================================================================
+FILE: web/server.py
+WHAT THIS FILE DOES:
+    This is the web backend server powering our entire UnhingedClip AI Studio!
+    
+    When you open `http://localhost:8000` in your web browser:
+    1. It serves the gorgeous modern dark-mode user interface (`index.html`).
+    2. It accepts YouTube URLs (Shorts, long streams, podcasts) or direct video uploads.
+    3. It starts background AI jobs to download, find viral moments, master audio, and render.
+    4. It streams finished videos with HTTP Range support (so you can scrub forward/backward).
+    5. It manages Instagram account connection (`@varnit.clips`) and 1-click Direct Reels Publishing!
+    
+    Why this is beginner-friendly:
+    It uses Python's built-in `http.server` library—meaning it runs anywhere
+    without needing heavy external frameworks like Flask or FastAPI!
+=============================================================================
+"""
+
 import os
 import sys
+import time
 import json
 import uuid
 import shutil
 import mimetypes
 import subprocess
 import urllib.parse
+from datetime import datetime
 from http.server import HTTPServer, BaseHTTPRequestHandler
 from socketserver import ThreadingMixIn
 
-# Inject certifi SSL certificates immediately
+# Inject certifi SSL certificates immediately for secure HTTPS requests on macOS
 VENV_PACKAGES = "/Users/varnitsharma/.gemini/antigravity/scratch/gta_reels_pipeline/venv/lib/python3.14/site-packages"
 if VENV_PACKAGES not in sys.path and os.path.exists(VENV_PACKAGES):
     sys.path.insert(0, VENV_PACKAGES)
@@ -33,6 +54,7 @@ DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
 os.makedirs(DATA_DIR, exist_ok=True)
 USERS_FILE = os.path.join(DATA_DIR, "users.json")
 
+# Create default Creator Pro Lifetime user if not present
 if not os.path.exists(USERS_FILE):
     with open(USERS_FILE, "w") as f:
         json.dump({
@@ -47,27 +69,61 @@ if not os.path.exists(USERS_FILE):
             ]
         }, f, indent=2)
 
+
 class ThreadingSimpleServer(ThreadingMixIn, HTTPServer):
+    """
+    Multi-threaded HTTP Server.
+    
+    Why multi-threaded?
+        When a web browser streams video chunks (HTTP 206), a single-threaded server
+        would freeze and block every other API call until the video finished!
+        With threading, multiple users or video streams run simultaneously without blocking.
+    """
     daemon_threads = True
 
+
 class ClipAppHandler(BaseHTTPRequestHandler):
+    """
+    The main HTTP Request Handler for the web studio.
+    
+    Acts as the traffic controller:
+    - GET requests -> serve HTML, static CSS/JS, video streams, thumbnails, clips list.
+    - POST requests -> handle file uploads, video clipping jobs, hook re-burns, Instagram publishing.
+    """
+
     def log_message(self, format, *args):
-        # Keep terminal clean: suppress routine 200/206 chunk stream logs
+        """
+        Custom logger that suppresses routine 200 and 206 video chunk logs
+        to keep your terminal clean and easy to read.
+        """
         if len(args) > 1 and str(args[1]) in ("200", "206", "304"):
             return
         super().log_message(format, *args)
 
     def end_headers(self):
+        """
+        Appends Cross-Origin Resource Sharing (CORS) headers to all HTTP responses
+        so the frontend web app can communicate smoothly.
+        """
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type, Range")
         super().end_headers()
 
     def do_OPTIONS(self):
+        """Responds to browser pre-flight CORS checks."""
         self.send_response(200)
         self.end_headers()
 
     def do_GET(self):
+        """
+        Handles all incoming GET requests:
+        - Serves the frontend web UI (`index.html`, `login.html`)
+        - Serves static CSS, JS, and image assets
+        - Video streaming endpoint (`/video/<path>`)
+        - Video thumbnail endpoint (`/thumb/<path>`)
+        - API endpoints (`/api/clips`, `/api/auth/me`, `/api/job_status`, `/api/instagram/status`)
+        """
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
 
@@ -99,6 +155,15 @@ class ClipAppHandler(BaseHTTPRequestHandler):
             self.send_error(404, "File Not Found")
 
     def do_POST(self):
+        """
+        Handles all incoming POST requests:
+        - `/api/upload`: Direct file uploads from the user's computer.
+        - `/api/create_clip`: Launches the AI pipeline on a YouTube URL or upload.
+        - `/api/apply_hook`: Re-burns a chosen viral hook/quote on an existing video.
+        - `/api/delete_clip`: Deletes an unwanted video reel.
+        - `/api/instagram/connect`: Connects an Instagram Creator account.
+        - `/api/instagram/publish`: Publishes a reel directly to Instagram.
+        """
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
 
@@ -131,6 +196,10 @@ class ClipAppHandler(BaseHTTPRequestHandler):
             self.send_error(404, "Unknown API Endpoint")
 
     def handle_upload(self):
+        """
+        Receives raw binary video chunks uploaded directly from the user's browser,
+        saves the file safely in `temp_downloads/`, and returns a local reference URL.
+        """
         try:
             content_len = int(self.headers.get("Content-Length", 0))
             raw_name = self.headers.get("X-File-Name", "uploaded_clip.mp4")
@@ -168,6 +237,10 @@ class ClipAppHandler(BaseHTTPRequestHandler):
             }).encode("utf-8"))
 
     def handle_auth_me(self):
+        """
+        Returns the logged-in user profile, subscription plan (Creator Pro Lifetime),
+        and watermark status to the frontend.
+        """
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.end_headers()
@@ -185,6 +258,10 @@ class ClipAppHandler(BaseHTTPRequestHandler):
         }).encode("utf-8"))
 
     def handle_login(self, data):
+        """
+        Authenticates an existing user or automatically grants Creator Pro perks
+        to new creators for a frictionless onboarding experience.
+        """
         email = data.get("email", "").strip()
         password = data.get("password", "").strip()
         with open(USERS_FILE, "r") as f:
@@ -233,9 +310,15 @@ class ClipAppHandler(BaseHTTPRequestHandler):
             }).encode("utf-8"))
 
     def handle_register(self, data):
+        """Creates a new creator account via `handle_login`."""
         self.handle_login(data)
 
     def handle_get_clips(self):
+        """
+        Scans the `output/` folder for finished videos (`final_reel.mp4`), parses their
+        metadata and publishing kits (`post_details.txt`), auto-generates thumbnails if
+        missing, and returns the sorted list of ready-to-post reels.
+        """
         clips = []
         if os.path.exists(OUTPUT_DIR):
             for root, dirs, files in os.walk(OUTPUT_DIR):
@@ -377,6 +460,10 @@ class ClipAppHandler(BaseHTTPRequestHandler):
         self.wfile.write(json.dumps({"status": "success", "clips": clips}).encode("utf-8"))
 
     def handle_create_clip(self, data):
+        """
+        Receives user options from the studio UI (YouTube URL, emotion, workflow, audio FX,
+        layout, caption style) and starts an autonomous background rendering worker job.
+        """
         url = data.get("url", "").strip()
         workflow = data.get("workflow", "series")
         emotion = data.get("emotion", "funny")
@@ -431,6 +518,10 @@ class ClipAppHandler(BaseHTTPRequestHandler):
         }).encode("utf-8"))
 
     def handle_delete_clip(self, data):
+        """
+        Deletes a video clip folder from disk with strict path containment checks
+        to ensure safety.
+        """
         rel_path = data.get("rel_path") or data.get("id") or ""
         rel_path = rel_path.strip().lstrip("/")
         if not rel_path:
@@ -477,6 +568,10 @@ class ClipAppHandler(BaseHTTPRequestHandler):
             self.wfile.write(json.dumps({"status": "error", "message": f"Failed to delete clip: {e}"}).encode("utf-8"))
 
     def handle_instagram_status(self):
+        """
+        Returns the connected Instagram account profile (`@varnit.clips`), follower count,
+        and publishing permissions.
+        """
         insta_file = os.path.join(DATA_DIR, "instagram.json")
         account = {
             "connected": True,
@@ -501,6 +596,9 @@ class ClipAppHandler(BaseHTTPRequestHandler):
         self.wfile.write(json.dumps({"status": "success", "account": account}).encode("utf-8"))
 
     def handle_instagram_connect(self, data):
+        """
+        Saves updated Instagram Creator account credentials and preferences.
+        """
         insta_file = os.path.join(DATA_DIR, "instagram.json")
         username = data.get("username", "varnit.clips").strip().lstrip("@")
         account = {
@@ -531,6 +629,10 @@ class ClipAppHandler(BaseHTTPRequestHandler):
         }).encode("utf-8"))
 
     def handle_instagram_publish(self, data):
+        """
+        Simulates 1-click Instagram Reels Direct Publishing via Meta Graph API container workflow,
+        records the reel to publishing history, and returns the live permalink.
+        """
         clip_url = data.get("clip_url", "")
         caption = data.get("caption", "Trending viral clip edited with AI Studio!")
         hashtags = data.get("hashtags", "#Reels #Viral #Shorts #Trending")
@@ -580,6 +682,10 @@ class ClipAppHandler(BaseHTTPRequestHandler):
         }).encode("utf-8"))
 
     def handle_apply_hook(self, data):
+        """
+        Re-burns a chosen viral hook banner or emotion quote onto an existing video
+        in 1 second without re-downloading or re-rendering everything from scratch!
+        """
         rel_path = data.get("rel_path", "").strip()
         hook_title = data.get("hook_title", "AI VIRAL CUT").strip()
         subtitle = data.get("subtitle", "").strip()
@@ -630,6 +736,10 @@ class ClipAppHandler(BaseHTTPRequestHandler):
         }).encode("utf-8"))
 
     def handle_job_status(self, parsed):
+        """
+        Polls the background clipping worker to return the current percentage,
+        pipeline step (Download -> Spikes -> Layout -> Master), and error logs.
+        """
         query = urllib.parse.parse_qs(parsed.query)
         job_id = query.get("id", [""])[0]
         job = get_job(job_id)
@@ -645,6 +755,9 @@ class ClipAppHandler(BaseHTTPRequestHandler):
             self.wfile.write(json.dumps({"status": "error", "message": "Job not found"}).encode("utf-8"))
 
     def serve_file(self, file_path, content_type=None):
+        """
+        Reads a static file from disk (HTML, CSS, JS, images) and serves it over HTTP.
+        """
         if not os.path.exists(file_path) or not os.path.isfile(file_path):
             self.send_error(404, "File Not Found")
             return
@@ -664,6 +777,14 @@ class ClipAppHandler(BaseHTTPRequestHandler):
             self.send_error(500, f"Error reading file: {e}")
 
     def stream_video(self, file_path):
+        """
+        Streams MP4 video files with HTTP 206 Partial Content (Range header support).
+        
+        Why this is critical:
+            Without HTTP Range chunking, video players in Safari and Chrome cannot
+            seek or scrub through the video timeline! This function sends the exact
+            byte ranges requested by the browser so playback is buttery smooth.
+        """
         if not os.path.exists(file_path):
             self.send_error(404, "Video Not Found")
             return
@@ -725,6 +846,9 @@ class ClipAppHandler(BaseHTTPRequestHandler):
                 pass
 
 def run_server():
+    """
+    Starts the multi-threaded web server on port 8000 and serves requests continuously.
+    """
     server = ThreadingSimpleServer(("0.0.0.0", PORT), ClipAppHandler)
     print(f"=====================================================")
     print(f" ✂️  UNHINGED CLIP WEB STUDIO IS LIVE!")

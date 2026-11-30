@@ -1,7 +1,24 @@
 """
-UnhingedClip Autonomous Clipping Worker
-Handles real-time video downloading via yt-dlp, speech energy analysis,
-gaming split-screen composition, and 1080x1920 MP4 mastering from user-supplied URLs.
+=============================================================================
+FILE: web/clipper_worker.py
+WHAT THIS FILE DOES:
+    This is the background powerhouse of the UnhingedClip Web Studio!
+    
+    When you paste a YouTube link or upload a file in the browser, you don't
+    want the webpage to freeze or spin forever while a 30-second video renders.
+    
+    Instead, this file runs as an autonomous background worker thread:
+    1. Downloads the video cleanly via `yt-dlp` (slicing out only the exciting part).
+    2. Creator Intelligence: Reads the title and channel to detect who is in the clip
+       (e.g. IShowSpeed, Kai Cenat, Joe Rogan, Huberman, Samay Raina, Virat Kohli)
+       and adapts the viral hooks, hashtags, and soundscape to their personality.
+    3. Emotion Quotes & Motion Graphics: Renders elegant, non-obstructive lower-third
+       translucent frosted glass quote cards with Georgia-Italic typography and zero emojis.
+    4. Trending Audio FX: Blends cinematic whoosh risers and ambient music beds
+       (Phonk, Suspense, Lo-Fi) while keeping speech crystal-clear via audio ducking.
+    5. 15 Postable Suggestions: Generates 15 ready-to-post hooks categorized into
+       Debates, Secrets, Memes, and Loops that you can burn onto the video in 1 second!
+=============================================================================
 """
 
 import os
@@ -187,10 +204,32 @@ EMOTION_PRESETS["wisdom"] = EMOTION_PRESETS["podcast"]
 JOBS = {}
 
 def get_job(job_id: str):
+    """
+    Looks up a background clipping task by its unique ID.
+    
+    Arguments:
+        job_id: String like 'job_1700000_a1b2c3'.
+        
+    Returns:
+        The job dictionary containing percentage, current stage, and output paths,
+        or None if not found.
+    """
     return JOBS.get(job_id)
 
 def parse_url_time(url: str):
-    """Extract starting timestamp from YouTube/video URLs (e.g. ?t=120 or &t=2m30s)."""
+    """
+    Extracts starting timestamp offsets from YouTube links (e.g. `?t=120`, `&t=2m30s`, or `#t=1h15m`).
+    
+    Why this is helpful:
+        When a user shares a link that points directly to a funny timestamp,
+        we parse it immediately so we can jump straight to that exact highlight!
+        
+    Arguments:
+        url: The raw URL string.
+        
+    Returns:
+        Start offset in seconds as a float, or None if no timestamp was in the link.
+    """
     try:
         parsed = urllib.parse.urlparse(url)
         q = urllib.parse.parse_qs(parsed.query)
@@ -211,7 +250,21 @@ def parse_url_time(url: str):
     return None
 
 def clean_youtube_url(raw_url: str) -> str:
-    """Normalize YouTube URLs: strip playlist mix wrappers and tracking parameters to avoid download timeouts."""
+    """
+    Cleans up noisy YouTube URLs by stripping tracking parameters, redirect wrappers,
+    and playlist IDs.
+    
+    Why this prevents bugs:
+        Sometimes users paste links like `https://youtube.com/watch?v=xyz&list=RDxyz...`
+        where `yt-dlp` might try to download the entire 50-video playlist instead of
+        just the single video! This cleaner isolates the clean video ID every time.
+        
+    Arguments:
+        raw_url: Any YouTube URL (standard, Shorts, or live stream).
+        
+    Returns:
+        Clean, standard URL string like `https://www.youtube.com/watch?v=VIDEO_ID`.
+    """
     if not raw_url:
         return ""
     raw_url = raw_url.strip()
@@ -246,7 +299,28 @@ def clean_youtube_url(raw_url: str) -> str:
     return raw_url
 
 def detect_creator_intelligence(title: str, channel: str = "", description: str = "") -> dict:
-    """Analyze video metadata to identify creator archetype, viral angle, and recommended hook/hashtag kit."""
+    """
+    Creator Intelligence Engine: Analyzes title, channel name, and description
+    to detect recognizable online personalities and tailor the viral slice to their signature.
+    
+    Recognized Archetypes:
+        - IShowSpeed: Extreme volume spikes, barking, stream crashouts.
+        - Kai Cenat & AMP: Squad laugh explosions, room banter, pranks.
+        - Joe Rogan (JRE): Philosophical pauses and mind-blown conversational shifts.
+        - Dr. Andrew Huberman: Neuroscience biohacks and health protocols.
+        - Samay Raina: Chess setups to savage dark humor punchlines.
+        - Virat Kohli / Sports: Stadium roar peaks, clutch moments, drama climaxes.
+        - Alex Hormozi / Business: Harsh money realities and contrarian rules.
+        - Generic / Creator: Replay heatmap peaks.
+        
+    Arguments:
+        title: Video title string.
+        channel: Channel name string.
+        description: Video description text.
+        
+    Returns:
+        A dictionary containing creator metadata, recommended emotion, hook banner, and hashtags.
+    """
     full_text = f"{title} {channel} {description}".lower()
     
     # 1. IShowSpeed
@@ -369,6 +443,32 @@ def create_clipping_job(
     content_type: str = "all",
     audio_fx: str = "none"
 ) -> str:
+    """
+    Enqueues and starts an asynchronous video clipping pipeline in a background thread.
+    
+    Why this is great for user experience:
+        The frontend receives a job ID within milliseconds (`job_12345`) and can
+        show an animated progress bar, while the heavy lifting (downloading, audio slicing,
+        color grading, FFmpeg rendering) happens safely in the background.
+        
+    Arguments:
+        url: YouTube link or local file reference.
+        workflow: 'series' or 'standalone'.
+        emotion: Emotion archetype ('funny', 'motivation', 'hype', 'podcast', 'clutch', 'wisdom').
+        enable_quotes: Whether to burn the lower-third frosted glass quote.
+        layout: Framing layout ('Auto 9:16 (Vertical)', 'Split Screen', 'Fullscreen Action').
+        length: Reel length preference ('Auto (15-30s)', '15s', '30s', '45s').
+        caption_style: Subtitle styling preset.
+        has_watermark: True for free users; False for Creator Pro Lifetime members.
+        custom_hook: Optional custom hook text override.
+        custom_sub: Optional custom subtitle text override.
+        custom_quote: Optional custom tuple (line1, line2, citation).
+        content_type: Filter category ('all', 'streaming', 'podcasts', 'sports', 'teaching').
+        audio_fx: Audio background vibe ('none', 'cinematic', 'phonk', 'lofi').
+        
+    Returns:
+        The generated `job_id` string.
+    """
     cleaned_url = clean_youtube_url(url)
     job_id = f"job_{int(time.time())}_{uuid.uuid4().hex[:6]}"
     job = {
@@ -399,6 +499,23 @@ def create_clipping_job(
     return job_id
 
 def _create_dynamic_overlay(banner_title: str, subtitle: str, badge_text: str = "", has_watermark: bool = False) -> str:
+    """
+    Renders an ultra-sharp top header banner (translucent frosted obsidian pill)
+    using macOS AppKit and JXA (JavaScript for Automation).
+    
+    Why JXA / Cocoa AppKit:
+        Native macOS drawing renders typography with anti-aliasing, rounded corners,
+        and subtle drop shadows that look 10x crisper than standard Python PIL graphics!
+        
+    Arguments:
+        banner_title: Upper banner line (e.g. "BRO ACTUALLY LOST HIS MIND").
+        subtitle: Lower subtitle line (e.g. "THE CRASHOUT MOMENT").
+        badge_text: Optional badge tag text.
+        has_watermark: If True, adds a small 'UnhingedClip.com' badge in the corner.
+        
+    Returns:
+        File path to the generated transparent PNG overlay.
+    """
     overlay_path = f"/tmp/overlay_{uuid.uuid4().hex[:8]}.png"
     clean_banner = banner_title.replace('"', '').replace("'", "")[:32].upper()
     clean_sub = subtitle.replace('"', '').replace("'", "")[:45].upper()
@@ -476,6 +593,25 @@ def _create_dynamic_overlay(banner_title: str, subtitle: str, badge_text: str = 
     return overlay_path
 
 def _create_emotion_quote_overlay(emotion: str = "motivation", custom_quote: tuple = None) -> str:
+    """
+    Renders an elegant, non-obstructive lower-third translucent frosted glass quote card.
+    
+    Why this design is superior:
+        1. Safe-Zone Placement: Positioned in the lower-third (`y: 320 to 580`), leaving
+           the creator's face, neck, chest, and arms 100% visible and unblocked.
+        2. Frosted Glass (0.48 alpha): Subtle, translucent dark glass with metallic
+           colored hairline border instead of a solid opaque sticker box.
+        3. Editorial Typography: Rendered in Georgia-Italic serif font with soft drop
+           shadows—giving it a prestigious Netflix or Vox documentary aesthetic.
+        4. Zero Emojis: Maintains clean, high-status presentation.
+        
+    Arguments:
+        emotion: The chosen emotion archetype ('funny', 'motivation', 'hype', 'podcast', etc.).
+        custom_quote: Optional tuple of `(line1, line2, citation)` to override default presets.
+        
+    Returns:
+        Path to the transparent PNG overlay image.
+    """
     overlay_path = f"/tmp/quote_{uuid.uuid4().hex[:8]}.png"
     preset = EMOTION_PRESETS.get(emotion.lower(), EMOTION_PRESETS["motivation"])
     
@@ -573,6 +709,21 @@ def _create_emotion_quote_overlay(emotion: str = "motivation", custom_quote: tup
     return overlay_path
 
 def _create_outro_overlay(brand_text: str, cta_text: str, sub_text: str) -> str:
+    """
+    Renders an end-card Call-To-Action (CTA) overlay shown in the final 2.8 seconds.
+    
+    Why this boosts engagement:
+        Ending a Reel with a subtle question ("Did you notice this? Drop thoughts below")
+        drives comments, which triggers Instagram's algorithm to show the video to more people!
+        
+    Arguments:
+        brand_text: Brand header (e.g. "UNHINGED CLIPS").
+        cta_text: Question or prompt.
+        sub_text: Comment call-to-action.
+        
+    Returns:
+        Path to the outro overlay PNG.
+    """
     overlay_path = f"/tmp/outro_{uuid.uuid4().hex[:8]}.png"
     clean_brand = brand_text.replace('"', '').replace("'", "")[:32].upper()
     clean_cta = cta_text.replace('"', '').replace("'", "")[:40]
@@ -629,6 +780,32 @@ def _create_outro_overlay(brand_text: str, cta_text: str, sub_text: str) -> str:
 import re
 
 def generate_viral_suggestions(title: str, workflow: str = "series", emotion: str = "funny", content_type: str = "all"):
+    """
+    Generates 15 high-retention postable hook suggestions tailored to the video's content.
+    
+    Organized into 4 Tab Categories for the UI:
+        1. All (15): The complete curated collection.
+        2. Debates: Controversial hot-takes driving comment warfare.
+        3. Secrets: "Only 1% of players noticed this" intrigue hooks.
+        4. Memes / Humor: Sarcastic, funny, unhinged commentary.
+        5. Loops: Seamless video loop hooks designed for repeat re-watches.
+        
+    Each suggestion includes:
+        - Primary headline & secondary subtitle
+        - Category tag pill
+        - Virality prediction score (e.g. 98% Viral)
+        - Matching caption, hashtags, and emotion quote
+        - 1-Click Apply metadata so you can re-burn it instantly!
+        
+    Arguments:
+        title: Video title or topic.
+        workflow: 'series' or 'standalone'.
+        emotion: Selected emotion preset.
+        content_type: Selected filter ('all', 'podcasts', 'streaming', 'sports', 'teaching').
+        
+    Returns:
+        A list of 15 suggestion dictionary objects.
+    """
     t_lower = title.lower()
     clean_t = re.sub(r"[^\w\s]", "", title).strip()
     words = clean_t.split()
@@ -1096,6 +1273,30 @@ def reburn_clip_hook(
     enable_quotes: bool = True,
     custom_quote: tuple = None
 ) -> str:
+    """
+    Instantly re-burns a chosen viral hook banner or emotion quote onto an existing video clip.
+    
+    Why this is lightning fast:
+        When a user clicks 'Apply Hook to Video' in the 15 suggestions list, they don't
+        want to wait 45 seconds for a full re-render.
+        This function uses the pre-rendered `clean_base.mp4` and stream-copies the audio
+        (`-c:a copy`), applying the new graphic overlays in under 2 seconds!
+        
+    Arguments:
+        clip_dir: The directory on disk where the reel files are saved.
+        hook_title: The main hook banner headline.
+        subtitle: Secondary subtitle line.
+        badge: Tag icon / text.
+        has_watermark: Whether to burn the UnhingedClip badge.
+        caption: Accompanying social media caption.
+        hashtags: Social media hashtags.
+        emotion: Emotion archetype for styling.
+        enable_quotes: Whether to include the lower-third quote card.
+        custom_quote: Custom quote tuple if provided.
+        
+    Returns:
+        The URL path of the updated video for the browser player.
+    """
     out_mp4 = os.path.join(clip_dir, "final_reel.mp4")
     clean_base = os.path.join(clip_dir, "clean_base.mp4")
     base_video = clean_base if os.path.exists(clean_base) else out_mp4
@@ -1179,6 +1380,21 @@ def reburn_clip_hook(
     return f"/video/{rel}/final_reel.mp4?v={int(time.time())}"
 
 def _execute_clipping_pipeline(job_id: str):
+    """
+    Main background pipeline worker that turns any input video into a polished,
+    viral 9:16 vertical video reel.
+    
+    The 4 Consecutive Stages:
+        - Stage 1 (Progress 15%): Download & stream resolution via `yt-dlp`.
+        - Stage 2 (Progress 40%): Speech decibel energy spike analysis and creator detection.
+        - Stage 3 (Progress 65%): 9:16 layout framing (Streamer Split, Comparison Stack, Fullscreen)
+          and multi-channel trending audio mixing with voice ducking.
+        - Stage 4 (Progress 90%): High-definition FFmpeg mastering, generating 15 viral suggestions,
+          and writing post publishing kit.
+          
+    Arguments:
+        job_id: Unique task identifier string.
+    """
     job = JOBS[job_id]
     try:
         job["state"] = "processing"

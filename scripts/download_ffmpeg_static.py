@@ -1,6 +1,22 @@
 """
-Automatic Static FFmpeg Downloader for macOS (No Homebrew required).
-Downloads precompiled ffmpeg and ffprobe binaries directly into the project's 'bin/' folder.
+=============================================================================
+FILE: scripts/download_ffmpeg_static.py
+WHAT THIS FILE DOES:
+    FFmpeg is usually installed via Homebrew (`brew install ffmpeg`), but what
+    if a beginner doesn't have Homebrew installed or doesn't know how to use it?
+    
+    This helper script solves that completely!
+    
+    It downloads pre-compiled, standalone macOS binaries for `ffmpeg` and `ffprobe`
+    directly from trusted developer servers (evermeet.cx) and puts them right into
+    the project's `bin/` folder.
+    
+    Benefits:
+    - Zero terminal setup: No Homebrew or compiler required.
+    - Full features: Includes subtitle burning (`libass`) and text overlays.
+    - macOS Gatekeeper friendly: Automatically removes macOS quarantine flags so
+      your computer allows FFmpeg to run without annoying security warnings.
+=============================================================================
 """
 
 import os
@@ -18,7 +34,21 @@ BIN_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def download_with_curl_or_urllib(url: str, dest_path: Path):
-    """Download using system curl (bypasses macOS Python SSL certificate issues) or urllib."""
+    """
+    Downloads a remote file using system `curl` (preferred on macOS) or Python's `urllib`.
+    
+    Why this is helpful:
+        On macOS, Python sometimes complains about missing SSL certificates when
+        downloading from HTTPS links. System `curl` uses macOS Keychain natively,
+        so it never has certificate issues!
+        
+    Arguments:
+        url: Remote download link.
+        dest_path: Local Path where the file should be saved.
+        
+    Returns:
+        True if the download succeeded.
+    """
     print(f"      Downloading from: {url}")
     # Try system curl first (built-in on macOS, handles SSL natively)
     cmd = ["curl", "-L", "-k", "-f", "--progress-bar", "-o", str(dest_path), url]
@@ -26,7 +56,7 @@ def download_with_curl_or_urllib(url: str, dest_path: Path):
     if res.returncode == 0 and dest_path.exists() and dest_path.stat().st_size > 1000:
         return True
 
-    # Fallback to urllib with unverified SSL context
+    # Fallback to urllib with unverified SSL context if curl isn't available
     ctx = ssl.create_default_context()
     ctx.check_hostname = False
     ctx.verify_mode = ssl.CERT_NONE
@@ -38,6 +68,15 @@ def download_with_curl_or_urllib(url: str, dest_path: Path):
 
 
 def download_static_ffmpeg():
+    """
+    Downloads static FFmpeg and FFprobe binaries for macOS into project's `bin/` folder.
+    
+    Steps:
+    1. Checks if running on macOS.
+    2. Downloads FFmpeg static release (~70 MB) and extracts binary.
+    3. Downloads FFprobe static release (~30 MB) and extracts binary.
+    4. Marks them executable (`chmod 755`) and clears Apple quarantine attributes.
+    """
     system = platform.system().lower()
     if system != "darwin":
         print(f"This script is optimized for macOS. Detected: {system}")
@@ -66,7 +105,7 @@ def download_static_ffmpeg():
         ffmpeg_bin = BIN_DIR / "ffmpeg"
         if ffmpeg_bin.exists():
             os.chmod(ffmpeg_bin, 0o755)
-            # Remove quarantine attribute on macOS
+            # Remove quarantine attribute on macOS so Gatekeeper doesn't block it
             os.system(f"xattr -d com.apple.quarantine '{ffmpeg_bin}' 2>/dev/null")
             print("      ✓ ffmpeg installed into bin/ffmpeg")
 

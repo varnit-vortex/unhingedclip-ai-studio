@@ -1,7 +1,39 @@
+"""
+=============================================================================
+FILE: scripts/render_day1_ranking.py
+WHAT THIS FILE DOES:
+    This script generates a specialized episodic series Reel:
+    "DAY 1 - RANKING GTA 6 CRAZIEST MOMENTS 💀" (Rank #5).
+    
+    Why series content is viral:
+        Social media algorithms LOVE episodic series ("Day 1 of 30", "Part 1 of 5")
+        because viewers follow the account just to see the next episode!
+        
+    How it works:
+        1. It uses macOS native Apple Cocoa (JXA / AppKit) to draw ultra-crisp,
+           vector-rendered text overlays (Impact font with bold outline).
+        2. Top Half: Streamer (IShowSpeed) facecam with AMD FidelityFX CAS sharpening.
+        3. Bottom Half: GTA 6 Gameplay footage.
+        4. Audio: High-energy dual audio mix mastered to -14 LUFS.
+=============================================================================
+"""
+
 import os
 import subprocess
 
+
 def create_overlay():
+    """
+    Renders an ultra-sharp, anti-aliased 1080x1920 PNG graphics overlay using macOS AppKit.
+    
+    Why use macOS AppKit / JXA instead of PIL (Pillow)?
+        macOS native typography has gorgeous sub-pixel text rendering with authentic
+        drop shadows and stroke outlines, creating a professional broadcast look
+        similar to Netflix or ESPN graphics!
+        
+    Returns:
+        Path to the generated transparent PNG overlay file.
+    """
     overlay_path = "/tmp/day1_banner_overlay.png"
     jxa_script = '''
     ObjC.import("AppKit");
@@ -48,7 +80,15 @@ def create_overlay():
     subprocess.run(["osascript", "-l", "JavaScript", "-e", jxa_script], check=True)
     return overlay_path
 
+
 def render_day1_reel():
+    """
+    Renders the complete Day 1 ranking reel with FFmpeg:
+    - Slices Speed's stream and GTA 6 trailer
+    - Applies CAS sharpening, unsharp mask, and color-grading
+    - Overlays the Day 1 graphic banners
+    - Normalizes audio to -14 LUFS
+    """
     overlay = create_overlay()
     
     speed_video = "/Users/varnitsharma/.gemini/antigravity/scratch/gta_reels_pipeline/temp_downloads/qSyo5d-dVzA_🔴PLAYING GTA 6 EARLY ACCESS GAMEPLAY GET IN HERE!.mp4"

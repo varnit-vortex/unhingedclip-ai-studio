@@ -1,7 +1,31 @@
+"""
+=============================================================================
+FILE: scripts/render_day2_ranking.py
+WHAT THIS FILE DOES:
+    This script generates Episode 2 of our viral episodic series:
+    "DAY 2 - RANKING GTA 6 CRAZIEST MOMENTS 💀" (Rank #4 - The Florida Joker).
+    
+    Highlights:
+    - Renders macOS native graphics overlay with yellow "DAY 2" banner and "#4" badge.
+    - Synchronizes Speed's hilarious celebration reaction with the viral Florida Joker arrest.
+    - Extracts a sharp thumbnail (`thumb.jpg`) for the Instagram grid view.
+    - Automatically outputs a ready-to-copy `post_details.txt` kit.
+=============================================================================
+"""
+
 import os
 import subprocess
 
+
 def create_day2_overlay():
+    """
+    Renders an ultra-sharp transparent PNG graphic overlay using macOS AppKit.
+    
+    Draws:
+        - "DAY 2" yellow header banner
+        - "RANKING GTA 6 CRAZIEST MOMENTS 💀" white title
+        - "4." neon green badge on the streamer frame
+    """
     overlay_path = "/tmp/day2_banner_overlay.png"
     jxa_script = '''
     ObjC.import("AppKit");
@@ -49,6 +73,14 @@ def create_day2_overlay():
     return overlay_path
 
 def render_day2_reel():
+    """
+    Renders the complete Day 2 ranking reel with FFmpeg:
+    - Crops Speed's stream and GTA 6 trailer footage
+    - Chains Lanczos scaling, AMD CAS sharpening, and color grading
+    - Mixes audio to -14 LUFS
+    - Extracts a thumbnail image for social media preview
+    - Writes the publishing metadata kit file
+    """
     overlay = create_day2_overlay()
     
     speed_video = "/Users/varnitsharma/.gemini/antigravity/scratch/gta_reels_pipeline/temp_downloads/qSyo5d-dVzA_🔴PLAYING GTA 6 EARLY ACCESS GAMEPLAY GET IN HERE!.mp4"

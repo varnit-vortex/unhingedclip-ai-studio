@@ -1,6 +1,27 @@
 """
-Editor Module: High-performance FFmpeg rendering engine for 9:16 layout,
-split-screen stacking, karaoke ASS captions, top hook banners, and -14 LUFS mastering.
+=============================================================================
+FILE: src/editor.py
+WHAT THIS FILE DOES:
+    This is our automated digital video editing suite!
+    
+    If `clipper.py` is the director deciding *which* part of the video is viral,
+    `editor.py` is the video editor sitting at the editing desk actually cutting,
+    cropping, color-grading, and adding special effects using FFmpeg.
+    
+    Here are the cool things it does:
+    1. 9:16 Vertical Reframing: Takes standard horizontal (16:9) PC/console video
+       and turns it into vertical mobile video (1080x1920) for Instagram Reels,
+       TikTok, and YouTube Shorts.
+    2. Split-Screen Stacking: Puts gameplay on top (1080x960) and streamer reaction
+       on the bottom (1080x960) with a sleek divider line.
+    3. Karaoke-Style Captions: Generates `.ass` subtitle files that light up words
+       in electric yellow one-by-one as the creator speaks!
+    4. Attention-Grabbing Hook Banners: Displays a punchy hook banner for the first
+       3.5 seconds to hook scrolling viewers before they swipe away.
+    5. Audio Mastering (-14 LUFS): Automatically levels out volume so it's never
+       too quiet or painfully loud, hitting the exact loudness standard used by
+       Instagram and TikTok.
+=============================================================================
 """
 
 import os
@@ -12,7 +33,19 @@ from src.ffmpeg_utils import get_ffmpeg_paths, check_ffmpeg_filters
 
 
 class Editor:
+    """
+    The Editor class handles FFmpeg command generation, filter chaining,
+    subtitle synthesis, and final video rendering.
+    """
+
     def __init__(self, config: Dict[str, Any]):
+        """
+        Initializes the video editor with pipeline configurations.
+        
+        Arguments:
+            config: The parsed dictionary from `config.yaml` containing video,
+                    subtitle, and hook banner styling options.
+        """
         self.config = config
         self.video_cfg = config.get("video", {})
         self.sub_cfg = config.get("subtitles", {})
@@ -21,10 +54,23 @@ class Editor:
         self.capabilities = check_ffmpeg_filters(self.ffmpeg_bin)
 
     def _escape_drawtext(self, text: str) -> str:
-        """Escape special characters for FFmpeg drawtext filter."""
-        # Replace backslash first
+        """
+        Safely escapes special characters for FFmpeg's `drawtext` video filter.
+        
+        Why this is needed:
+            FFmpeg has a very particular filter syntax. If your hook text has a colon `:`,
+            a backslash `\\`, or an apostrophe `'`, FFmpeg will think it's a command parameter
+            and crash! This helper escapes them with backslashes so the text renders cleanly.
+            
+        Arguments:
+            text: Raw hook text string (e.g. "Wait: don't swipe!").
+            
+        Returns:
+            Properly escaped text string ready for FFmpeg.
+        """
+        # Replace backslash first so we don't double-escape later backslashes
         text = text.replace('\\', r'\\')
-        # Escape colon, apostrophe, percent
+        # Escape colons, apostrophes, and percent signs
         text = text.replace(':', r'\:')
         text = text.replace("'", r"\'")
         text = text.replace("%", r"\%")
@@ -38,7 +84,23 @@ class Editor:
         output_ass_path: str
     ) -> str:
         """
-        Generate Advanced SubStation Alpha (.ass) file with word-by-word active highlight.
+        Creates an Advanced SubStation Alpha (`.ass`) file with dynamic word-by-word highlights.
+        
+        How it works:
+            1. We filter the spoken words down to just this clip's time range.
+            2. We convert absolute timestamps into relative clip timestamps (starting at 0:00).
+            3. We group words into small digestible chunks (e.g. 3-4 words at a time).
+            4. For each word in a chunk, we generate a dialogue event where the active word
+               gets styled with a bright yellow highlight and a subtle pop scale!
+               
+        Arguments:
+            words: Word-level timestamp dictionaries from Whisper AI.
+            start_offset: Timestamp in seconds where the clip starts in the original video.
+            duration: Total duration of the clip in seconds.
+            output_ass_path: File path where the `.ass` subtitle file should be written.
+            
+        Returns:
+            The path to the saved `.ass` file.
         """
         font_name = self.sub_cfg.get("font_name", "Arial")
         font_size = self.sub_cfg.get("font_size", 18)
@@ -80,6 +142,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                     })
 
         def to_ass_time(sec: float) -> str:
+            """Formats seconds into ASS timestamp format: H:MM:SS.cs"""
             h = int(sec // 3600)
             m = int((sec % 3600) // 60)
             s = int(sec % 60)
@@ -106,7 +169,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                 for idx, w in enumerate(group):
                     clean_w = w["word"].upper()
                     if idx == active_idx:
-                        # Highlighted word with yellow color and slight bold pulse
+                        # Highlighted active word with yellow color and slight bold pulse
                         line_parts.append(r"{\c" + highlight_color + r"\fscx108\fscy108}" + clean_w + r"{\fscx100\fscy100\c" + primary_color + r"}")
                     else:
                         line_parts.append(clean_w)
@@ -130,9 +193,26 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         layout_mode: Optional[str] = None
     ) -> str:
         """
-        Renders a 9:16 vertical reel from a single video.
-        Supports 'fullscreen' (100% immersive edge-to-edge action crop, crisp lanczos)
-        or 'blur' (letterbox with blurred bars).
+        Renders a complete 9:16 vertical Reel from a single source video.
+        
+        Layout Options:
+            1. 'streamer': The standard viral gaming format! Top half shows the full 16:9
+               gameplay screen without cropping off any UI or minimaps, while the bottom half
+               crops into the streamer's facecam with sharpening filters.
+            2. 'fullscreen': Crops the center 9:16 rectangle for full edge-to-edge mobile action.
+            3. 'blur': Centers the 16:9 video with a stylish blurred background.
+            
+        Arguments:
+            input_video: Path to the downloaded source video.
+            start_time: Cut start point in seconds.
+            duration: Length of the clip in seconds.
+            output_path: File path where the rendered MP4 will be saved.
+            hook_text: Text displayed on the top hook banner.
+            ass_path: Optional path to an `.ass` subtitle file to burn onto the video.
+            layout_mode: Optional layout override ('streamer', 'fullscreen', or 'blur').
+            
+        Returns:
+            The path to the finished vertical MP4 video.
         """
         target_w = self.video_cfg.get("target_width", 1080)
         target_h = self.video_cfg.get("target_height", 1920)
@@ -265,9 +345,28 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         ass_path: Optional[str] = None
     ) -> str:
         """
-        Renders a 9:16 split-screen reel:
-        Top 50% (1080x960): Gameplay (GTA 6)
-        Bottom 50% (1080x960): Reaction (IShowSpeed / Gamer)
+        Combines TWO different videos into a synchronized 9:16 vertical split-screen!
+        
+        The Layout Breakdown:
+            - Top Half (1080x960): Gameplay footage (e.g. GTA 6 heist or driving)
+            - Bottom Half (1080x960): Reaction footage (e.g. IShowSpeed / Kai Cenat / streamer)
+            - Center Divider: A crisp, subtle neon/white hairline divider separating the two views.
+            - Audio Mix: Intelligently balances both audio tracks (prioritizes streamer mic
+              at 100% volume while keeping in-game sound effects at 50% volume so voices stay clear).
+            - Mastering: Final combined audio is mastered to -14 LUFS loudness standard.
+            
+        Arguments:
+            top_video: File path to the gameplay video.
+            top_start: Start timestamp in seconds for the top video.
+            bottom_video: File path to the reaction video.
+            bottom_start: Start timestamp in seconds for the bottom video.
+            duration: Total duration of the split-screen reel (e.g. 30.0s).
+            output_path: File path where the rendered MP4 should be saved.
+            hook_text: Text displayed on the top hook banner.
+            ass_path: Optional path to an `.ass` subtitle file to burn onto the video.
+            
+        Returns:
+            The path to the finished split-screen MP4 video.
         """
         target_w = self.video_cfg.get("target_width", 1080)
         target_h = self.video_cfg.get("target_height", 1920)
