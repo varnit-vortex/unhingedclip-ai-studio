@@ -1,120 +1,154 @@
-# GTA 6 & Gaming 9:16 Viral Reels Pipeline 🎬🔥
+<div align="center">
 
-Automated, local content production pipeline in Python that transforms long-form gaming videos (GTA 6 gameplay/trailers, IShowSpeed reactions, Indian gamer clips) into viral-ready, transformative 9:16 Instagram Reels.
+# 🎬 UnhingedClip AI Studio
+### **Drop in a long video. Get back captioned, ready-to-post 9:16 clips.**
+*Self-Hosted AI Video Production Engine, Web Studio & CLI Pipeline — Built to Outperform Paid SaaS Clippers.*
 
----
+[![Python](https://img.shields.io/badge/Python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
+[![FFmpeg](https://img.shields.io/badge/FFmpeg-EBU_R128_%26_CAS-007808?style=for-the-badge&logo=ffmpeg&logoColor=white)](https://ffmpeg.org)
+[![Faster-Whisper](https://img.shields.io/badge/Faster--Whisper-Word_Timestamps-FF6F00?style=for-the-badge)](https://github.com/SYSTRAN/faster-whisper)
+[![Gemini](https://img.shields.io/badge/Gemini_2.5_Flash_%2B_GPT--4o-AI_Copywriter-4285F4?style=for-the-badge&logo=google&logoColor=white)](https://aistudio.google.com)
+[![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white)](docker-compose.yml)
 
-## ⚡ Features (Kamaal Ke Features)
+**One long video in. A week of shorts out. Zero recurring subscriptions. Zero watermarks.**
 
-1. **Split-Screen Mode (Transformative Layout):**
-   - **Top 50%:** GTA 6 gameplay/trailer.
-   - **Bottom 50%:** IShowSpeed or Indian gamer live reaction.
-   - Divided with a clean separator, fully synchronized.
-2. **Single Mode (Blurred 9:16 Crop):**
-   - 16:9 gameplay automatically transformed into vertical 9:16 using a styled background blur and centered sharp gameplay.
-3. **Automated Viral Moment Detection:**
-   - Detects loud screams, hype moments, and excitement peaks using **Audio RMS Loudness spikes**.
-   - Integrates **YouTube Heatmap data** ("Most Replayed" graph).
-   - Fast local speech transcription with word-level timestamps via **`faster-whisper`**.
-4. **Hinglish Hook Banner (First 3.5 Seconds):**
-   - Bold, high-CTR Hinglish hook banner (e.g., *"Speed lost his mind over this GTA 6 detail 🤯"*).
-5. **Karaoke-style Highlight Captions:**
-   - Word-by-word active yellow highlight with black stroke burned directly into the lower third via `.ass` styling.
-6. **Mastered Audio & Anti-Copyright Transformative Edits:**
-   - Unified `1080x1920`, `30fps`, H.264 video.
-   - Audio normalized to Instagram standard `-14 LUFS` via FFmpeg `loudnorm`.
-   - Subtle dynamic zoom & color grading to create a unique transformative visual fingerprint.
-7. **Publishing Kit (`post_details.txt`):**
-   - 3 Hinglish caption options with emojis & CTAs.
-   - 10–15 curated gaming & reaction hashtags.
-   - Recommended trending audio vibe.
+</div>
 
 ---
 
-## 🛠️ Prerequisites & Installation
+## 🎯 The Problem vs. UnhingedClip
 
-### 1. Install FFmpeg
-Pipeline requires `ffmpeg` with `libass` support:
-```bash
-# macOS
-brew install ffmpeg
+Traditional online clipping SaaS tools lock 1080p exports behind monthly paywalls, slap watermarks over creator footage, crop out game HUDs/facecams with naive center-cropping, and stall when iterating captions.
 
-# Ubuntu/Debian
-sudo apt update && sudo apt install -y ffmpeg
-```
-
-### 2. Python Environment Setup
-```bash
-cd /Users/varnitsharma/.gemini/antigravity/scratch/gta_reels_pipeline
-
-# Create virtual environment
-python3 -m venv venv
-source venv/bin/activate
-
-# Install dependencies
-pip install -r requirements.txt
-```
-
-### 3. API Key Setup (Optional but Recommended)
-Copy `.env.example` to `.env`:
-```bash
-cp .env.example .env
-```
-Open `.env` and add your **Google Gemini API Key** (free from [Google AI Studio](https://aistudio.google.com/)) or **OpenAI API Key**:
-```env
-LLM_PROVIDER=gemini
-GEMINI_API_KEY=AIzaSy...
-```
-*(Agar koi API key nahi doge, toh bhi pipeline smart offline Hinglish templates ke saath successfully chalegi!)*
+**UnhingedClip** solves all four cleanly in a single self-hosted Python + FFmpeg + AI system:
+1. **Smart Multi-Signal Highlight Detection:** Combines Audio RMS loudness spikes, YouTube *"Most Replayed"* heatmaps, and `faster-whisper` word-level keyword detection to slice **only the peak moments** without downloading 20 GB VODs.
+2. **HUD & Facecam Preservation:** `GamingLayoutEngine` stacks `1080×960` top/bottom split tiers and enhances low-res corner facecams with `fspp` deblocking, Lanczos upscaling, and **AMD FidelityFX Contrast Adaptive Sharpening (`cas`)**.
+3. **Instant 1-Second Hook Re-Burn:** Renders a clean mastered intermediate (`clean_base.mp4`) alongside `final_reel.mp4`, allowing creators to swap any of **15 AI-generated viral hooks & frosted quotes in ~1–2 seconds** via `-c:a copy` without re-downloading or re-encoding audio.
+4. **Buttery HTML5 Video Scrubbing:** Custom multi-threaded **RFC-compliant HTTP `206 Partial Content`** byte-range streaming server (`ThreadingSimpleServer`) eliminates Safari/Chrome seeking freezes.
 
 ---
 
-## 🚀 How to Run (Kaise Run Karein)
+## 🏛️ End-to-End Architecture & Request Lifecycle
 
-### 1. Split-Screen Mode (Top GTA 6 Gameplay + Bottom Reaction)
-```bash
-python main.py --split "https://www.youtube.com/watch?v=QdBZY2fkU-0" "https://www.youtube.com/watch?v=example_reaction"
-```
-Or using local video files:
-```bash
-python main.py --split "gta6_clip.mp4" "speed_reaction.mp4"
-```
+```mermaid
+flowchart TD
+    In([URL / 64KB Local Upload]) --> Clean[clean_youtube_url & Section Slicer]
+    Clean --> Audio[FFmpeg 16kHz Mono WAV + YT Heatmap]
+    Audio --> Brain{Highlight Engine}
 
-### 2. Single Video Mode (9:16 Blurred Background Auto-Crop)
-```bash
-python main.py --single "https://www.youtube.com/watch?v=QdBZY2fkU-0"
-```
+    Brain -->|CLI Pipeline| Whisper[Faster-Whisper int8 + Multi-Signal Virality Score]
+    Brain -->|Web Studio| Cascade[3-Tier Priority Cascade & 7-Archetype Creator Intel]
 
-### 3. Quick 5-Second Test Preview
-Test the layout, captions, and hook banner in seconds without rendering the whole 30s:
-```bash
-python main.py --single "gta6_clip.mp4" --preview
-```
+    Whisper --> Layout[GamingLayoutEngine: Split-Screen CAS / Ambient Blurred 9:16]
+    Cascade --> Layout
 
-### 4. Dry Run (Moment Detection & Metadata Only)
-Find the top viral timestamps and generate Hinglish captions without running video encoding:
-```bash
-python main.py --single "gta6_clip.mp4" --dry-run
+    Layout --> CleanBase[(clean_base.mp4: Graded + -14 LUFS + Audio Ducking)]
+    Layout --> AppKit[macOS AppKit JXA: 0.48 Alpha Frosted Quote & Banner PNGs]
+
+    CleanBase --> Composite[FFmpeg Dual Composite + Word-Level .ASS Karaoke]
+    AppKit --> Composite
+
+    Composite --> Final([final_reel.mp4: 1080x1920 30fps H.264])
+    Final --> Stream[HTTP 206 Range Streaming Studio Player]
+    Stream -->|Click Any of 15 AI Hooks| Reburn[reburn_clip_hook in ~1-2s via -c:a copy]
+    Reburn --> Stream
 ```
 
 ---
 
-## 📂 Output Folder Structure
+## ⚙️ Core Engineering Highlights
 
-Har video process hone ke baad `output/YYYY-MM-DD/<clip_name>/` ke andar save hogi:
+### 1. Zero-Stall HTTP `206 Partial Content` Streaming (`web/server.py`)
+Standard `200 OK` responses stall single-threaded Python servers and break HTML5 `<video>` seeking in Chrome/Safari. `ThreadingSimpleServer` (`ThreadingMixIn`, `daemon_threads=True`) parses `Range: bytes=start-end` headers, seeks directly to `start`, streams in `64 KB` chunks with `Content-Range` / `Accept-Ranges: bytes`, handles `416` bounds safely, and catches `BrokenPipeError` cleanly during rapid timeline scrubbing.
+
+### 2. Multi-Signal Virality Scorer (`src/clipper.py`)
+Computes a normalized `0.0–1.0` RMS loudness curve (`1.0s` window, `0.5s` hop), emphasizing top 20% explosive vocal/reaction spikes over flat background audio:
+- **With YouTube Heatmap:** `0.45 * audio_score + 0.35 * heatmap_score + 0.20 * keyword_score`
+- **Local / Offline Files:** `0.70 * audio_score + 0.30 * keyword_score`
+Enforces `>= 10s` non-overlapping separation across `top_k` viral segments.
+
+### 3. Intelligent Layout & Facecam Recovery (`src/gaming_layout.py`)
+- **Stacked Split-Screen (`1080×960` + `1080×960` + `4px` divider):** Restores small stream corner facecams (`320×240`) using `fspp=5:0` deblocking, Lanczos scaling (`flags=lanczos+accurate_rnd`), AMD FidelityFX (`cas=0.75`/`0.80`), and unsharp masking.
+- **Ambient Full-Bleed Mode:** Wraps 16:9 gameplay over a `boxblur=25:5`/`30:5` background so minimaps and UI HUDs are never cropped out, with subtle transformative contrast (`1.04–1.05`) and saturation (`1.06–1.08`).
+
+### 4. Word-Level Karaoke `.ASS` & `-14.0 LUFS` Mastering (`src/editor.py` & `web/clipper_worker.py`)
+- Groups `faster-whisper` word timestamps into `4`-word phrases and emits per-word ASS override tags (`\c&H0000FFFF\fscx108\fscy108`) for crisp active yellow highlighting.
+- Normalizes audio strictly to **EBU R128 `-14.0 LUFS` (`LRA=11`, `TP=-1.5 dBTP`)** while mixing 3 audio stems (`amix`: boosted speech + ducked background ambience at `0.18` + intro cinematic riser at `0.32`).
+
+### 5. Non-Obstructive Frosted Overlays & Resilient AI Copywriter (`src/metadata.py`)
+- Uses native macOS Apple AppKit (`osascript -l JavaScript`) to render anti-aliased `Georgia-Italic` translucent dark-glass (`0.48 alpha`) lower-third cards with zero emojis so faces stay unobstructed.
+- Routes virality copywriting to **Google Gemini (`gemini-2.5-flash`)** or **OpenAI (`gpt-4o-mini`)** with markdown-fence stripping and seamless `_fallback_metadata()` offline templates so pipelines never crash without API keys.
+
+---
+
+## 🖥️ Web Studio Interface (`web/static/`)
+
+- **Studio Dashboard (`index.html`):** Light/Dark theme switcher (`#0A0A0E` / `#FBFBFB`, Neon Cyan `#00F0FF`, Pink `#FF007F`, Purple `#7C3AED`), 5 Content Source filters, 7 Emotion cards, 4 Audio FX presets, and live 4-step pipeline progress tracking.
+- **Interactive Player & Hook Re-Burn:** Toggleable YouTube Shorts vs. Instagram Reels safe-zone simulator, Creator Intelligence detection across 7 archetypes, and **15 categorized viral suggestions** (*Debates, Secrets, Memes, Loops*) with 1-click re-burning.
+- **Direct Publishing Kit:** Generates `post_details.txt` + `suggestions.json` + thumbnail previews, plus a direct Reels publishing simulator modal.
+
+---
+
+## 📂 Repository Structure
+
 ```text
-output/2026-11-20/split_reel_1_Speed_Reacts/
-├── final_reel.mp4       # 1080x1920 30fps H.264 Instagram Reel
-├── subtitles.ass        # Word-level karaoke highlighted captions
-└── post_details.txt     # 3 Hinglish Captions, 15 Hashtags, Audio vibe
+unhingedclip-ai-studio/
+├── start_app.sh                 # One-click macOS ignition launcher (venv + FFmpeg check + port 8000)
+├── main.py                      # CLI command center (--single, --split, --preview, --dry-run)
+├── config.yaml                  # Tunable clip duration, LUFS, whisper size & ASS styling defaults
+├── Dockerfile / docker-compose.yml
+├── src/
+│   ├── downloader.py            # yt-dlp time-section slicer, YouTube heatmap & 16kHz WAV extractor
+│   ├── clipper.py               # RMS energy curve + faster-whisper + multi-signal virality scoring
+│   ├── editor.py                # 9:16 renderer, .ass karaoke timing & -14 LUFS audio normalization
+│   ├── gaming_layout.py         # Side-by-side comparison stacks, CAS facecam & ambient layouts
+│   ├── metadata.py              # Gemini 2.5 Flash / GPT-4o-mini hook & hashtag engine + offline fallback
+│   └── ffmpeg_utils.py          # Cross-path binary locator & libass/drawtext/cas filter verifier
+├── web/
+│   ├── server.py                # Threaded HTTP 206 range server, upload streaming & auth endpoints
+│   ├── clipper_worker.py        # Background pipeline, Creator Intelligence, JXA overlays & 1s reburn
+│   └── static/                  # Studio Dashboard (index.html) & Split-Screen Auth (login.html)
+└── scripts/
+    ├── download_ffmpeg_static.py
+    ├── render_day1_ranking.py
+    └── render_day2_ranking.py
 ```
 
 ---
 
-## ⚙️ Configuration (`config.yaml`)
-Aap `config.yaml` ke andar settings adjust kar sakte ho:
-- `clip.min_duration` & `clip.max_duration` (Default: 25s - 40s)
-- `video.target_lufs` (Default: -14.0 LUFS)
-- `subtitles.highlight_color` (Default: Yellow `&H0000FFFF`)
-- `hook_banner.duration_sec` (Default: 3.5s)
-- `whisper.model_size` (Default: `base`, options: `tiny`, `base`, `small`)
+## 🚀 Quickstart
+
+### Option 1: Launch Web Studio (Recommended)
+```bash
+git clone https://github.com/varnit-vortex/unhingedclip-ai-studio.git
+cd unhingedclip-ai-studio
+./start_app.sh
+```
+Open **`http://localhost:8000`** in your browser.
+
+### Option 2: CLI Production Mode
+```bash
+python3 -m venv venv && source venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env   # Optional: add GEMINI_API_KEY or OPENAI_API_KEY
+
+# Split-Screen (Gameplay + Reaction Cam)
+python main.py --split "https://www.youtube.com/watch?v=VIDEO_A" "https://www.youtube.com/watch?v=VIDEO_B"
+
+# Single Mode with 5s Quick Preview
+python main.py --single "input_video.mp4" --preview
+```
+
+### Option 3: Docker
+```bash
+docker-compose up --build
+```
+
+---
+
+## 👨‍💻 Author
+
+**Varnit Bhardwaj**  
+*Autonomous AI Systems & Media Pipeline Engineer*  
+- Certified in **Agentic Systems & Design** — iHUB DivyaSampark, **IIT Roorkee** & Masai School *(9.4 / 10 Evaluation Excellence, 100% Attendance)*  
+- GitHub: [@varnit-vortex](https://github.com/varnit-vortex) • Contra: [Varnit Bhardwaj](https://contra.com/varnit_bhardwaj_87yk7wt7/work)
